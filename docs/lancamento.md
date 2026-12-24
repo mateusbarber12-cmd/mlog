@@ -12,7 +12,7 @@ Siga na ordem. Marque cada item. Nenhuma senha ou chave entra no GitHub nem em c
 ## 2. Supabase (banco, login e documentos)
 Plano Pro: o gratuito pausa projetos parados e não oferece cópias de segurança para baixar.
 - [ ] Criar o projeto na região **São Paulo**. Guardar a senha do banco em um gerenciador de senhas
-- [ ] Aplicar as migrações: ligar o repositório em Settings, Integrations, GitHub, com "Deploy to production" na branch `main`. Pelo terminal: `npx supabase link` e `npx supabase db push`
+- [ ] Aplicar as migrações: ligar o repositório em Project Settings, Integrations, GitHub, com Working directory `.` e "Deploy to production" na branch `main`. As migrações rodam no envio seguinte à ligação. Pelo terminal: `npx supabase link` e `npx supabase db push`
 - [ ] Database, Extensions: conferir `pgcrypto`, `btree_gist` e `supabase_vault`
 - [ ] Authentication, URL Configuration: Site URL `https://mlogsolucoes.com.br`
 - [ ] Authentication, Sign In / Providers, Email: confirmação de e-mail **ligada**, senha com 10 caracteres ou mais, letras e números
