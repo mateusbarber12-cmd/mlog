@@ -3,6 +3,18 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 select plan(82);
+-- Ignora o que outros testes locais deixaram; o rollback do fim devolve tudo.
+set local session_replication_role = replica;
+do $$ declare t text; begin
+  foreach t in array array['payments', 'ledger_entries', 'ledger_transactions', 'service_financials', 'service_applications', 'service_status_history',
+    'service_occurrences', 'service_proofs', 'service_compliance', 'service_reviews', 'services', 'company_members', 'company_contracts', 'payment_accounts',
+    'professional_documents', 'professional_regions', 'professional_vehicles', 'vehicle_documents', 'vehicles', 'companies', 'professionals', 'contact_requests', 'minimum_rates', 'audit_log'] loop
+    execute format('delete from public.%I', t);
+  end loop;
+end $$;
+delete from ledger_accounts where company_id is not null or professional_id is not null;
+delete from fee_rules where company_id is not null or modality_id is not null or vehicle_type_id is not null;
+set local session_replication_role = origin;
 -- Usuários: 1 admin, 2 operação, 3 financeiro, 4 empresa A, 5 empresa B, 6 profissional
 insert into auth.users (id, email) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'u' || i || '@teste.local'
 from generate_series(1, 6) i;
