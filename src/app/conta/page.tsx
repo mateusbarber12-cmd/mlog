@@ -1,18 +1,85 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Logo } from "@/components/logo";
+import { ActionForm } from "@/components/action-form";
+import { Card, Input, Select } from "@/components/fields";
+import { Badge, companyFacts, CompanyForm, Documents, Facts, pendingItems, professionalFacts, ProfessionalForm, Regions, Vehicles, statusLabels, type Company, type Professional, type Status } from "@/components/registration";
 import { getAccount } from "@/lib/auth";
-import { signOut } from "../(auth)/actions";
+import { savePaymentAccount } from "@/lib/registration-actions";
+import { createClient } from "@/lib/supabase/server";
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ perfil?: string }> }) {
   const account = await getAccount();
   if (!account) redirect("/login");
-  if (account.active && account.roles.length) redirect("/admin");
+  if (!account.active) return <><h1 className="text-4xl">Acesso suspenso</h1><p className="mt-4 text-lg">Fale com a MLOG para saber mais.</p></>;
+  if (account.roles.length) redirect("/admin");
+  if (account.companyId) return <CompanyArea id={account.companyId} />;
+  if (account.professionalId) return <ProfessionalArea id={account.professionalId} />;
+  const kind = (await searchParams).perfil ?? account.wants;
   return (
-    <main className="wrap max-w-xl py-16">
-      <Logo />
-      <h1 className="mt-10 text-4xl">{account.active ? "Sua área ainda não está liberada" : "Acesso suspenso"}</h1>
-      <p className="mt-4 text-lg">{account.active ? "Sua conta existe, mas ainda não tem um perfil de acesso. Fale com a MLOG." : "Fale com a MLOG para saber mais."}</p>
-      <form action={signOut} className="mt-8"><button className="btn-dark">Sair</button></form>
-    </main>
+    <>
+      <h1 className="text-3xl">Complete seu cadastro</h1>
+      <nav aria-label="Tipo de cadastro" className="mt-5 flex gap-1">
+        {[["empresa", "Empresa"], ["profissional", "Motorista ou ajudante"]].map(([v, label]) => <Link key={v} href={`?perfil=${v}`} aria-current={kind === v ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
+      </nav>
+      {kind === "empresa" ? <Card title="Dados da empresa"><CompanyForm button="Enviar para análise" /></Card>
+        : kind === "profissional" ? <Card title="Seus dados" intro="Depois de salvar, você envia os documentos."><ProfessionalForm button="Salvar e continuar" /></Card>
+        : <p className="mt-4 bg-white p-6">Escolha o tipo de cadastro para começar.</p>}
+    </>
+  );
+}
+
+function Header({ name, status, note, texts }: { name: string; status: Status; note: string | null; texts: Record<Status, string> }) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl">{name}</h1><Badge status={status} label={statusLabels[status]} /></div>
+      <p className="mt-2 text-lg">{texts[status]}</p>
+      {note && (status === "rejected" || status === "suspended") && <p className="mt-2 text-lg">Motivo: {note}</p>}
+    </>
+  );
+}
+
+async function CompanyArea({ id }: { id: string }) {
+  const { data, error } = await (await createClient()).from("companies").select("*").eq("id", id).single();
+  if (error) throw error;
+  const c = data as Company, editable = c.status === "pending" || c.status === "rejected";
+  return (
+    <>
+      <Header name={c.trade_name || c.legal_name} status={c.status} note={c.review_note} texts={{
+        pending: "A MLOG está analisando seu cadastro.", approved: "Seu cadastro está aprovado. A publicação de serviços ainda não está aberta.",
+        rejected: "Corrija os dados e salve para uma nova análise.", suspended: "Fale com a MLOG para regularizar." }} />
+      <Card title="Dados da empresa" intro={editable ? undefined : "Para alterar, fale com a MLOG."}>{editable ? <CompanyForm key={c.status} company={c} button={c.status === "rejected" ? "Salvar e reenviar" : "Salvar dados"} /> : <Facts items={companyFacts(c)} />}</Card>
+      <Vehicles companyId={id} />
+    </>
+  );
+}
+
+async function ProfessionalArea({ id }: { id: string }) {
+  const db = await createClient();
+  const [pro, account, pending] = await Promise.all([db.from("professionals").select("*").eq("id", id).single(), db.from("payment_accounts").select("holder_name, masked").eq("professional_id", id).eq("active", true).maybeSingle(), pendingItems(id)]);
+  for (const x of [pro, account]) if (x.error) throw x.error;
+  const p = pro.data as Professional, editable = p.status === "pending" || p.status === "rejected";
+  return (
+    <>
+      <Header name={p.full_name} status={p.status} note={p.review_note} texts={{
+        pending: pending.length ? "Resolva os itens abaixo para concluir a análise." : "Está tudo enviado e conferido. Falta a aprovação final da MLOG.", approved: "Seu cadastro está aprovado. As ofertas ainda não estão abertas.",
+        rejected: "Corrija os dados e salve para uma nova análise.", suspended: "Fale com a MLOG para regularizar." }} />
+      {pending.length > 0 && <Card title="O que falta"><ul className="list-disc space-y-1 pl-5">{pending.map((x) => <li key={x}>{x}</li>)}</ul></Card>}
+      <Card title="Seus dados" intro={editable ? undefined : "Para alterar, fale com a MLOG."}>{editable ? <ProfessionalForm key={p.status} professional={p} button={p.status === "rejected" ? "Salvar e reenviar" : "Salvar dados"} /> : <Facts items={professionalFacts(p)} />}</Card>
+      <Documents professional={p} />
+      <Regions professionalId={id} />
+      <Card id="conta" title="Conta para recebimento" intro="Os dados ficam cifrados. Só o financeiro da MLOG pode abrir.">
+        {account.data && <p className="mb-4">Conta atual: <strong>{account.data.holder_name}</strong>, Pix {account.data.masked}</p>}
+        <details open={!account.data}><summary className="flex min-h-11 cursor-pointer items-center underline">{account.data ? "Trocar conta" : "Informar conta"}</summary>
+          <div className="mt-2"><ActionForm action={savePaymentAccount} button="Salvar conta" resetOnOk>
+            <Input name="holder" label="Nome do titular" required maxLength={120} />
+            <Select name="relation" label="O titular é" options={[{ value: "self", label: "Eu" }, { value: "spouse", label: "Cônjuge" }, { value: "partner", label: "Companheiro(a)" }, { value: "relative", label: "Parente até 2º grau" }]} />
+            <Input name="document" label="CPF ou CNPJ do titular" required maxLength={18} />
+            <Select name="pix_type" label="Tipo da chave Pix" options={[{ value: "cpf", label: "CPF" }, { value: "cnpj", label: "CNPJ" }, { value: "phone", label: "Telefone" }, { value: "email", label: "E-mail" }, { value: "random", label: "Aleatória" }]} />
+            <Input name="pix_key" label="Chave Pix" required maxLength={120} autoComplete="off" />
+          </ActionForm></div>
+        </details>
+      </Card>
+      {p.kinds.includes("driver") && <Vehicles professionalId={id} />}
+    </>
   );
 }

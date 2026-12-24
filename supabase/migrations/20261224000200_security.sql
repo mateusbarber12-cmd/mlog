@@ -66,10 +66,10 @@ create policy admin_writes on public.staff_roles for all to authenticated
 
 -- Configuração: todos leem listas, só administrador altera.
 do $$ declare t text; begin
-  foreach t in array array['regions', 'vehicle_types', 'service_modalities'] loop
+  foreach t in array array['regions', 'vehicle_types', 'service_modalities', 'document_types'] loop
     execute format('create policy signed_in_reads on public.%I for select to authenticated using (true)', t);
   end loop;
-  foreach t in array array['regions', 'vehicle_types', 'service_modalities', 'minimum_rates', 'fee_rules', 'commercial_rules'] loop
+  foreach t in array array['regions', 'vehicle_types', 'service_modalities', 'document_types', 'minimum_rates', 'fee_rules', 'commercial_rules'] loop
     execute format('create policy admin_writes on public.%I for all to authenticated
       using ((select private.has_role(''admin''))) with check ((select private.has_role(''admin'')))', t);
   end loop;
@@ -78,7 +78,7 @@ end $$;
 revoke update, delete on public.fee_rules, public.minimum_rates from authenticated;
 grant update (active, valid_to) on public.fee_rules to authenticated;
 grant update (valid_to) on public.minimum_rates to authenticated;
-revoke delete on public.regions, public.vehicle_types, public.service_modalities, public.commercial_rules from authenticated;
+revoke delete on public.document_types, public.regions, public.vehicle_types, public.service_modalities, public.commercial_rules from authenticated;
 create policy default_own_or_staff on public.commercial_rules for select to authenticated
   using (company_id is null or (select private.is_staff()) or company_id in (select private.my_companies()));
 create policy staff_reads on public.minimum_rates for select to authenticated
@@ -115,17 +115,11 @@ create policy staff_or_owner on public.vehicle_documents for select to authentic
       and (v.owner_professional_id = (select private.my_professional())
         or v.owner_company_id in (select private.my_companies()))));
 
--- Equipe de cadastro escreve nos cadastros.
-do $$ declare t text; begin
-  foreach t in array array['companies', 'company_members', 'company_contracts', 'professionals',
-    'professional_documents', 'professional_regions', 'professional_vehicles', 'vehicles', 'vehicle_documents'] loop
-    execute format('create policy ops_insert on public.%I for insert to authenticated
-      with check ((select private.has_role(''admin'', ''operations'')))', t);
-    execute format('create policy ops_update on public.%I for update to authenticated
-      using ((select private.has_role(''admin'', ''operations'')))
-      with check ((select private.has_role(''admin'', ''operations'')))', t);
-  end loop;
-end $$;
+-- Cadastros são gravados só por funções (migração 500). Contratos, direto pela operação.
+create policy ops_insert on public.company_contracts for insert to authenticated
+  with check ((select private.has_role('admin', 'operations')));
+create policy ops_update on public.company_contracts for update to authenticated
+  using ((select private.has_role('admin', 'operations'))) with check ((select private.has_role('admin', 'operations')));
 
 -- Serviços: leitura por parte envolvida. A escrita entra na entrega 4, só por
 -- funções que validam cada mudança de status; por isso não há política de escrita.
@@ -230,7 +224,7 @@ end $$;
 do $$ declare t text; begin
   foreach t in array array['profiles', 'staff_roles', 'companies', 'company_members', 'company_contracts',
     'professionals', 'professional_documents', 'payment_accounts', 'vehicles', 'vehicle_documents',
-    'service_modalities', 'vehicle_types', 'regions', 'minimum_rates', 'fee_rules', 'commercial_rules', 'services', 'service_occurrences', 'payments',
+    'service_modalities', 'vehicle_types', 'document_types', 'regions', 'minimum_rates', 'fee_rules', 'commercial_rules', 'services', 'service_occurrences', 'payments',
     'reconciliation_items'] loop
     execute format('create trigger audit after insert or update or delete on public.%I
       for each row execute function private.audit()', t);

@@ -10,7 +10,7 @@ export default function Page() {
       <section className="relative overflow-hidden bg-brand"><div className="wrap pt-12 lg:min-h-[30rem] lg:py-24"><div className="lg:w-1/2">
         <h1 className="max-w-3xl text-4xl md:text-5xl">Seu caminhão não para por falta de motorista</h1>
         <p className="mt-5 max-w-2xl text-lg">Publique o serviço, por diária ou por viagem, e escolha entre os motoristas e ajudantes interessados.</p>
-        <Link href="/contato?perfil=empresa" className="btn-dark mt-8">Quero contratar</Link>
+        <Link href="/criar-conta?perfil=empresa" className="btn-dark mt-8">Quero contratar</Link>
         </div>
         <div className="-mx-4 mt-8 sm:-mx-6 lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:mt-0 lg:w-[46%]"><TruckScene /></div>
       </div></section>

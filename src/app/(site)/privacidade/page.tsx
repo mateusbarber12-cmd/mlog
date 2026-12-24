@@ -6,11 +6,12 @@ export const metadata: Metadata = { title: "Privacidade" };
 export default function Page() {
   return (
     <article className="wrap max-w-3xl py-12 text-lg md:py-20 [&_h2]:mt-8 [&_h2]:text-2xl [&_p]:mt-3">
-      <h1 className="text-4xl">Aviso de privacidade do site</h1>
+      <h1 className="text-4xl">Aviso de privacidade</h1>
       <h2>O que coletamos</h2>
       <p>No formulário de contato: perfil, nome, empresa, telefone, e-mail, cidade e mensagem. O site não usa cookies de publicidade nem de medição. Usamos só os cookies necessários para manter o acesso de quem entra na plataforma.</p>
+      <p>No cadastro de empresas: dados da empresa, endereço e responsável. No cadastro de profissionais: nome, CPF, contato, CNH, cidades de atendimento, veículos, documentos enviados e conta para recebimento.</p>
       <h2>Para que usamos</h2>
-      <p>Para responder ao seu contato e orientar sobre o cadastro. Só a equipe autorizada da MLOG vê essas informações.</p>
+      <p>Para responder ao seu contato, analisar o cadastro, organizar os serviços e registrar pagamentos. Os documentos são vistos só pela equipe de operação e administração. Os dados da conta ficam cifrados e são abertos só pelo financeiro, com registro de quem abriu.</p>
       <h2>Seus direitos</h2>
       <p>Você pode pedir acesso, correção ou exclusão dos seus dados pela <Link href="/contato?perfil=outro" className="underline">página de contato</Link>.</p>
     </article>

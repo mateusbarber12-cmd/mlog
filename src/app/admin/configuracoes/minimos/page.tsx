@@ -1,7 +1,7 @@
 import { day, money, today } from "@/lib/format";
-import { ActionForm } from "../action-form";
+import { ActionForm } from "@/components/action-form";
 import { addMinimum, endMinimum } from "../actions";
-import { Card, Input, Select } from "../fields";
+import { Card, Input, Select } from "@/components/fields";
 import { loadOptions } from "../options";
 
 export default async function Page() {

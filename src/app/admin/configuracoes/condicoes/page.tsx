@@ -1,7 +1,7 @@
 import { percent } from "@/lib/format";
-import { ActionForm } from "../action-form";
+import { ActionForm } from "@/components/action-form";
 import { saveConditions } from "../actions";
-import { Card, Input, Select } from "../fields";
+import { Card, Input, Select } from "@/components/fields";
 import { loadOptions } from "../options";
 
 type Rule = { id: number; company_id: string | null; free_cancel_hours: number; late_cancel_bp: number; late_cancel_professional_bp: number; release_days: number; requires_invoice: boolean };

@@ -79,6 +79,7 @@ create table public.companies (
   status public.registration_status not null default 'pending',
   is_vehicle_partner boolean not null default false,
   credit_limit_cents bigint not null default 0 check (credit_limit_cents >= 0),
+  review_note text,
   notes text,
   created_at timestamptz not null default now()
 );
@@ -117,14 +118,23 @@ create table public.professionals (
   cnh_expires_on date,
   rntrc text,
   status public.registration_status not null default 'pending',
+  review_note text,
   notes text,
   created_at timestamptz not null default now()
+);
+create table public.document_types (
+  id bigint generated always as identity primary key,
+  name text not null unique,
+  kinds public.professional_kind[] not null,
+  has_expiry boolean not null default false,
+  required boolean not null default false,
+  active boolean not null default true
 );
 create table public.professional_documents (
   id uuid primary key default gen_random_uuid(),
   professional_id uuid not null references public.professionals,
-  kind text not null,
-  storage_path text not null,
+  document_type_id bigint not null references public.document_types,
+  storage_path text not null unique,
   expires_on date,
   status public.review_status not null default 'pending',
   reviewed_by uuid references public.profiles,
@@ -175,9 +185,12 @@ create table public.vehicle_documents (
   id uuid primary key default gen_random_uuid(),
   vehicle_id uuid not null references public.vehicles,
   kind text not null,
-  storage_path text not null,
+  storage_path text not null unique,
   expires_on date,
   status public.review_status not null default 'pending',
+  reviewed_by uuid references public.profiles,
+  reviewed_at timestamptz,
+  review_note text,
   created_at timestamptz not null default now()
 );
 create index on public.vehicle_documents (vehicle_id);

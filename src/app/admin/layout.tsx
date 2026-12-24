@@ -3,16 +3,25 @@ import { Logo } from "@/components/logo";
 import { requireStaff, roleLabels } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../(auth)/actions";
-import { AdminNav } from "./nav";
+import { AdminNav, type NavItem } from "./nav";
 
 export const metadata: Metadata = { title: "Painel", robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const account = await requireStaff();
-  const canSeeContacts = account.roles.some((r) => r !== "finance");
-  const { count } = canSeeContacts
-    ? await (await createClient()).from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new")
-    : { count: 0 };
+  const ops = account.roles.some((r) => r !== "finance");
+  const db = await createClient();
+  const [companies, professionals, contacts] = await Promise.all([
+    db.from("companies").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    db.from("professionals").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    ops ? db.from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new") : { count: 0 },
+  ]);
+  const items: NavItem[] = [
+    { href: "/admin", label: "Dashboard" }, { href: "/admin/empresas", label: "Empresas", count: companies.count ?? 0 },
+    { href: "/admin/profissionais", label: "Profissionais", count: professionals.count ?? 0 },
+  ];
+  if (ops) items.push({ href: "/admin/contatos", label: "Contatos", count: contacts.count ?? 0 });
+  if (account.roles.includes("admin")) items.push({ href: "/admin/configuracoes", label: "Regras" });
   return (
     <div className="min-h-dvh bg-soft md:grid md:grid-cols-[15rem_1fr]">
       <aside className="bg-ink p-4 text-white md:sticky md:top-0 md:flex md:h-dvh md:flex-col">
@@ -20,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Logo dark className="h-11" />
           <form action={signOut} className="md:hidden"><button className="min-h-11 px-3 underline">Sair</button></form>
         </div>
-        <AdminNav canSeeContacts={canSeeContacts} isAdmin={account.roles.includes("admin")} newContacts={count ?? 0} />
+        <AdminNav items={items} />
         <div className="mt-auto hidden border-t border-white/25 pt-4 md:block">
           <p className="truncate font-semibold">{account.name}</p>
           <p className="text-sm text-white/80">{account.roles.map((r) => roleLabels[r]).join(", ")}</p>

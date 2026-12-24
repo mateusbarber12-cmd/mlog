@@ -1,0 +1,167 @@
+// Blocos de cadastro usados na área do usuário e no painel da MLOG.
+import { day, cnpj, cpf, money, phone } from "@/lib/format";
+import { addVehicle, saveCompany, saveProfessional, saveRegions, toggleVehicle } from "@/lib/registration-actions";
+import { createClient } from "@/lib/supabase/server";
+import { ActionForm } from "./action-form";
+import { Card, Input, Select } from "./fields";
+import { UploadForm } from "./upload-form";
+
+export type Status = "pending" | "approved" | "rejected" | "suspended";
+export const statusLabels: Record<Status, string> = { pending: "Em análise", approved: "Aprovado", rejected: "Recusado", suspended: "Suspenso" };
+const reviewLabels: Record<string, string> = { pending: "Em análise", approved: "Aprovado", rejected: "Recusado" };
+export const kindLabels: Record<string, string> = { driver: "Motorista", helper: "Ajudante" };
+const tones: Record<string, string> = { pending: "bg-amber-100 text-amber-950", approved: "bg-green-100 text-green-950", rejected: "bg-red-100 text-red-950", suspended: "bg-red-100 text-red-950" };
+export const Badge = ({ status, label }: { status: string; label?: string }) => <span className={`inline-block rounded px-2 py-0.5 text-sm font-semibold ${tones[status]}`}>{label ?? reviewLabels[status] ?? statusLabels[status as Status]}</span>;
+
+export type Company = { id: string; legal_name: string; trade_name: string | null; cnpj: string; contact_name: string | null; phone: string | null; email: string | null; postal_code: string | null; street: string | null; street_number: string | null; address_extra: string | null; district: string | null; city: string | null; state: string | null; status: Status; review_note: string | null; credit_limit_cents: number };
+export type Professional = { id: string; user_id: string | null; kinds: string[]; full_name: string; cpf: string; phone: string | null; email: string | null; city: string | null; state: string | null; business_cnpj: string | null; cnh_number: string | null; cnh_category: string | null; cnh_expires_on: string | null; rntrc: string | null; status: Status; review_note: string | null };
+
+export function CompanyForm({ company: c, button }: { company?: Company; button: string }) {
+  return (
+    <ActionForm action={saveCompany} button={button}>
+      <input type="hidden" name="id" value={c?.id ?? ""} />
+      <Input name="legal_name" label="Razão social" required defaultValue={c?.legal_name} />
+      <Input name="trade_name" label="Nome fantasia (opcional)" defaultValue={c?.trade_name ?? ""} />
+      <Input name="cnpj" label="CNPJ" required maxLength={18} defaultValue={c && cnpj(c.cnpj)} />
+      <Input name="contact_name" label="Responsável" required defaultValue={c?.contact_name ?? ""} />
+      <Input name="phone" label="Telefone com DDD" type="tel" required defaultValue={c?.phone ? phone(c.phone) : ""} />
+      <Input name="email" label="E-mail da empresa" type="email" required defaultValue={c?.email ?? ""} />
+      <Input name="postal_code" label="CEP" inputMode="numeric" required maxLength={9} defaultValue={c?.postal_code ?? ""} />
+      <Input name="street" label="Rua" required defaultValue={c?.street ?? ""} />
+      <Input name="street_number" label="Número" required defaultValue={c?.street_number ?? ""} />
+      <Input name="address_extra" label="Complemento (opcional)" defaultValue={c?.address_extra ?? ""} />
+      <Input name="district" label="Bairro" required defaultValue={c?.district ?? ""} />
+      <div className="grid grid-cols-[1fr_5rem] gap-3"><Input name="city" label="Cidade" required defaultValue={c?.city ?? ""} /><Input name="state" label="UF" required maxLength={2} defaultValue={c?.state ?? "BA"} /></div>
+    </ActionForm>
+  );
+}
+
+export function ProfessionalForm({ professional: p, button }: { professional?: Professional; button: string }) {
+  return (
+    <ActionForm action={saveProfessional} button={button} className="group grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <input type="hidden" name="id" value={p?.id ?? ""} />
+      <fieldset className="sm:col-span-2 lg:col-span-3"><legend className="label">Atuação</legend>
+        <div className="flex gap-6">{Object.entries(kindLabels).map(([k, label]) => <label key={k} className="flex min-h-11 items-center gap-3"><input type="checkbox" id={`kind-${k}`} name="kinds" value={k} defaultChecked={p ? p.kinds.includes(k) : k === "driver"} className="size-5 accent-brand-dark" />{label}</label>)}</div>
+      </fieldset>
+      <Input name="full_name" label="Nome completo" required defaultValue={p?.full_name} />
+      <Input name="cpf" label="CPF" inputMode="numeric" required maxLength={14} defaultValue={p && cpf(p.cpf)} />
+      <Input name="business_cnpj" label="CNPJ ou MEI" maxLength={18} defaultValue={p?.business_cnpj ? cnpj(p.business_cnpj) : ""} hint="Necessário para aprovar e emitir nota fiscal." />
+      <Input name="phone" label="Telefone com DDD" type="tel" required defaultValue={p?.phone ? phone(p.phone) : ""} />
+      <Input name="email" label="E-mail de contato" type="email" required defaultValue={p?.email ?? ""} />
+      <div className="grid grid-cols-[1fr_5rem] gap-3"><Input name="city" label="Cidade onde mora" required defaultValue={p?.city ?? ""} /><Input name="state" label="UF" required maxLength={2} defaultValue={p?.state ?? "BA"} /></div>
+      <div className="hidden gap-4 group-has-[#kind-driver:checked]:grid sm:col-span-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
+        <Input name="cnh_number" label="Número da CNH" inputMode="numeric" maxLength={11} defaultValue={p?.cnh_number ?? ""} />
+        <Select name="cnh_category" label="Categoria" empty="Escolha" defaultValue={p?.cnh_category} options={["A", "B", "C", "D", "E", "AB", "AC", "AD", "AE"].map((v) => ({ value: v, label: v }))} />
+        <Input name="cnh_expires_on" label="Validade da CNH" type="date" defaultValue={p?.cnh_expires_on ?? ""} />
+        <Input name="rntrc" label="RNTRC (veículo próprio)" defaultValue={p?.rntrc ?? ""} />
+      </div>
+    </ActionForm>
+  );
+}
+
+export function Facts({ items }: { items: [string, React.ReactNode][] }) {
+  return <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">{items.map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-words font-medium">{v || "Não informado"}</dd></div>)}</dl>;
+}
+export const companyFacts = (c: Company): [string, React.ReactNode][] => [
+  ["Razão social", c.legal_name], ["CNPJ", cnpj(c.cnpj)], ["Responsável", c.contact_name], ["Telefone", c.phone && phone(c.phone)], ["E-mail", c.email],
+  ["Endereço", [c.street && `${c.street}, ${c.street_number}`, c.address_extra, c.district, c.city && `${c.city}/${c.state}`, c.postal_code].filter(Boolean).join(", ")], ["Limite pós-pago", money(c.credit_limit_cents)],
+];
+export const professionalFacts = (p: Professional): [string, React.ReactNode][] => [
+  ["Atuação", p.kinds.map((k) => kindLabels[k]).join(" e ")], ["CPF", cpf(p.cpf)], ["CNPJ ou MEI", p.business_cnpj && cnpj(p.business_cnpj)], ["Telefone", p.phone && phone(p.phone)], ["E-mail", p.email], ["Cidade", p.city && `${p.city}/${p.state}`],
+  ...(p.kinds.includes("driver") ? ([["CNH", p.cnh_number && `${p.cnh_number}, categoria ${p.cnh_category}`], ["Validade da CNH", p.cnh_expires_on && day(p.cnh_expires_on)], ["RNTRC", p.rntrc]] as [string, React.ReactNode][]) : []),
+];
+
+type Review = (props: { id: string }) => React.ReactNode;
+type Doc = { id: string; status: string; review_note: string | null; created_at: string; expires_on?: string | null };
+function DocLine({ doc, Review }: { doc: Doc; Review?: Review }) {
+  return (
+    <div className="mt-2">
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1"><Badge status={doc.status} /><a href={`/documentos/${doc.id}`} target="_blank" className="inline-flex min-h-11 items-center underline">Abrir arquivo</a>
+        <span className="text-sm text-muted">Enviado em {day(doc.created_at)}{doc.expires_on ? `, válido até ${day(doc.expires_on)}` : ""}</span></p>
+      {doc.review_note && doc.status === "rejected" && <p>Motivo: {doc.review_note}</p>}
+      {Review && doc.status === "pending" && <Review id={doc.id} />}
+    </div>
+  );
+}
+
+export async function Documents({ professional: p, Review }: { professional: Professional; Review?: Review }) {
+  const db = await createClient();
+  const [types, docs] = await Promise.all([
+    db.from("document_types").select("*").eq("active", true).overlaps("kinds", p.kinds).order("id"),
+    db.from("professional_documents").select("*").eq("professional_id", p.id).order("created_at", { ascending: false }),
+  ]);
+  for (const x of [types, docs]) if (x.error) throw x.error;
+  return (
+    <Card id="documentos" title="Documentos" intro="Vale o arquivo mais recente de cada tipo.">
+      <ul className="divide-y divide-line">
+        {types.data!.map((t) => {
+          const [last, ...old] = docs.data!.filter((d) => d.document_type_id === t.id);
+          return (
+            <li key={t.id} className="py-4">
+              <h3 className="text-lg">{t.name}{!t.required && <span className="font-sans text-base font-normal text-muted"> (opcional)</span>}</h3>
+              {last && <DocLine doc={last} Review={Review} />}
+              <details className="mt-1" open={!last && t.required && !Review}><summary className="flex min-h-11 cursor-pointer items-center underline">{last ? "Enviar outro arquivo" : "Enviar arquivo"}</summary>
+                <UploadForm id={`doc-${t.id}`} target={{ professionalId: p.id }} typeId={t.id} hasExpiry={t.has_expiry} label={t.name} /></details>
+              {old.length > 0 && <details><summary className="flex min-h-11 cursor-pointer items-center underline">Envios anteriores ({old.length})</summary>{old.map((d) => <DocLine key={d.id} doc={d} />)}</details>}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+export async function Vehicles({ professionalId, companyId, Review }: { professionalId?: string; companyId?: string; Review?: Review }) {
+  const db = await createClient();
+  const [list, types] = await Promise.all([
+    db.from("vehicles").select("*, vehicle_types(name), vehicle_documents(id, status, review_note, created_at)").eq(companyId ? "owner_company_id" : "owner_professional_id", (companyId ?? professionalId)!)
+      .order("created_at").order("created_at", { referencedTable: "vehicle_documents", ascending: false }),
+    db.from("vehicle_types").select("id, name").eq("active", true).order("id"),
+  ]);
+  for (const x of [list, types]) if (x.error) throw x.error;
+  return (
+    <Card id="veiculos" title="Veículos" intro={companyId ? "Frota que os motoristas vão conduzir." : "Só para quem usa veículo próprio."}>
+      <ul className="divide-y divide-line">
+        {list.data!.map((v) => (
+          <li key={v.id} className="py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><h3 className="text-lg">{v.plate}</h3><p>{v.vehicle_types?.name}, {v.capacity_kg.toLocaleString("pt-BR")} kg{v.active ? "" : " (inativo)"}</p></div>
+              <ActionForm action={toggleVehicle} button={v.active ? "Desativar" : "Ativar"} className="hidden"><input type="hidden" name="id" value={v.id} /><input type="hidden" name="active" value={String(!v.active)} /></ActionForm>
+            </div>
+            {v.vehicle_documents[0] && <DocLine doc={v.vehicle_documents[0]} Review={Review} />}
+            <details><summary className="flex min-h-11 cursor-pointer items-center underline">{v.vehicle_documents[0] ? "Enviar outro CRLV" : "Enviar CRLV"}</summary><UploadForm id={`crlv-${v.id}`} target={{ vehicleId: v.id }} label="CRLV" /></details>
+          </li>
+        ))}
+      </ul>
+      <details className="mt-2" ><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Adicionar veículo</summary>
+        <div className="mt-2"><ActionForm action={addVehicle} button="Cadastrar veículo" resetOnOk>
+          <input type="hidden" name="professional_id" value={professionalId ?? ""} /><input type="hidden" name="company_id" value={companyId ?? ""} />
+          <Input name="plate" label="Placa" required maxLength={8} />
+          <Select name="vehicle_type_id" label="Tipo" options={types.data!.map((t) => ({ value: t.id, label: t.name }))} />
+          <Input name="capacity" label="Capacidade (kg)" inputMode="numeric" required />
+        </ActionForm></div>
+      </details>
+    </Card>
+  );
+}
+
+export async function Regions({ professionalId }: { professionalId: string }) {
+  const db = await createClient();
+  const [all, mine] = await Promise.all([db.from("regions").select("id, city, state").eq("active", true).order("city"), db.from("professional_regions").select("region_id").eq("professional_id", professionalId)]);
+  for (const x of [all, mine]) if (x.error) throw x.error;
+  const chosen = new Set(mine.data!.map((r) => r.region_id));
+  return (
+    <Card id="cidades" title="Cidades de atendimento" intro="As ofertas destas cidades aparecem para o profissional.">
+      <ActionForm action={saveRegions} button="Salvar cidades" className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+        <input type="hidden" name="id" value={professionalId} />
+        {all.data!.map((r) => <label key={r.id} className="flex min-h-11 items-center gap-3"><input type="checkbox" name="regions" value={r.id} defaultChecked={chosen.has(r.id)} className="size-5 accent-brand-dark" />{r.city}/{r.state}</label>)}
+      </ActionForm>
+    </Card>
+  );
+}
+
+export async function pendingItems(id: string) {
+  const { data, error } = await (await createClient()).rpc("professional_pending", { p_id: id });
+  if (error) throw error;
+  return data as string[];
+}

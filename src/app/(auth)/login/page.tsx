@@ -15,6 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         { name: "password", label: "Senha", type: "password", autoComplete: "current-password" },
       ]} />
       <Link href="/recuperar-senha" className="mt-4 inline-flex min-h-11 items-center underline">Esqueci minha senha</Link>
+      <p>Ainda não tem cadastro? <Link href="/criar-conta" className="inline-flex min-h-11 items-center font-semibold underline">Criar conta</Link></p>
     </>
   );
 }

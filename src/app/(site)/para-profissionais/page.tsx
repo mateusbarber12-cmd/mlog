@@ -12,8 +12,8 @@ export default function Page() {
         <h1 className="max-w-3xl text-4xl md:text-5xl">As ofertas da sua região no seu celular</h1>
         <p className="mt-5 max-w-2xl text-lg">O {APP_NAME} é o aplicativo da MLOG para motoristas. Veja local, datas e valor antes de aceitar. Você escolhe os serviços e acompanha o que tem a receber.</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/contato?perfil=motorista" className="btn-main">Sou motorista</Link>
-          <Link href="/contato?perfil=ajudante" className="btn border-2 border-white hover:bg-white hover:text-ink">Sou ajudante</Link>
+          <Link href="/criar-conta?perfil=profissional" className="btn-main">Sou motorista</Link>
+          <Link href="/criar-conta?perfil=profissional" className="btn border-2 border-white hover:bg-white hover:text-ink">Sou ajudante</Link>
         </div>
       </div></section>
       <section className="wrap py-16 md:py-20">
@@ -31,7 +31,7 @@ export default function Page() {
           <div><h3 className="text-2xl">Motorista</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-lg"><li>CNH dentro da validade, com a categoria do veículo</li><li>CPF e comprovante de residência</li><li>CNPJ ou MEI, para emitir nota fiscal</li><li>CRLV, se for usar veículo próprio</li><li>RNTRC, quando exigido para o transporte</li></ul></div>
           <div><h3 className="text-2xl">Ajudante</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-lg"><li>Documento com foto e CPF</li><li>Comprovante de residência</li><li>Certificados de cursos, se tiver</li></ul></div>
         </div>
-        <p className="mt-6 text-muted">Não envie documentos pelo formulário de contato.</p>
+        <p className="mt-6 text-muted">Envie os documentos só pela sua área na plataforma, nunca pelo formulário de contato.</p>
       </div></section>
       <section className="wrap py-16 md:py-20">
         <h2 className="text-3xl md:text-4xl">Dúvidas de profissionais</h2>

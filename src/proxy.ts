@@ -23,4 +23,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*", "/conta/:path*", "/login", "/nova-senha"] };
+export const config = { matcher: ["/admin/:path*", "/conta/:path*", "/documentos/:path*", "/login", "/nova-senha"] };

@@ -62,5 +62,13 @@ insert into public.service_modalities (name, kind, unit, requires_rntrc, require
   ('Motorista por viagem', 'driver_trip', 'per_service', false, false, true),
   ('Ajudante por diária', 'helper_daily', 'per_day', false, false, true);
 insert into public.commercial_rules default values;
+insert into public.document_types (name, kinds, has_expiry, required) values
+  ('CNH', '{driver}', true, true),
+  ('Documento com foto', '{helper}', false, true),
+  ('Comprovante de residência', '{driver,helper}', false, true),
+  ('Comprovante do CNPJ ou MEI', '{driver,helper}', false, true),
+  ('Exame toxicológico', '{driver}', true, false),
+  ('Certificado MOPP', '{driver}', true, false),
+  ('Outro certificado', '{driver,helper}', true, false);
 insert into public.fee_rules (percent_bp) values (1000);
 insert into public.ledger_accounts (kind) values ('mlog_fee_revenue'), ('mlog_bank');

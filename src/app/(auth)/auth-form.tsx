@@ -4,7 +4,7 @@ import type { AuthState } from "./actions";
 
 type Field = { name: string; label: string; type: string; autoComplete: string };
 
-export function AuthForm({ action, fields, button, sentText, notice }: {
+export function AuthForm({ action, fields, button, sentText, notice, children }: { children?: React.ReactNode;
   action: (s: AuthState, f: FormData) => Promise<AuthState>; fields: Field[]; button: string; sentText?: string; notice?: string;
 }) {
   const [state, run, pending] = useActionState(action, {});
@@ -18,6 +18,7 @@ export function AuthForm({ action, fields, button, sentText, notice }: {
           <input id={f.name} required className="field" name={f.name} type={f.type} autoComplete={f.autoComplete} defaultValue={f.name === "email" ? state.email : undefined} />
         </div>
       ))}
+      {children}
       {error && <p role="alert" className="font-medium text-red-800">{error}</p>}
       <button className="btn-main disabled:opacity-60" disabled={pending}>{pending ? "Aguarde…" : button}</button>
     </form>

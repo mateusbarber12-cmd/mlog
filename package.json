@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "db:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta",
     "db:reset": "supabase db reset",
-    "test:db": "docker exec -i supabase_db_mlog psql -U postgres -At -q < supabase/tests/security.sql",
+    "test:db": "cat supabase/tests/*.sql | docker exec -i supabase_db_mlog psql -U postgres -At -q",
     "test:e2e": "playwright test --trace off",
     "admin:invite": "node --env-file=.env.local scripts/invite-staff.mjs"
   },

@@ -12,8 +12,8 @@ export default function Home() {
             <h1 className="text-4xl sm:text-5xl lg:text-6xl">Gente pronta para sua <span className="text-[#c24e00]">operação</span>. Trabalho certo para o <span className="text-[#c24e00]">motorista</span>.</h1>
             <p className="mt-5 max-w-xl text-lg">A MLOG conecta empresas a motoristas e ajudantes em Salvador e Região Metropolitana, por diária ou por viagem.</p>
             <div className="mt-8 flex flex-col gap-3 sm:max-w-xs">
-              <Link href="/contato?perfil=empresa" className="btn-main">Quero contratar</Link>
-              <Link href="/contato?perfil=motorista" className="btn-line">Quero ser motorista</Link>
+              <Link href="/criar-conta?perfil=empresa" className="btn-main">Quero contratar</Link>
+              <Link href="/criar-conta?perfil=profissional" className="btn-line">Quero ser motorista</Link>
             </div>
           </div>
           <WorkerScene />
@@ -60,7 +60,7 @@ export default function Home() {
       <section className="wrap py-16 md:py-24">
         <h2 className="text-3xl md:text-4xl">Dúvidas comuns</h2>
         <Faq items={[
-          ["A plataforma já está funcionando?", "Estamos preparando a abertura. Deixe seu contato e a equipe da MLOG fala com você sobre o cadastro."],
+          ["A plataforma já está funcionando?", "Estamos preparando a abertura. Você já pode criar sua conta e enviar o cadastro para análise."],
           ["Onde a MLOG atende?", "Começamos por Salvador e Região Metropolitana. Depois vamos ampliar para outras cidades da Bahia."],
           ["Quem define o valor do serviço?", "A empresa informa o valor ao publicar o serviço, respeitando o mínimo definido pela MLOG. O motorista vê esse valor antes de aceitar."],
           ["Como a MLOG é remunerada?", "Por uma taxa administrativa paga pela empresa, mostrada separada do valor do motorista."],

@@ -6,6 +6,7 @@ Plataforma que conecta empresas com carga a motoristas e ajudantes. Next.js, Tai
 - Site público com formulário de contato
 - Login, convite de equipe e recuperação de senha
 - Painel MLOG: dashboard, contatos do site e regras comerciais com simulador
+- Cadastros: criação de conta, empresas, profissionais, veículos, documentos privados, análise e conta de recebimento cifrada (`20261224000500_registrations.sql`)
 - Base financeira no modelo de créditos: depósito, reserva, confirmação, liberação, bloqueio, cancelamento e estorno (`20261224000400_finance.sql`). Só as regras têm tela até aqui
 - Banco completo, com isolamento por empresa, livro-razão imutável e auditoria
 

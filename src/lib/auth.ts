@@ -13,17 +13,22 @@ export const getAccount = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return null;
-  const [profile, roles] = await Promise.all([
+  const [profile, roles, member, professional] = await Promise.all([
     supabase.from("profiles").select("full_name, active").eq("id", data.user.id).single(),
     supabase.from("staff_roles").select("role").eq("user_id", data.user.id),
+    supabase.from("company_members").select("company_id").eq("user_id", data.user.id).limit(1).maybeSingle(),
+    supabase.from("professionals").select("id").eq("user_id", data.user.id).maybeSingle(),
   ]);
   if (profile.error) throw profile.error;
-  if (roles.error) throw roles.error;
+  for (const r of [roles, member, professional]) if (r.error) throw r.error;
   return {
     email: data.user.email ?? "",
     name: profile.data.full_name || data.user.email || "",
     active: profile.data.active as boolean,
-    roles: roles.data.map((r) => r.role as StaffRole),
+    companyId: (member.data?.company_id ?? null) as string | null,
+    professionalId: (professional.data?.id ?? null) as string | null,
+    wants: data.user.user_metadata?.perfil === "empresa" ? "empresa" : data.user.user_metadata?.perfil === "profissional" ? "profissional" : null,
+    roles: roles.data!.map((r) => r.role as StaffRole),
   };
 });
 

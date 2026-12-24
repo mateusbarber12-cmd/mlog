@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { ActionForm } from "@/components/action-form";
+import { Card } from "@/components/fields";
+import { Documents, Facts, pendingItems, professionalFacts, ProfessionalForm, Regions, Vehicles, type Professional } from "@/components/registration";
+import { requireStaff } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { revealAccount } from "../../review-actions";
+import { DocumentReview, LinkAccount, RegistrationReview, ServiceHistory, StatusTitle } from "../../review-blocks";
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { roles } = await requireStaff();
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const db = await createClient();
+  const [pro, services] = await Promise.all([db.from("professionals").select("*").eq("id", id).maybeSingle(), db.from("services").select("id, code, status, starts_at, origin").eq("professional_id", id).order("starts_at", { ascending: false }).limit(20)]);
+  for (const x of [pro, services]) if (x.error) throw x.error;
+  if (!pro.data) notFound();
+  const p = pro.data as Professional, ops = roles.some((r) => r !== "finance"), pending = await pendingItems(id);
+  return (
+    <div className="mx-auto max-w-5xl">
+      <Link href="/admin/profissionais" className="inline-flex min-h-11 items-center underline">Motoristas e ajudantes</Link>
+      <StatusTitle name={p.full_name} status={p.status} />
+      {p.review_note && <p className="mt-2">Observação da análise: {p.review_note}</p>}
+      {pending.length > 0 && <Card title="Pendências" intro="A aprovação é liberada quando tudo estiver resolvido."><ul className="list-disc space-y-1 pl-5">{pending.map((x) => <li key={x}>{x}</li>)}</ul></Card>}
+      {ops && <RegistrationReview id={id} table="professional" status={p.status} blocked={pending.length > 0} />}
+      <Card title="Dados do profissional"><Facts items={professionalFacts(p)} />
+        {ops && <details className="mt-4"><summary className="flex min-h-11 cursor-pointer items-center underline">Editar dados</summary><ProfessionalForm professional={p} button="Salvar dados" /></details>}</Card>
+      {ops && <><Documents professional={p} Review={DocumentReview} /><Regions professionalId={id} />{p.kinds.includes("driver") && <Vehicles professionalId={id} Review={DocumentReview} />}</>}
+      {roles.includes("finance") && <Card title="Conta para recebimento" intro="Cada abertura fica registrada na auditoria."><ActionForm action={revealAccount} button="Ver dados da conta" className="hidden"><input type="hidden" name="id" value={id} /></ActionForm></Card>}
+      {ops && !p.user_id && <Card title="Acesso à plataforma"><LinkAccount professionalId={id} /></Card>}
+      <ServiceHistory rows={services.data!} />
+    </div>
+  );
+}

@@ -1,8 +1,8 @@
 import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { ActionForm } from "../action-form";
+import { ActionForm } from "@/components/action-form";
 import { addRegion, addVehicleType, toggle } from "../actions";
-import { Card, Input } from "../fields";
+import { Card, Input } from "@/components/fields";
 
 export default async function Page() {
   await requireStaff("admin");

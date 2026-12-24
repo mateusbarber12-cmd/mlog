@@ -27,8 +27,8 @@ export function SiteHeader() {
           {links.map(([href, label]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-12 items-center whitespace-nowrap font-medium hover:text-brand-dark">{label}</Link>
           ))}
-          <Link href="/contato?perfil=empresa" onClick={() => setOpen(false)} className="btn-line whitespace-nowrap max-lg:mt-2">Quero contratar</Link>
-          <Link href="/contato?perfil=motorista" onClick={() => setOpen(false)} className="btn-main whitespace-nowrap max-lg:mt-3">Quero ser motorista</Link>
+          <Link href="/criar-conta?perfil=empresa" onClick={() => setOpen(false)} className="btn-line whitespace-nowrap max-lg:mt-2">Quero contratar</Link>
+          <Link href="/criar-conta?perfil=profissional" onClick={() => setOpen(false)} className="btn-main whitespace-nowrap max-lg:mt-3">Quero ser motorista</Link>
         </nav>
       </div>
     </header>

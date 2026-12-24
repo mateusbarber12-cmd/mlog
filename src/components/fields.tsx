@@ -7,17 +7,17 @@ export function Input({ name, label, hint, ...props }: { name: string; label: st
     </div>
   );
 }
-export function Select({ name, label, empty, options, id = name }: { name: string; label: string; empty?: string; options: { value: string | number; label: string }[]; id?: string }) {
+export function Select({ name, label, empty, options, id = name, defaultValue }: { defaultValue?: string | number | null; name: string; label: string; empty?: string; options: { value: string | number; label: string }[]; id?: string }) {
   return (
     <div>
       <label className="label" htmlFor={id}>{label}</label>
-      <select id={id} name={name} className="field">
+      <select id={id} name={name} className="field" defaultValue={defaultValue ?? undefined}>
         {empty && <option value="">{empty}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
   );
 }
-export function Card({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
-  return <section className="mt-4 bg-white p-5 sm:p-6"><h2 className="text-2xl">{title}</h2>{intro && <p className="mt-1 max-w-3xl text-muted">{intro}</p>}<div className="mt-4">{children}</div></section>;
+export function Card({ title, intro, children, id }: { id?: string; title: string; intro?: string; children: React.ReactNode }) {
+  return <section id={id} className="mt-4 bg-white p-5 sm:p-6"><h2 className="text-2xl">{title}</h2>{intro && <p className="mt-1 max-w-3xl text-muted">{intro}</p>}<div className="mt-4">{children}</div></section>;
 }
