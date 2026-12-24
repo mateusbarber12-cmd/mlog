@@ -60,7 +60,7 @@ export function ProfessionalForm({ professional: p, button }: { professional?: P
 }
 
 export function Facts({ items }: { items: [string, React.ReactNode][] }) {
-  return <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">{items.map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-words font-medium">{v || "Não informado"}</dd></div>)}</dl>;
+  return <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">{items.map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-words font-medium">{v || v === 0 ? v : "Não informado"}</dd></div>)}</dl>;
 }
 export const companyFacts = (c: Company): [string, React.ReactNode][] => [
   ["Razão social", c.legal_name], ["CNPJ", cnpj(c.cnpj)], ["Responsável", c.contact_name], ["Telefone", c.phone && phone(c.phone)], ["E-mail", c.email],

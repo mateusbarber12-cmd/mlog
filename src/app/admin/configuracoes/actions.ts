@@ -100,7 +100,9 @@ export async function addVehicleType(_: FormState, form: FormData): Promise<Form
   const db = await admin();
   const name = String(form.get("name") ?? "").trim();
   if (name.length < 2 || name.length > 60) return { error: "Informe um nome de 2 a 60 letras." };
-  const { error } = await db.from("vehicle_types").insert({ name });
+  const cnh = z.enum(["A", "B", "C", "D", "E"]).safeParse(form.get("cnh"));
+  if (!cnh.success) return { error: "Escolha a categoria da CNH." };
+  const { error } = await db.from("vehicle_types").insert({ name, cnh: cnh.data });
   return error ? fail(error) : done("Tipo de veículo criado.");
 }
 

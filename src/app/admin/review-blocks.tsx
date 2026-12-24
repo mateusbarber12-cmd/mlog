@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Card, Input } from "@/components/fields";
 import { Badge, statusLabels, type Status } from "@/components/registration";
+import { serviceStatus } from "@/lib/service-status";
 import { dateTime } from "@/lib/format";
 import { linkAccount, reviewDocument, reviewRegistration } from "./review-actions";
 
@@ -38,8 +40,7 @@ export function LinkAccount({ companyId, professionalId }: { companyId?: string;
     </ActionForm>
   );
 }
-const serviceStatus: Record<string, string> = { available: "Disponível", negotiating: "Em negociação", professional_selected: "Motorista selecionado", awaiting_pickup: "Aguardando coleta", in_progress: "Em andamento", delivered: "Entregue", awaiting_payment: "Aguardando pagamento", paid: "Pago", cancelled: "Cancelado" };
 export function ServiceHistory({ rows }: { rows: { id: string; code: string | number; status: string; starts_at: string; origin: string }[] }) {
-  return <Card title="Histórico de serviços" intro={rows.length ? "Os 20 mais recentes." : undefined}>{rows.length === 0 ? <p className="text-muted">Nenhum serviço ainda.</p> : <ul className="divide-y divide-line">{rows.map((s) => <li key={s.id} className="py-2"><strong>{s.code}</strong> · {serviceStatus[s.status]} · {dateTime(s.starts_at)} · {s.origin}</li>)}</ul>}</Card>;
+  return <Card title="Histórico de serviços" intro={rows.length ? "Os 20 mais recentes." : undefined}>{rows.length === 0 ? <p className="text-muted">Nenhum serviço ainda.</p> : <ul className="divide-y divide-line">{rows.map((s) => <li key={s.id} className="py-2"><Link className="font-semibold underline" href={`/admin/servicos/${s.id}`}>{s.code}</Link> · {serviceStatus[s.status]} · {dateTime(s.starts_at)} · {s.origin}</li>)}</ul>}</Card>;
 }
 export const StatusTitle = ({ name, status }: { name: string; status: Status }) => <div className="mt-2 flex flex-wrap items-center gap-3"><h1 className="text-3xl">{name}</h1><Badge status={status} label={statusLabels[status]} /></div>;

@@ -18,6 +18,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   for (const x of [pro, services]) if (x.error) throw x.error;
   if (!pro.data) notFound();
   const p = pro.data as Professional, ops = roles.some((r) => r !== "finance"), pending = await pendingItems(id);
+  const { data: total, error } = await db.rpc("professional_score", { p_id: id });
+  if (error) throw error;
   return (
     <div className="mx-auto max-w-5xl">
       <Link href="/admin/profissionais" className="inline-flex min-h-11 items-center underline">Motoristas e ajudantes</Link>
@@ -31,6 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {roles.includes("finance") && <Card title="Conta para recebimento" intro="Cada abertura fica registrada na auditoria."><ActionForm action={revealAccount} button="Ver dados da conta" className="hidden"><input type="hidden" name="id" value={id} /></ActionForm></Card>}
       {roles.some((r) => r !== "operations") && <Link href={`/admin/financeiro/profissional/${id}`} className="mt-4 inline-flex min-h-11 items-center underline">Ver saldo e extrato</Link>}
       {ops && !p.user_id && <Card title="Acesso à plataforma"><LinkAccount professionalId={id} /></Card>}
+      <Card title="Desempenho"><Facts items={[["Serviços concluídos", total.done], ["Nota média", total.rating ? `${Number(total.rating).toLocaleString("pt-BR")} em ${total.reviews} avaliações` : "Sem avaliação"], ["Desistências após aceitar", total.left]]} /></Card>
       <ServiceHistory rows={services.data!} />
     </div>
   );

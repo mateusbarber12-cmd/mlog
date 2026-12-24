@@ -1,0 +1,1 @@
+export const serviceStatus: Record<string, string> = { available: "Disponível", negotiating: "Em negociação", professional_selected: "Motorista selecionado", awaiting_pickup: "Aguardando coleta", in_progress: "Em andamento", delivered: "Entregue", awaiting_payment: "Aguardando pagamento", paid: "Pago", cancelled: "Cancelado" };

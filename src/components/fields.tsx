@@ -7,11 +7,11 @@ export function Input({ name, label, hint, ...props }: { name: string; label: st
     </div>
   );
 }
-export function Select({ name, label, empty, options, id = name, defaultValue }: { defaultValue?: string | number | null; name: string; label: string; empty?: string; options: { value: string | number; label: string }[]; id?: string }) {
+export function Select({ name, label, empty, options, id = name, defaultValue, required }: { required?: boolean; defaultValue?: string | number | null; name: string; label: string; empty?: string; options: { value: string | number; label: string }[]; id?: string }) {
   return (
     <div>
       <label className="label" htmlFor={id}>{label}</label>
-      <select id={id} name={name} className="field" defaultValue={defaultValue ?? undefined}>
+      <select id={id} name={name} required={required} className="field" defaultValue={defaultValue ?? undefined}>
         {empty && <option value="">{empty}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>

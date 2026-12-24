@@ -89,7 +89,7 @@ export async function savePaymentAccount(_: FormState, form: FormData): Promise<
 }
 
 const extensions: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
-export type UploadTarget = { professionalId?: string; vehicleId?: string };
+export type UploadTarget = { professionalId?: string; vehicleId?: string; serviceId?: string };
 
 /** Autoriza o envio direto do navegador ao armazenamento privado. */
 export async function startUpload(target: UploadTarget, type: string, size: number): Promise<{ path: string; token: string } | { error: string }> {
@@ -97,6 +97,7 @@ export async function startUpload(target: UploadTarget, type: string, size: numb
   if (!extensions[type]) return { error: "Envie um arquivo PDF, JPG ou PNG." };
   if (size > 10485760) return { error: "O arquivo passa de 10 MB." };
   let folder = `professional/${target.professionalId}`;
+  if (target.serviceId) folder = `service/${target.serviceId}`;
   if (target.vehicleId) {
     const { data } = await db.from("vehicles").select("owner_company_id, owner_professional_id").eq("id", target.vehicleId).maybeSingle();
     if (!data) return { error: "Veículo não encontrado." };
@@ -107,9 +108,11 @@ export async function startUpload(target: UploadTarget, type: string, size: numb
   return { path: data.path, token: data.token };
 }
 
-export async function finishUpload(target: UploadTarget, path: string, typeId: number, expires: string): Promise<FormState> {
+export async function finishUpload(target: UploadTarget, path: string, typeId: number, expires: string, receiver = ""): Promise<FormState> {
   const { db } = await session();
-  const { error } = target.vehicleId
+  const { error } = target.serviceId
+    ? await db.rpc("deliver_service", { p_service: target.serviceId, p_path: path, p_receiver: receiver })
+    : target.vehicleId
     ? await db.rpc("add_vehicle_document", { p_vehicle: target.vehicleId, p_path: path })
     : await db.rpc("add_document", { p_professional: target.professionalId, p_type: typeId, p_path: path, p_expires: expires || null });
   return error ? dbError(error) : done("Documento enviado.");

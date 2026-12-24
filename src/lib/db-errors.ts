@@ -1,6 +1,6 @@
 import type { FormState } from "./parse";
 
-const fields: Record<string, string> = { legal_name: "a razão social", contact_name: "o responsável", phone: "o telefone", email: "o e-mail", postal_code: "o CEP", street: "a rua", street_number: "o número", district: "o bairro", city: "a cidade", state: "a UF", full_name: "o nome", kinds: "se você é motorista, ajudante ou os dois", holder: "o nome do titular", file: "o arquivo", reason: "o motivo" };
+const fields: Record<string, string> = { legal_name: "a razão social", contact_name: "o responsável", phone: "o telefone", email: "o e-mail", postal_code: "o CEP", street: "a rua", street_number: "o número", district: "o bairro", city: "a cidade", state: "a UF", full_name: "o nome", kinds: "se você é motorista, ajudante ou os dois", holder: "o nome do titular", file: "o arquivo", reason: "o texto, com 5 a 500 letras", origin: "o local de início", destination: "o destino e a cidade", receiver: "quem recebeu ou acompanhou o serviço", rating: "a nota, de 1 a 5", invoice_number: "o número da nota fiscal" };
 const messages: Record<string, string> = {
   invalid_cnpj: "CNPJ inválido. Confira os caracteres.", cnpj_taken: "Este CNPJ já está cadastrado. Fale com a MLOG para receber acesso.",
   invalid_cpf: "CPF inválido. Confira os números.", cpf_taken: "Este CPF já está cadastrado. Fale com a MLOG para receber acesso.",
@@ -10,6 +10,13 @@ const messages: Record<string, string> = {
   user_not_found: "Nenhuma conta confirmada com este e-mail. Peça para a pessoa criar a conta no site.", already_linked: "Este cadastro já tem uma conta vinculada.",
   invalid_holder_document: "CPF ou CNPJ do titular inválido.", holder_mismatch: "Para conta própria, use o seu CPF ou o CNPJ do cadastro.", invalid_pix: "A chave Pix não confere com o tipo escolhido.",
   insufficient_balance: "Saldo insuficiente para este lançamento.", invalid_date: "Informe uma data válida, até hoje.", not_reversible: "Este lançamento não aceita estorno avulso.",
+  company_not_approved: "A empresa precisa estar aprovada para publicar.", invalid_modality: "Escolha uma modalidade ativa.", invalid_start: "O início precisa ser no futuro, em até um ano.",
+  invalid_end: "O término precisa ser depois do início, em até 90 dias.", invalid_units: "Informe de 1 a 60 diárias.", invalid_vehicle: "Escolha um veículo compatível com o serviço.", invalid_type: "Escolha o tipo de veículo.",
+  invalid_region: "Escolha uma cidade atendida.", below_minimum: "O valor está abaixo do mínimo definido pela MLOG.", no_fee_rule: "Nenhuma taxa vale para este caso. Fale com a MLOG.", invalid_amount: "Informe um valor maior que zero.",
+  not_approved: "O cadastro do profissional não está aprovado.", wrong_kind: "O serviço pede outro tipo de profissional.", wrong_region: "O serviço é fora das cidades de atendimento.", cnh_expired: "A CNH vence antes do fim do serviço.",
+  wrong_cnh: "A categoria da CNH não permite conduzir este veículo.", missing_rntrc: "Este frete exige RNTRC no cadastro.", missing_vehicle: "Este frete exige um veículo próprio do tipo pedido.", busy: "Já existe um serviço aceito neste horário.",
+  offer_declined: "Esta pessoa já recusou o serviço.", offer_expired: "O horário de início já passou.", too_early_start: "O início só pode ser registrado a partir de 12 horas antes do horário combinado.", missing_ciot: "A MLOG precisa registrar o CIOT antes do início.",
+  invalid_ciot: "Informe o CIOT só com números, de 12 a 16 dígitos.", too_early: "O prazo de liberação ainda não terminou.", missing_invoice: "Falta a nota fiscal do profissional.",
   too_long: "Algum campo passou de 200 letras.",
 };
 

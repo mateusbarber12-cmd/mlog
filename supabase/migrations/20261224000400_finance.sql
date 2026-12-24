@@ -55,27 +55,16 @@ begin
 end $$;
 
 -- Taxa: contrato, empresa, modalidade, padrão. No empate: veículo específico, maior faixa, mais recente.
-create function public.quote_service(p_modality bigint, p_unit_price_cents bigint, p_units integer,
-  p_company uuid default null, p_vehicle_type bigint default null, p_region bigint default null,
-  p_monthly_units integer default null) returns jsonb
+create function private.quote(p_modality bigint, p_unit_price_cents bigint, p_units integer,
+  p_company uuid, p_vehicle_type bigint, p_region bigint, volume integer) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
-declare contracted bigint; volume integer; f public.fee_rules; fee bigint; floor_price bigint;
+declare contracted bigint; f public.fee_rules; fee bigint; floor_price bigint;
   today date := (now() at time zone 'America/Bahia')::date;
 begin
-  if not private.is_staff() and (p_company is null or p_company not in (select private.my_companies())) then
-    raise exception 'forbidden' using errcode = '42501';
-  end if;
   if p_unit_price_cents is null or p_units is null or p_unit_price_cents <= 0 or p_units <= 0 then
     raise exception 'invalid_amount' using errcode = 'P0001';
   end if;
   contracted := p_unit_price_cents * p_units;
-  -- O volume informado só vale para simulação da equipe.
-  if private.is_staff() then volume := p_monthly_units; end if;
-  if volume is null then
-    select coalesce(sum(s.units), 0) + p_units into volume from public.services s
-    where s.company_id = p_company and s.status <> 'cancelled'
-      and date_trunc('month', s.created_at at time zone 'America/Bahia') = date_trunc('month', now() at time zone 'America/Bahia');
-  end if;
   select r.* into f from public.fee_rules r left join public.company_contracts c on c.id = r.contract_id
   where r.active and r.valid_from <= today and (r.valid_to is null or r.valid_to >= today)
     and (r.contract_id is null or (c.company_id = p_company and c.valid_from <= today and (c.valid_to is null or c.valid_to >= today)))
@@ -100,16 +89,36 @@ begin
     'below_minimum', coalesce(p_unit_price_cents < floor_price, false), 'fee_rule', to_jsonb(f));
 end $$;
 
+-- Diárias e viagens que a empresa já publicou no mês.
+create function private.month_units(p_company uuid) returns integer
+language sql stable security definer set search_path = '' as $$
+  select coalesce(sum(units), 0)::int from public.services where company_id = p_company and status <> 'cancelled'
+    and date_trunc('month', created_at at time zone 'America/Bahia') = date_trunc('month', now() at time zone 'America/Bahia');
+$$;
+
+create function public.quote_service(p_modality bigint, p_unit_price_cents bigint, p_units integer,
+  p_company uuid default null, p_vehicle_type bigint default null, p_region bigint default null,
+  p_monthly_units integer default null) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare volume integer;
+begin
+  if not private.is_staff() and (p_company is null or p_company not in (select private.my_companies())) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  -- O volume informado só vale para simulação da equipe.
+  if private.is_staff() then volume := p_monthly_units; end if;
+  return private.quote(p_modality, p_unit_price_cents, p_units, p_company, p_vehicle_type, p_region,
+    coalesce(volume, private.month_units(p_company) + p_units));
+end $$;
+
 -- Etapas do serviço. Privadas: serão chamadas pelas mudanças de status.
 create function private.reserve_service(sid uuid) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare s public.services; q jsonb; r public.commercial_rules;
 begin
   select * into strict s from public.services where id = sid for update;
-  q := public.quote_service(s.modality_id, s.unit_price_cents, s.units, s.company_id, s.vehicle_type_id,
-    s.origin_region_id, (select coalesce(sum(x.units), 0)::int from public.services x where x.company_id = s.company_id
-      and x.status <> 'cancelled' and date_trunc('month', x.created_at at time zone 'America/Bahia')
-        = date_trunc('month', s.created_at at time zone 'America/Bahia')));
+  -- O serviço já está gravado, então o volume do mês já o inclui.
+  q := private.quote(s.modality_id, s.unit_price_cents, s.units, s.company_id, s.vehicle_type_id, s.origin_region_id, private.month_units(s.company_id));
   if (q ->> 'below_minimum')::boolean then raise exception 'below_minimum' using errcode = 'P0001'; end if;
   select * into strict r from public.commercial_rules where company_id = s.company_id or company_id is null
     order by company_id nulls last limit 1;

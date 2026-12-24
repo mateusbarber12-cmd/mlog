@@ -3,18 +3,19 @@ import { startTransition, useActionState, useEffect, useRef } from "react";
 import { money, percent } from "@/lib/format";
 import type { FormState } from "@/lib/parse";
 
-type Props = { action: (s: FormState, f: FormData) => Promise<FormState>; button: string; children: React.ReactNode; className?: string; resetOnOk?: boolean };
+type Props = { action: (s: FormState, f: FormData) => Promise<FormState>; button: string; children: React.ReactNode; className?: string; resetOnOk?: boolean; /** Segundo botão: envia intent=preview. */ preview?: string };
 
 /** Mantém o que foi digitado quando há erro e avisa o resultado. */
-export function ActionForm({ action, button, children, className = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3", resetOnOk }: Props) {
+export function ActionForm({ action, button, children, className = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3", resetOnOk, preview }: Props) {
   const [state, run, pending] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.ok && resetOnOk) ref.current?.reset(); }, [state, resetOnOk]);
   const q = state.quote;
   return (
-    <form ref={ref} onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startTransition(() => run(f)); }}>
+    <form ref={ref} onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter); startTransition(() => run(f)); }}>
       <div className={className}>{children}</div>
       <div className="mt-4 flex flex-wrap items-center gap-4">
+        {preview && <button name="intent" value="preview" formNoValidate className="btn-line disabled:opacity-60" disabled={pending}>{preview}</button>}
         <button className="btn-dark disabled:opacity-60" disabled={pending}>{pending ? "Aguarde…" : button}</button>
         <p role="status" className="font-medium">{!pending && state.ok}</p>
         {!pending && state.error && <p role="alert" className="font-medium text-red-800">{state.error}</p>}

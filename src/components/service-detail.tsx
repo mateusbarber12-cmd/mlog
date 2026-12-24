@@ -1,0 +1,114 @@
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { dateTime, money, percent, phone } from "@/lib/format";
+import { answerChoice, cancelService, chooseProfessional, confirmDelivery, leaveService, releasePayment, reportOccurrence, resolveOccurrence, setCiot, setInvoice, startService } from "@/lib/service-actions";
+import { serviceStatus } from "@/lib/service-status";
+import { createClient } from "@/lib/supabase/server";
+import { ActionForm } from "./action-form";
+import { Card, Input, Select } from "./fields";
+import { Facts } from "./registration";
+import { priceText, route, StatusBadge, type ServiceCard } from "./service-parts";
+import { UploadForm } from "./upload-form";
+
+type Detail = Omit<ServiceCard, "professional"> & {
+  company_id: string; professional_id: string | null; invoice: string | null; fee_cents: number | null; total_cents: number | null; free_cancel_hours: number; late_cancel_bp: number | null; release_days: number; requires_invoice: boolean;
+  requires_ciot: boolean; ciot: string | null; payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
+  history: { to: string; reason: string | null; at: string }[]; proofs: { id: string; receiver: string; at: string }[]; occurrences: { id: string; severity: string; description: string; resolution: string | null; at: string }[];
+};
+type Candidate = { id: string; name: string; city: string | null; cnh: string | null; applied: boolean; rating: number | null; done: number };
+export type Role = "company" | "professional" | "operations" | "finance" | "admin";
+const severities: Record<string, string> = { low: "Baixa", medium: "Média", high: "Alta" };
+const tel = (p: string | null | undefined) => p && <a className="underline" href={`tel:+55${p}`}>{phone(p)}</a>;
+export const score = (c: { rating: number | null; done: number }) => (c.rating ? `nota ${Number(c.rating).toLocaleString("pt-BR")}, ` : "sem avaliação, ") + `${c.done} ${c.done === 1 ? "serviço concluído" : "serviços concluídos"}`;
+
+export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }) {
+  if (!z.uuid().safeParse(id).success) notFound();
+  const db = await createClient();
+  const { data, error } = await db.rpc("service_view", { p_id: id });
+  if (error) throw error;
+  if (!data) notFound();
+  const s = data as Detail, company = roles.includes("company"), professional = roles.includes("professional"), ops = roles.includes("operations") || roles.includes("admin"), finance = roles.includes("finance") || roles.includes("admin");
+  const hid = <input type="hidden" name="id" value={id} />;
+  const open = s.status === "available" || s.status === "negotiating", active = ["awaiting_pickup", "in_progress", "delivered"].includes(s.status), settled = s.status === "awaiting_payment" || s.status === "paid";
+  const canCancel = (company && (open || s.status === "professional_selected" || s.status === "awaiting_pickup")) || (ops && (open || s.status === "professional_selected" || active));
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl">Serviço nº {s.code}</h1><StatusBadge status={s.status} late={s.late} /></div>
+      <p className="mt-1 text-lg">{s.modality}: {route(s)}</p>
+
+      {(company || ops) && open && <Candidates id={id} />}
+      {(company || ops) && s.status === "professional_selected" && <Card title="Aguardando resposta" intro={`${s.professional!.name} recebeu o convite e precisa aceitar ou recusar.`}>{null}</Card>}
+      {(professional || ops) && s.status === "professional_selected" && <Answer service={s} ops={ops} />}
+      {ops && s.requires_ciot && !["cancelled", "paid"].includes(s.status) && <Card title="CIOT" intro={s.ciot ? `Registrado: ${s.ciot}` : "O motorista só pode iniciar depois deste registro. O código é gerado fora da plataforma."}><ActionForm action={setCiot} button={s.ciot ? "Corrigir CIOT" : "Registrar CIOT"} className="grid max-w-md gap-3">{hid}<Input name="ciot" label="Número do CIOT" inputMode="numeric" required maxLength={20} /></ActionForm></Card>}
+      {(professional || ops) && s.status === "awaiting_pickup" && (
+        <Card title="Iniciar serviço" intro={s.requires_ciot && !s.ciot ? "Falta a MLOG registrar o CIOT deste frete." : s.unit === "per_day" ? "Registre quando chegar ao local de trabalho." : "Registre quando fizer a coleta."}>
+          {!(s.requires_ciot && !s.ciot) && <ActionForm action={startService} button="Registrar início" className="hidden">{hid}</ActionForm>}
+          <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center underline">Desistir do serviço</summary><ActionForm action={leaveService} button="Confirmar desistência" className="grid max-w-md gap-3">{hid}<Input id="leave" name="reason" label="Motivo (a empresa vai ver)" required minLength={5} maxLength={500} /></ActionForm></details>
+        </Card>)}
+      {professional && (s.status === "in_progress" || s.status === "delivered") && <Card title={s.status === "in_progress" ? "Registrar entrega" : "Enviar outro comprovante"} intro={s.unit === "per_day" ? "Envie a folha de diárias assinada ou outro comprovante." : "Envie a foto do canhoto ou do documento assinado."}><UploadForm id="proof" target={{ serviceId: id }} label="Comprovante" receiver button={s.status === "in_progress" ? "Concluir serviço" : "Enviar comprovante"} /></Card>}
+      {(company || ops) && s.status === "delivered" && (
+        <Card title="Confirmar serviço" intro={company ? "Confira o comprovante antes. A confirmação registra o valor do profissional e não pode ser desfeita." : "Use quando a empresa não responder. O motivo fica no histórico."}>
+          <ActionForm action={confirmDelivery} button="Confirmar serviço" className="grid max-w-md gap-4">{hid}{company && <Select name="rating" label="Nota para o profissional" empty="Escolha" options={[5, 4, 3, 2, 1].map((v) => ({ value: v, label: `${v} ${["", "Muito ruim", "Ruim", "Regular", "Bom", "Muito bom"][v]}` }))} />}<Input name="comment" label={company ? "Comentário (opcional)" : "Motivo da confirmação pela MLOG"} required={!company} maxLength={500} /></ActionForm></Card>)}
+      {(professional || ops) && (s.status === "delivered" || s.status === "awaiting_payment") && !s.released && s.requires_invoice && <Card title="Nota fiscal" intro={s.invoice ? `Informada: ${s.invoice}` : "Necessária para liberar o valor."}><ActionForm action={setInvoice} button={s.invoice ? "Corrigir número" : "Salvar nota fiscal"} className="grid max-w-md gap-3">{hid}<Input name="number" label="Número da nota fiscal" required maxLength={60} /></ActionForm></Card>}
+      {finance && s.status === "awaiting_payment" && !s.released && <Card title="Liberar valor" intro={`${s.requires_invoice ? (s.invoice ? `Confira a nota fiscal ${s.invoice}. ` : "Falta a nota fiscal do profissional. ") : ""}${s.release_days ? `Prazo de ${s.release_days} dias após a confirmação.` : "Sem prazo de espera."}`}>{(!s.requires_invoice || s.invoice) && <ActionForm action={releasePayment} button="Liberar valor" className="hidden">{hid}</ActionForm>}</Card>}
+
+      <Card title="Detalhes">
+        <Facts items={[
+          ...(company ? [] : [["Empresa", s.company]] as [string, React.ReactNode][]), [s.unit === "per_day" ? "Local de trabalho" : "Coleta", `${s.origin}, ${s.origin_city}`], ...(s.destination ? [["Entrega", `${s.destination}, ${s.destination_city}`]] as [string, React.ReactNode][] : []),
+          ["Início", dateTime(s.starts_at)], ["Término previsto", dateTime(s.due_at)], ...(s.vehicle_type ? [["Veículo", [s.vehicle_type, s.plate].filter(Boolean).join(", ")], ["CNH mínima", s.cnh]] as [string, React.ReactNode][] : []),
+          ...(s.weight_kg ? [["Peso", `${Number(s.weight_kg).toLocaleString("pt-BR")} kg`]] as [string, React.ReactNode][] : []), ...(s.volume_m3 ? [["Volume", `${Number(s.volume_m3).toLocaleString("pt-BR")} m³`]] as [string, React.ReactNode][] : []),
+          ...(s.professional ? [["Profissional", s.professional.name], ...(s.professional.phone ? [["Telefone do profissional", tel(s.professional.phone)]] : [])] as [string, React.ReactNode][] : []),
+          ...(!company && s.company_contact?.phone ? [["Contato na empresa", <span key="c">{s.company_contact.name}, {tel(s.company_contact.phone)}</span>]] as [string, React.ReactNode][] : []), ...(s.notes ? [["Observações", <span key="n" className="whitespace-pre-line">{s.notes}</span>]] as [string, React.ReactNode][] : []),
+        ]} />
+      </Card>
+      <Card title="Valores">
+        <dl className="max-w-md">
+          <Line label={s.unit === "per_day" ? priceText(s) : "Valor do profissional"} value={money(s.value_cents)} />
+          {s.fee_cents !== null && <><Line label="Taxa MLOG" value={money(s.fee_cents)} /><Line label="Total para a empresa" value={money(s.total_cents!)} strong /></>}
+        </dl>
+        {settled && <p className="mt-3">{s.payment === "paid" ? "Repasse registrado." : s.released ? "Valor liberado, aguardando repasse." : "Valor confirmado, aguardando liberação."}</p>}
+        {s.rating && <p className="mt-3">Avaliação da empresa: {s.rating} de 5{s.rating_comment && `. ${s.rating_comment}`}</p>}
+      </Card>
+      {s.proofs.length > 0 && <Card title="Comprovantes"><ul className="divide-y divide-line">{s.proofs.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-x-4 py-1"><a href={`/documentos/${p.id}`} target="_blank" className="inline-flex min-h-11 items-center underline">Abrir comprovante</a><span>{p.receiver}, {dateTime(p.at)}</span></li>)}</ul></Card>}
+      {s.occurrences.length > 0 || ((company || professional || ops) && (active || settled)) ? (
+        <Card title="Ocorrências">
+          {s.occurrences.length === 0 && <p className="text-muted">Nenhuma ocorrência registrada.</p>}
+          <ul className="divide-y divide-line">{s.occurrences.map((o) => <li key={o.id} className="py-3"><p><strong>Gravidade {severities[o.severity].toLowerCase()}</strong>, {dateTime(o.at)}</p><p className="break-words">{o.description}</p>{o.resolution ? <p>Solução: {o.resolution}</p> : ops ? <div className="mt-2"><ActionForm action={resolveOccurrence} button="Resolver" className="grid max-w-md gap-3"><input type="hidden" name="id" value={o.id} /><Input id={`res-${o.id}`} name="resolution" label="Solução" required minLength={5} maxLength={500} /></ActionForm></div> : <p className="text-muted">Em análise pela MLOG.</p>}</li>)}</ul>
+          {(company || professional || ops) && (active || settled) && <details><summary className="flex min-h-11 cursor-pointer items-center underline">Registrar ocorrência</summary><ActionForm action={reportOccurrence} button="Registrar" resetOnOk className="grid max-w-md gap-3">{hid}<Select name="severity" label="Gravidade" defaultValue="medium" options={Object.entries(severities).map(([value, label]) => ({ value, label }))} /><Input name="description" label="O que aconteceu" required minLength={5} maxLength={500} /></ActionForm></details>}
+        </Card>) : null}
+      <Card title="Histórico"><ol className="grid gap-2">{s.history.map((h, i) => <li key={i}><strong>{serviceStatus[h.to]}</strong>, {dateTime(h.at)}{h.reason && <span className="block break-words text-muted">{h.reason}</span>}</li>)}</ol></Card>
+      {canCancel && <Card title="Cancelar serviço" intro={s.late_cancel_bp ? `Depois do aceite, cancelar com menos de ${s.free_cancel_hours} horas para o início gera multa de ${percent(s.late_cancel_bp)} para a empresa. O restante volta para o crédito.` : "O valor reservado volta inteiro para o crédito da empresa."}><details><summary className="flex min-h-11 cursor-pointer items-center underline">Cancelar este serviço</summary><ActionForm action={cancelService} button="Confirmar cancelamento" className="grid max-w-md gap-3">{hid}<Input id="cancel" name="reason" label="Motivo" required minLength={5} maxLength={500} /></ActionForm></details></Card>}
+    </>
+  );
+}
+const Line = ({ label, value, strong }: { label: string; value: string; strong?: boolean }) => <div className={`flex justify-between gap-4 py-2 ${strong ? "border-t-2 border-ink text-xl font-semibold" : ""}`}><dt>{label}</dt><dd className="tabular-nums">{value}</dd></div>;
+
+async function Candidates({ id }: { id: string }) {
+  const { data, error } = await (await createClient()).rpc("service_candidates", { p_service: id });
+  if (error) throw error;
+  const all = data as Candidate[];
+  const list = (rows: Candidate[], button: string) => <ul className="divide-y divide-line">{rows.map((c) => (
+    <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-lg font-semibold">{c.name}</p><p className="text-muted">{[c.city, c.cnh && `CNH ${c.cnh}`, score(c)].filter(Boolean).join(" · ")}</p></div>
+      <ActionForm action={chooseProfessional} button={button} className="hidden"><input type="hidden" name="id" value={id} /><input type="hidden" name="professional_id" value={c.id} /></ActionForm></li>))}</ul>;
+  const applied = all.filter((c) => c.applied), others = all.filter((c) => !c.applied);
+  return (
+    <>
+      <Card title="Candidatos" intro={applied.length ? "Quem você escolher ainda precisa aceitar." : "Ninguém se candidatou ainda. Você também pode convidar alguém da lista abaixo."}>{list(applied, "Escolher")}</Card>
+      <Card title="Profissionais disponíveis" intro={others.length ? "Aprovados, da região e com a habilitação pedida. Até 50 nomes." : "Nenhum outro profissional aprovado atende a este serviço agora."}>{list(others, "Convidar")}</Card>
+    </>
+  );
+}
+
+async function Answer({ service: s, ops }: { service: Detail; ops: boolean }) {
+  const freight = s.kind === "freight";
+  const { data, error } = freight ? await (await createClient()).from("vehicles").select("id, plate, vehicle_types!inner(name)").eq("owner_professional_id", s.professional_id!).eq("active", true).eq("vehicle_types.name", s.vehicle_type!) : { data: [], error: null };
+  if (error) throw error;
+  return (
+    <Card title={ops ? "Responder pelo profissional" : "Você foi escolhido"} intro={ops ? "Use só depois de falar com a pessoa." : "Confira os detalhes abaixo antes de responder."}>
+      <div className="flex flex-wrap items-end gap-4">
+        <ActionForm action={answerChoice} button="Aceitar serviço" className="grid gap-3"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="true" />{freight && <Select name="vehicle_id" label="Veículo que vai usar" options={data!.map((v) => ({ value: v.id, label: v.plate }))} />}</ActionForm>
+        <ActionForm action={answerChoice} button="Recusar serviço" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="false" /></ActionForm>
+      </div>
+    </Card>
+  );
+}

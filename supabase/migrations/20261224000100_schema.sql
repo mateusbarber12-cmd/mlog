@@ -48,6 +48,7 @@ create table public.regions (
 create table public.vehicle_types (
   id bigint generated always as identity primary key,
   name text not null unique,
+  cnh text not null default 'B' check (cnh in ('A', 'B', 'C', 'D', 'E')), -- categoria mínima para conduzir
   active boolean not null default true
 );
 create table public.service_modalities (
@@ -413,6 +414,7 @@ create index on public.contact_requests (status, created_at desc);
 create table public.notifications (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles on delete cascade,
+  service_id uuid references public.services,
   title text not null,
   body text,
   read_at timestamptz,

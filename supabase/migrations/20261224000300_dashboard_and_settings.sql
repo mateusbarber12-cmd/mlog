@@ -53,9 +53,9 @@ insert into public.regions (city, area, state, active)
 select c, 'Região Metropolitana de Salvador', 'BA', true from unnest(array[
   'Salvador', 'Camaçari', 'Candeias', 'Dias d''Ávila', 'Itaparica', 'Lauro de Freitas', 'Madre de Deus',
   'Mata de São João', 'Pojuca', 'São Francisco do Conde', 'São Sebastião do Passé', 'Simões Filho', 'Vera Cruz']) c;
-insert into public.vehicle_types (name) values
-  ('Moto'), ('Utilitário'), ('Van'), ('VUC'), ('3/4'), ('Toco'), ('Truck'), ('Bitruck'), ('Carreta'),
-  ('Bitrem'), ('Rodotrem');
+insert into public.vehicle_types (name, cnh) values
+  ('Moto', 'A'), ('Utilitário', 'B'), ('Van', 'B'), ('VUC', 'C'), ('3/4', 'C'), ('Toco', 'C'), ('Truck', 'C'), ('Bitruck', 'C'),
+  ('Carreta', 'E'), ('Bitrem', 'E'), ('Rodotrem', 'E');
 insert into public.service_modalities (name, kind, unit, requires_rntrc, requires_ciot, active) values
   ('Frete com veículo do motorista', 'freight', 'per_service', true, true, true),
   ('Motorista por diária', 'driver_daily', 'per_day', false, false, true),

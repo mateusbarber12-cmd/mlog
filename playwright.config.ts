@@ -4,7 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "tests",
   workers: 2,
-  use: { baseURL: "http://localhost:3000", locale: "pt-BR", timezoneId: "America/Bahia" },
+  use: {
+    actionTimeout: 10_000, baseURL: "http://localhost:3000", locale: "pt-BR", timezoneId: "America/Bahia" },
   projects: [
     { name: "computador", use: { ...devices["Desktop Chrome"] } },
     { name: "celular", use: { ...devices["Pixel 7"] } },

@@ -2,7 +2,7 @@ import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/action-form";
 import { addRegion, addVehicleType, toggle } from "../actions";
-import { Card, Input } from "@/components/fields";
+import { Card, Input, Select } from "@/components/fields";
 
 export default async function Page() {
   await requireStaff("admin");
@@ -15,8 +15,8 @@ export default async function Page() {
         <List table="service_modalities" rows={m.data!.map((x) => ({ id: x.id, active: x.active, name: x.name, note: [x.unit === "per_day" ? "Cobrada por diária" : "Cobrada por serviço", x.requires_rntrc && "exige RNTRC", x.requires_ciot && "exige CIOT"].filter(Boolean).join(", ") }))} />
       </Card>
       <Card title="Tipos de veículo">
-        <List table="vehicle_types" rows={v.data!} />
-        <div className="mt-5"><ActionForm action={addVehicleType} button="Adicionar tipo" resetOnOk><Input name="name" label="Novo tipo de veículo" /></ActionForm></div>
+        <List table="vehicle_types" rows={v.data!.map((x) => ({ ...x, note: `CNH ${x.cnh} ou superior`.replace("A ou superior", "A") }))} />
+        <div className="mt-5"><ActionForm action={addVehicleType} button="Adicionar tipo" resetOnOk><Input name="name" label="Novo tipo de veículo" /><Select name="cnh" label="Categoria mínima da CNH" options={["A", "B", "C", "D", "E"].map((v) => ({ value: v, label: v }))} /></ActionForm></div>
       </Card>
       <Card title="Cidades atendidas">
         <List table="regions" rows={r.data!.map((x) => ({ id: x.id, active: x.active, name: `${x.city}/${x.state}`, note: x.area }))} />

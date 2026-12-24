@@ -381,3 +381,129 @@ test("operação não abre o financeiro", async ({ page }) => {
   await page.goto("/admin/financeiro");
   await expect(page).toHaveURL(/\/admin$/);
 });
+
+test("serviço vai da publicação à liberação do valor", async ({ page }) => {
+  test.setTimeout(90_000);
+  const tag = crypto.randomUUID().slice(0, 8), driver = `Fluxo Teste ${tag}`, other = `Outra Teste ${tag}`;
+  const [companyEmail, driverEmail, otherEmail, finance, ops] = [await user(), await user(), await user(), await user("finance"), await user("operations")];
+  const [cid, oid, pid] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  const place = `Rua Teste ${tag}`;
+  sql(`insert into companies (id, legal_name, cnpj, status, contact_name, phone) values ('${cid}', 'Fluxo Empresa ${tag}', '${newCnpj()}', 'approved', 'Contato', '7133330000'), ('${oid}', '${other}', '${newCnpj()}', 'approved', 'X', '7133330001');
+    insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${companyEmail}';
+    insert into company_members (company_id, user_id) select '${oid}', id from auth.users where email = '${otherEmail}';
+    insert into professionals (id, user_id, kinds, full_name, cpf, status, cnh_category, cnh_expires_on, phone) select '${pid}', id, '{driver}', '${driver}', '${newCpf()}', 'approved', 'E', '2099-12-31', '71988887777' from auth.users where email = '${driverEmail}';
+    insert into professional_regions select '${pid}', id from regions where city = 'Salvador';
+    select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${finance}'), 'role', 'authenticated')::text, false);
+    select record_deposit('${cid}', 200000, current_date - 1, 'teste', gen_random_uuid());`);
+  const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
+
+  await switchTo(page, companyEmail);
+  await page.getByRole("link", { name: "Serviços" }).click();
+  await page.getByRole("link", { name: "Publicar serviço" }).click();
+  await expect(page.getByText("R$ 2.000,00")).toBeVisible();
+  await page.getByLabel("Modalidade").selectOption({ label: "Motorista por diária" });
+  await page.getByLabel("Local de trabalho").fill(place);
+  await page.getByLabel("Cidade").selectOption({ label: "Salvador/BA" });
+  await page.getByLabel("Início").fill(local(2));
+  await page.getByLabel("Término previsto").fill(local(50));
+  await page.getByLabel("Tipo de veículo").selectOption({ label: "Truck" });
+  await page.getByLabel("Quantidade de diárias").fill("2");
+  await page.getByLabel(/Valor de cada diária/).fill("250,00");
+  await page.getByRole("button", { name: "Ver valor total" }).click();
+  await expect(page.getByText("R$ 550,00")).toBeVisible();
+  await expect(page.getByLabel("Local de trabalho")).toHaveValue(place);
+  await page.getByRole("button", { name: "Publicar serviço" }).click();
+  await expect(page.getByRole("heading", { name: /Serviço nº/ })).toBeVisible();
+  const url = page.url(), id = url.split("/").pop()!;
+  await noOverflow(page);
+
+  await switchTo(page, otherEmail);
+  await page.goto(url);
+  await expect(page.getByRole("heading", { name: /Serviço nº/ })).toHaveCount(0);
+
+  await switchTo(page, driverEmail);
+  await page.getByRole("link", { name: "Ofertas" }).click();
+  const offer = page.getByRole("listitem").filter({ hasText: place });
+  await expect(offer).toContainText("R$ 500,00");
+  await noOverflow(page);
+  await offer.getByRole("button", { name: "Quero este serviço" }).click();
+  await expect(offer.getByText("Você se candidatou")).toBeVisible();
+
+  await switchTo(page, companyEmail);
+  await expect(page.getByLabel("1 não lidos")).toBeVisible();
+  await page.goto(url);
+  await expect(page.getByText("(71) 98888-7777")).toHaveCount(0);
+  await page.getByRole("listitem").filter({ hasText: driver }).getByRole("button", { name: "Escolher" }).click();
+  await expect(page.getByRole("heading", { name: "Aguardando resposta" })).toBeVisible();
+
+  await switchTo(page, driverEmail);
+  await page.getByRole("link", { name: /Avisos/ }).click();
+  await page.getByRole("link", { name: /Você foi escolhido/ }).click();
+  await page.getByRole("button", { name: "Aceitar serviço" }).click();
+  await page.getByRole("button", { name: "Registrar início" }).click();
+  await expect(page.getByRole("heading", { name: "Registrar entrega" })).toBeVisible();
+  await expect(page.getByText("Taxa MLOG")).toHaveCount(0);
+  await page.getByLabel(/Comprovante \(PDF/).setInputFiles({ name: "p.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 comprovante") });
+  await page.getByLabel("Quem recebeu ou acompanhou").fill("Fulano de Teste");
+  await page.getByRole("button", { name: "Concluir serviço" }).click();
+  await expect(page.getByRole("link", { name: "Abrir comprovante" })).toBeVisible();
+  await page.getByLabel("Número da nota fiscal").fill("NF 123");
+  await page.getByRole("button", { name: "Salvar nota fiscal" }).click();
+  await expect(page.getByText("Informada: NF 123")).toBeVisible();
+  await noOverflow(page);
+
+  await switchTo(page, companyEmail);
+  await page.goto(url);
+  await expect(page.getByText("(71) 98888-7777")).toBeVisible();
+  const proof = (await page.getByRole("link", { name: "Abrir comprovante" }).getAttribute("href"))!;
+  expect(await (await page.request.get(proof)).text()).toContain("comprovante");
+  await page.getByRole("button", { name: "Confirmar serviço" }).click();
+  await expect(page.getByText("Informe a nota, de 1 a 5.")).toBeVisible();
+  await page.getByLabel("Nota para o profissional").selectOption("5");
+  await page.getByRole("button", { name: "Confirmar serviço" }).click();
+  await expect(page.getByText("Valor confirmado, aguardando liberação.")).toBeVisible();
+
+  await switchTo(page, ops);
+  await page.getByRole("link", { name: "Serviços", exact: true }).click();
+  await page.getByRole("link", { name: "Encerrados" }).click();
+  await expect(page.getByRole("link", { name: "Encerrados" })).toHaveAttribute("aria-current", "page");
+  await page.getByLabel("Empresa, motorista ou número").fill(driver);
+  await page.getByRole("button", { name: "Filtrar" }).click();
+  await page.getByRole("link", { name: new RegExp(driver) }).click();
+  await expect(page.getByRole("button", { name: "Liberar valor" })).toHaveCount(0);
+  await expect(page.getByText("Taxa MLOG")).toHaveCount(0);
+
+  await switchTo(page, finance);
+  await page.goto(`/admin/servicos/${id}`);
+  await page.getByRole("button", { name: "Liberar valor" }).click();
+  await expect(page.getByText("Valor liberado, aguardando repasse.")).toBeVisible();
+  await noOverflow(page);
+  await switchTo(page, driverEmail);
+  await page.getByRole("link", { name: "Extrato" }).click();
+  await expect(page.getByText("R$ 500,00").filter({ visible: true }).first()).toBeVisible();
+});
+
+test("empresa sem crédito não publica e cancelamento devolve a reserva", async ({ page }) => {
+  const email = await user(), cid = crypto.randomUUID();
+  sql(`insert into companies (id, legal_name, cnpj, status) values ('${cid}', 'Sem Crédito Teste', '${newCnpj()}', 'approved'); insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${email}';`);
+  const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
+  await switchTo(page, email);
+  await page.goto("/conta/servicos/novo");
+  await page.getByLabel("Modalidade").selectOption({ label: "Ajudante por diária" });
+  await expect(page.getByLabel("Tipo de veículo")).toHaveCount(0);
+  await page.getByLabel("Local de trabalho").fill("Rua Teste, 10");
+  await page.getByLabel("Cidade").selectOption({ label: "Salvador/BA" });
+  await page.getByLabel("Início").fill(local(30));
+  await page.getByLabel("Término previsto").fill(local(38));
+  await page.getByLabel(/Valor de cada diária/).fill("100");
+  await page.getByRole("button", { name: "Publicar serviço" }).click();
+  await expect(page.getByText("Saldo insuficiente")).toBeVisible();
+  sql(`update companies set credit_limit_cents = 20000 where id = '${cid}'`);
+  await page.getByRole("button", { name: "Publicar serviço" }).click();
+  await page.getByText("Cancelar este serviço").click();
+  await page.getByLabel("Motivo").fill("Não preciso mais");
+  await page.getByRole("button", { name: "Confirmar cancelamento" }).click();
+  await expect(page.getByText("Cancelado", { exact: true }).first()).toBeVisible();
+  await page.goto("/conta/extrato");
+  await expect(page.getByText("Reservado", { exact: true }).locator("..")).toContainText("R$ 0,00");
+});

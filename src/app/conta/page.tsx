@@ -45,7 +45,7 @@ async function CompanyArea({ id }: { id: string }) {
   return (
     <>
       <Header name={c.trade_name || c.legal_name} status={c.status} note={c.review_note} texts={{
-        pending: "A MLOG está analisando seu cadastro.", approved: "Seu cadastro está aprovado. A publicação de serviços ainda não está aberta.",
+        pending: "A MLOG está analisando seu cadastro.", approved: "Seu cadastro está aprovado. Você já pode publicar serviços.",
         rejected: "Corrija os dados e salve para uma nova análise.", suspended: "Fale com a MLOG para regularizar." }} />
       <Card title="Dados da empresa" intro={editable ? undefined : "Para alterar, fale com a MLOG."}>{editable ? <CompanyForm key={c.status} company={c} button={c.status === "rejected" ? "Salvar e reenviar" : "Salvar dados"} /> : <Facts items={companyFacts(c)} />}</Card>
       <Vehicles companyId={id} />
@@ -61,7 +61,7 @@ async function ProfessionalArea({ id }: { id: string }) {
   return (
     <>
       <Header name={p.full_name} status={p.status} note={p.review_note} texts={{
-        pending: pending.length ? "Resolva os itens abaixo para concluir a análise." : "Está tudo enviado e conferido. Falta a aprovação final da MLOG.", approved: "Seu cadastro está aprovado. As ofertas ainda não estão abertas.",
+        pending: pending.length ? "Resolva os itens abaixo para concluir a análise." : "Está tudo enviado e conferido. Falta a aprovação final da MLOG.", approved: "Seu cadastro está aprovado. Veja as ofertas da sua região.",
         rejected: "Corrija os dados e salve para uma nova análise.", suspended: "Fale com a MLOG para regularizar." }} />
       {pending.length > 0 && <Card title="O que falta"><ul className="list-disc space-y-1 pl-5">{pending.map((x) => <li key={x}>{x}</li>)}</ul></Card>}
       <Card title="Seus dados" intro={editable ? undefined : "Para alterar, fale com a MLOG."}>{editable ? <ProfessionalForm key={p.status} professional={p} button={p.status === "rejected" ? "Salvar e reenviar" : "Salvar dados"} /> : <Facts items={professionalFacts(p)} />}</Card>
