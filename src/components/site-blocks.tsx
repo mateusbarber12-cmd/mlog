@@ -32,7 +32,7 @@ export function Faq({ items }: { items: [string, string][] }) {
 /** Caminhão em viagem, com a marca no baú. */
 export function TruckScene() {
   return (
-    <svg viewBox="0 0 640 460" preserveAspectRatio="xMidYMax slice" className="block h-auto w-full md:h-full" role="img" aria-label="Caminhão MLOG em uma estrada à beira-mar">
+    <svg viewBox="0 0 640 460" preserveAspectRatio="xMidYMax slice" className="block h-auto w-full lg:h-full" role="img" aria-label="Caminhão MLOG em uma estrada à beira-mar">
       <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#5b7f8c" /><stop offset="1" stopColor="#3b5a66" /></linearGradient></defs>
       <circle cx="505" cy="118" r="62" fill="#ffe0c2" />
       <path d="M0 210q90-60 190-30t170-12 160 10 120-22v90H0z" fill="#d9641a" />

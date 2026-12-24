@@ -6,8 +6,8 @@ export default function Home() {
   return (
     <>
       <section className="relative overflow-hidden bg-brand">
-        <div className="wrap grid items-center gap-8 pt-12 md:min-h-[30rem] md:grid-cols-2 md:pt-0">
-          <div className="md:py-16">
+        <div className="wrap grid items-center gap-8 pt-12 lg:min-h-[30rem] lg:grid-cols-2 lg:pt-0">
+          <div className="lg:py-16">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl">Sua carga encontra o motorista certo</h1>
             <p className="mt-5 text-lg">A MLOG conecta empresas que têm carga a motoristas e ajudantes em Salvador e Região Metropolitana.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -15,7 +15,7 @@ export default function Home() {
               <Link href="/contato?perfil=motorista" className="btn-line">Sou motorista</Link>
             </div>
           </div>
-          <div className="-mx-4 sm:-mx-6 md:absolute md:inset-y-0 md:right-0 md:mx-0 md:w-[48%]"><TruckScene /></div>
+          <div className="-mx-4 sm:-mx-6 lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:w-[48%]"><TruckScene /></div>
         </div>
       </section>
 
