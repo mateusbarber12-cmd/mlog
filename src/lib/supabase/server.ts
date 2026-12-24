@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { authFetch } from "./auth-fetch";
 
 /** Cliente com a sessão do usuário: toda consulta passa pelas regras de acesso do banco. */
 export async function createClient() {
@@ -8,6 +9,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      global: { fetch: authFetch(await headers()) },
       cookies: {
         getAll: () => store.getAll(),
         setAll(list) {

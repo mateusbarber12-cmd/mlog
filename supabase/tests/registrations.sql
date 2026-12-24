@@ -10,7 +10,7 @@ grant usage on schema extensions to authenticated;
 insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'u' || i || '@teste.local', now() from generate_series(1, 6) i;
 insert into staff_roles values ('00000000-0000-0000-0000-000000000001', 'admin'), ('00000000-0000-0000-0000-000000000002', 'operations'), ('00000000-0000-0000-0000-000000000003', 'finance');
 create function pg_temp.login(i int) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated')::text, true) $$;
+  select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
 create function pg_temp.co(cnpj text) returns jsonb language sql as $$ select jsonb_build_object('legal_name', 'Teste', 'cnpj', cnpj, 'contact_name', 'T', 'phone', '71999990000',
   'email', 'T@teste.local', 'postal_code', '40000000', 'street', 'R', 'street_number', '1', 'district', 'B', 'city', 'Salvador', 'state', 'BA') $$;
 create function pg_temp.pr(cpf text) returns jsonb language sql as $$ select jsonb_build_object('kinds', jsonb_build_array('driver'), 'full_name', 'Teste P', 'cpf', cpf, 'phone', '71999990000',

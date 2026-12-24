@@ -16,6 +16,7 @@ const cash = (title: string): Column => ({ title, type: "money" });
 export async function GET(request: NextRequest, { params }: { params: Promise<{ tipo: string }> }) {
   const account = await getAccount();
   if (!account?.active) redirect("/login");
+  if (account.roles.length && !account.verified) redirect("/verificar");
   const { tipo } = await params, q = request.nextUrl.searchParams, format = q.get("formato") === "pdf" ? "pdf" : "xlsx";
   const finance = account.roles.some((r) => r !== "operations"), dates = { de: q.get("de"), ate: q.get("ate") };
   const db = await createClient();

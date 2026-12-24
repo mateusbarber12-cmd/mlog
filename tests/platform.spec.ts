@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { parseBankFile } from "../src/lib/bank-file";
 
@@ -9,11 +10,21 @@ if (!/localhost|127\.0\.0\.1/.test(url)) throw new Error("Os testes só rodam no
 const db = createClient(url, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
 const password = "senha-teste-123";
 
-async function user(role?: string) {
+const secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+/** Código do aplicativo autenticador (RFC 6238). */
+function totp(base32 = secret) {
+  const bits = [...base32].map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2))), counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const h = createHmac("sha1", key).update(counter).digest();
+  return String((h.readUInt32BE(h[19] & 15) & 0x7fffffff) % 1e6).padStart(6, "0");
+}
+async function user(role?: string, twoSteps = true) {
   const email = `${role ?? "sem-perfil"}-${crypto.randomUUID()}@teste.local`;
   const { data, error } = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: "Pessoa de teste" } });
   if (error) throw error;
   if (role) expect((await db.from("staff_roles").insert({ user_id: data.user.id, role })).error).toBeNull();
+  if (role && twoSteps) sql(`insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret) values (gen_random_uuid(), '${data.user.id}', 'Teste', 'totp', 'verified', now(), now(), '${secret}')`);
   return email;
 }
 async function login(page: Page, email: string, pass = password) {
@@ -21,6 +32,10 @@ async function login(page: Page, email: string, pass = password) {
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(pass);
   await page.getByRole("button", { name: "Entrar" }).click();
+  if (/^(admin|finance|operations)-/.test(email) && pass === password) {
+    await page.getByLabel("Código de 6 números").fill(totp());
+    await page.getByRole("button", { name: "Confirmar" }).click();
+  }
 }
 
 async function mailLink(request: APIRequestContext, email: string) {
@@ -123,6 +138,8 @@ test("recuperação de senha pelo e-mail", async ({ page, request }) => {
   await expect(page.getByText("o link chegará")).toBeVisible();
   const link = await mailLink(request, email);
   await page.goto(link);
+  await page.getByLabel("Código de 6 números").fill(totp()); // equipe: o link do e-mail não basta
+  await page.getByRole("button", { name: "Confirmar" }).click();
   await page.getByLabel("Nova senha").fill("nova-senha-456");
   await page.getByLabel("Repita a senha").fill("nova-senha-456");
   await page.getByRole("button", { name: "Salvar senha" }).click();
@@ -347,7 +364,7 @@ test("depósito, serviço, bloqueio e estorno aparecem no extrato de cada um", a
 
   sql(`insert into services (id, company_id, modality_id, origin, origin_region_id, starts_at, unit_price_cents, professional_id, professional_invoice)
     select '${sid}', '${cid}', m.id, 'Teste', r.id, now(), 50000, '${pid}', '1' from service_modalities m, regions r where m.kind = 'driver_trip' and r.city = 'Salvador';
-    select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${finance}'), 'role', 'authenticated')::text, false);
+    select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${finance}'), 'role', 'authenticated', 'aal', 'aal2')::text, false);
     select private.reserve_service('${sid}'); select private.confirm_service('${sid}'); select private.release_service('${sid}');`);
   await page.goto(`/admin/financeiro/profissional/${pid}`);
   await page.getByLabel("Valor (R$)").fill("200");
@@ -394,7 +411,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
     insert into company_members (company_id, user_id) select '${oid}', id from auth.users where email = '${otherEmail}';
     insert into professionals (id, user_id, kinds, full_name, cpf, status, cnh_category, cnh_expires_on, phone) select '${pid}', id, '{driver}', '${driver}', '${newCpf()}', 'approved', 'E', '2099-12-31', '71988887777' from auth.users where email = '${driverEmail}';
     insert into professional_regions select '${pid}', id from regions where city = 'Salvador';
-    select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${finance}'), 'role', 'authenticated')::text, false);
+    select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${finance}'), 'role', 'authenticated', 'aal', 'aal2')::text, false);
     select record_deposit('${cid}', 200000, current_date - 1, 'teste', gen_random_uuid());`);
   const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
 
@@ -494,7 +511,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   const payee = page.getByRole("region", { name: driver });
   await expect(payee.getByText("ainda não informou a conta")).toBeVisible();
   await expect(payee.getByRole("button", { name: "Registrar repasse" })).toHaveCount(0);
-  sql(`select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${driverEmail}'), 'role', 'authenticated')::text, false);
+  sql(`select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${driverEmail}'), 'role', 'authenticated', 'aal', 'aal2')::text, false);
     select save_payment_account('${driver}', 'self', (select cpf from professionals where id = '${pid}'), 'cpf', (select cpf from professionals where id = '${pid}'));`);
   await page.reload();
   await payee.getByRole("checkbox").uncheck();
@@ -583,4 +600,54 @@ test("empresa sem crédito não publica e cancelamento devolve a reserva", async
   await expect(page.getByText("Cancelado", { exact: true }).first()).toBeVisible();
   await page.goto("/conta/extrato");
   await expect(page.getByText("Reservado", { exact: true }).locator("..")).toContainText("R$ 0,00");
+});
+
+test("equipe configura duas etapas e administrador controla os acessos", async ({ page }) => {
+  const email = await user("operations", false), admin = await user("admin"), fresh = await user();
+  await page.goto("/login");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Senha", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Confirmação em duas etapas" })).toBeVisible();
+  for (const path of ["/admin", "/admin/empresas", "/exportar/extrato?visao=mlog"]) { await page.goto(path); await expect(page).toHaveURL(/\/verificar/); }
+  await page.getByRole("button", { name: "Configurar agora" }).click();
+  await expect(page.getByAltText(/Código QR/)).toBeVisible();
+  expect(await page.getByAltText(/Código QR/).evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  const key = (await page.getByTestId("secret").textContent())!;
+  await noOverflow(page);
+  await page.getByLabel("Código de 6 números").fill("abc");
+  await page.getByRole("button", { name: "Confirmar" }).click();
+  await expect(page.getByText("Informe os 6 números")).toBeVisible();
+  await page.getByLabel("Código de 6 números").fill(totp(key));
+  await page.getByRole("button", { name: "Confirmar" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/equipe");
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await switchTo(page, admin);
+  await page.goto("/admin/equipe");
+  await page.getByLabel("E-mail da conta").fill(fresh);
+  await page.getByLabel("Papel").selectOption("finance");
+  await page.getByRole("button", { name: "Salvar acesso" }).click();
+  await expect(page.getByText("Acesso salvo.")).toBeVisible();
+  const member = page.getByRole("listitem").filter({ hasText: fresh });
+  await expect(member).toContainText("Financeiro");
+  await noOverflow(page);
+  await member.getByText("Alterar acesso").click();
+  await member.getByRole("button", { name: "Retirar da equipe" }).click();
+  await expect(member).toHaveCount(0);
+  await page.goto("/admin/auditoria?tipo=staff_roles");
+  await expect(page.getByText("Apagou: Papel na equipe").first()).toBeVisible();
+  await noOverflow(page);
+});
+
+test("proteções do navegador e página inexistente", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) problems.push(m.text()); });
+  const r = await page.goto("/");
+  expect(r!.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  await page.goto("/criar-conta");
+  expect(problems).toEqual([]);
+  expect((await page.goto("/nao-existe"))!.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
 });

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(82);
+select plan(100);
 -- Ignora o que outros testes locais deixaram; o rollback do fim devolve tudo.
 set local session_replication_role = replica;
 do $$ declare t text; begin
@@ -35,7 +35,7 @@ select 'd0000000-0000-0000-0000-000000000000', 'a0000000-0000-0000-0000-00000000
   'c0000000-0000-0000-0000-000000000000', 'awaiting_payment'
 from (select id from service_modalities where kind = 'freight') m, (select min(id) id from regions) r;
 create function pg_temp.login(i int) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated')::text, true) $$;
+  select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
 create function pg_temp.bal(k ledger_account_kind) returns bigint language sql as $$
   select coalesce(sum(private.balance(id)), 0)::bigint from public.ledger_accounts where kind = k $$;
 -- Fluxo do exemplo: serviço de R$ 500 com taxa de 10%
@@ -130,7 +130,7 @@ select is((select count(*)::int from fee_rules), 0, 'empresa A não vê taxa neg
 select throws_ok('select admin_dashboard()', '42501', null, 'empresa não acessa o painel');
 select throws_ok($$ insert into staff_roles values ('00000000-0000-0000-0000-000000000004', 'admin') $$, '42501', null, 'empresa não vira administradora');
 select throws_ok($$ insert into companies (legal_name, cnpj) values ('X', '11111111000199') $$, '42501', null, 'empresa não cria empresa');
-select is_empty($$ update companies set status = 'approved' returning 1 $$, 'empresa não altera o próprio status');
+select throws_ok($$ update companies set status = 'approved' $$, '42501', null, 'empresa não altera o próprio status');
 select pg_temp.login(5);
 select results_eq('select legal_name from companies', array['Teste B'], 'empresa B só vê a si mesma');
 select is((select count(*)::int from services) + (select count(*)::int from ledger_entries) + (select count(*)::int from ledger_transactions), 0, 'empresa B não vê nada da A');
@@ -148,6 +148,29 @@ select is((admin_dashboard() #>> '{finance,pending_cents}')::int, 57500, 'a repa
 select throws_ok('update fee_rules set percent_bp = 1', '42501', null, 'taxa registrada não é editada');
 select lives_ok('update fee_rules set active = false where percent_bp = 500', 'administrador encerra taxa');
 select throws_ok($$ select private.post('deposit', 'direto', '[]') $$, '42501', null, 'nem administrador grava direto no livro');
+select throws_ok($$ delete from audit_log $$, '42501', null, 'auditoria não é apagada pela API');
+select throws_ok($$ insert into staff_roles values ('00000000-0000-0000-0000-000000000002', 'admin') $$, '42501', null, 'papel só muda pela função');
+-- Equipe e duas etapas
+select is(jsonb_array_length(list_staff()) >= 3, true, 'administrador lista a equipe');
+select throws_ok($$ select set_staff_role('u2@teste.local', 'finance') $$, 'P0001', 'user_not_found', 'e-mail não confirmado não entra');
+reset role; update auth.users set email_confirmed_at = now() where email like 'u_@teste.local'; set local role authenticated;
+select throws_ok($$ select set_staff_role('u1@teste.local', 'finance') $$, 'P0001', 'own_access', 'ninguém muda o próprio papel');
+select throws_ok($$ select set_staff_role('u4@teste.local', 'finance') $$, 'P0001', 'has_profile', 'conta de empresa não vira equipe');
+select lives_ok($$ select set_staff_role('U2@teste.local', 'finance') $$, 'troca o papel');
+select is((select string_agg(role::text, ',') from staff_roles where user_id = '00000000-0000-0000-0000-000000000002'), 'finance', 'fica só o papel novo');
+select is((list_audit('staff_roles') -> 0 ->> 'action'), 'insert', 'mudança de papel fica na auditoria');
+select lives_ok($$ select reset_staff_two_steps('00000000-0000-0000-0000-000000000002') $$, 'refaz duas etapas');
+select lives_ok($$ select remove_staff('00000000-0000-0000-0000-000000000002') $$, 'retira da equipe');
+select throws_ok($$ select remove_staff('00000000-0000-0000-0000-000000000001') $$, 'P0001', 'own_access', 'não retira a si mesmo');
+select pg_temp.login(2);
+select is((select count(*)::int from companies), 0, 'quem saiu perde o acesso na hora');
+select pg_temp.login(3);
+select throws_ok($$ select list_staff() $$, '42501', null, 'financeiro não vê a equipe');
+select throws_ok($$ select list_audit() $$, '42501', null, 'financeiro não vê a auditoria');
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000000001", "role": "authenticated", "aal": "aal1"}', true);
+select is((select count(*)::int from companies), 0, 'só com a senha, o administrador não lê dados');
+select throws_ok($$ select list_staff() $$, '42501', null, 'nem usa as funções');
+select is((select count(*)::int from staff_roles where user_id = '00000000-0000-0000-0000-000000000001'), 1, 'mas o site sabe que precisa pedir o código');
 reset role; set local role anon;
 select throws_ok('select * from companies', '42501', null, 'visitante não lê tabelas');
 select lives_ok($$ select submit_contact_request('company', 'Teste', 't@teste.local', '71999990000') $$, 'visitante envia contato');

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const account = await getAccount();
   if (!account?.active) redirect("/login");
+  if (account.roles.length && !account.verified) redirect("/verificar");
   const { id } = await params;
   const db = await createClient();
   const { data: path, error } = await db.rpc("open_document", { p_id: id });

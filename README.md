@@ -10,6 +10,8 @@ Plataforma que conecta empresas com carga a motoristas e ajudantes. Next.js, Tai
 - Serviços: publicação, candidatura, convite, aceite, início, comprovante, confirmação com nota, cancelamento, ocorrências e liberação do valor (`20261224000700_services.sql`)
 - MotoristaLog: ofertas no celular, instalável pela tela inicial
 - Repasses por serviço, conciliação com OFX ou CSV, relatórios e exportação para Excel e PDF (`20261224000800_payouts_reports.sql`)
+- Segurança: duas etapas obrigatórias para a equipe (exigidas também no banco), equipe, auditoria, política de conteúdo e permissões mínimas (`20261224000900_hardening.sql`)
+- Lançamento, cópias de segurança e rotina: [docs/lancamento.md](docs/lancamento.md)
 - Financeiro: depósito, devolução, bloqueio, estorno e extratos geral, por empresa e por motorista (`20261224000600_statement.sql`)
 - Base financeira no modelo de créditos: depósito, reserva, confirmação, liberação, bloqueio, cancelamento e estorno (`20261224000400_finance.sql`)
 - Banco completo, com isolamento por empresa, livro-razão imutável e auditoria

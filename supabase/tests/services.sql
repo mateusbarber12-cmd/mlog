@@ -18,7 +18,7 @@ insert into professionals (id, user_id, kinds, full_name, cpf, status, cnh_categ
 insert into professional_regions select p.id, r.id from professionals p, regions r where r.city = 'Salvador';
 create temp table ref as select (select id from regions where city = 'Salvador') reg, (select id from vehicle_types where name = 'Truck') truck;
 create temp table svc (n int, id uuid); grant all on ref, svc to authenticated;
-create function pg_temp.login(i int) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated')::text, true) $$;
+create function pg_temp.login(i int) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
 create function pg_temp.d(kind text, extra jsonb default '{}') returns jsonb language sql as $$
   select jsonb_build_object('company_id', 'a0000000-0000-0000-0000-000000000000', 'modality_id', (select id from public.service_modalities m where m.kind::text = d.kind), 'origin', 'Rua Teste, 1', 'origin_region_id', reg,
     'destination', 'Rua Fim, 2', 'destination_region_id', reg, 'starts_at', now() + interval '2 hours', 'due_at', now() + interval '10 hours', 'vehicle_type_id', truck, 'unit_price_cents', 50000, 'units', 1) || extra from ref $$;

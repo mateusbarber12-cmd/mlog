@@ -17,6 +17,7 @@ const messages: Record<string, string> = {
   wrong_cnh: "A categoria da CNH não permite conduzir este veículo.", missing_rntrc: "Este frete exige RNTRC no cadastro.", missing_vehicle: "Este frete exige um veículo próprio do tipo pedido.", busy: "Já existe um serviço aceito neste horário.",
   offer_declined: "Esta pessoa já recusou o serviço.", offer_expired: "O horário de início já passou.", too_early_start: "O início só pode ser registrado a partir de 12 horas antes do horário combinado.", missing_ciot: "A MLOG precisa registrar o CIOT antes do início.",
   invalid_ciot: "Informe o CIOT só com números, de 12 a 16 dígitos.", too_early: "O prazo de liberação ainda não terminou.", missing_invoice: "Falta a nota fiscal do profissional.",
+  own_access: "Você não pode mudar o próprio acesso.", has_profile: "Esta conta já é de uma empresa ou profissional. Use outro e-mail.",
   missing_account: "O motorista ainda não informou a conta para recebimento.", payout_changed: "A lista de valores mudou. Atualize a página e confira de novo.", missing_reference: "Informe a identificação do comprovante.",
   invalid_file: "O arquivo precisa ter de 1 a 5.000 movimentações.", nothing_new: "Todas as linhas deste arquivo já foram importadas.", match_changed: "Este registro não está mais disponível. Atualize a página.", reconciled: "Este lançamento já foi conciliado. Desfaça a conciliação antes de estornar.",
   too_long: "Algum campo passou de 200 letras.",

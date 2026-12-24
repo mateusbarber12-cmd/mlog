@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { authFetch } from "./lib/supabase/auth-fetch";
 
 /** Renova a sessão. A autorização de fato fica em src/lib/auth.ts e no banco. */
 export async function proxy(request: NextRequest) {
@@ -8,6 +9,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      global: { fetch: authFetch(request.headers) },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(list, headers) {
@@ -23,4 +25,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*", "/conta/:path*", "/documentos/:path*", "/exportar/:path*", "/login", "/nova-senha"] };
+export const config = { matcher: ["/admin/:path*", "/conta/:path*", "/documentos/:path*", "/exportar/:path*", "/login", "/nova-senha", "/verificar"] };

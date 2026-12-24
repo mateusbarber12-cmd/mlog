@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ];
   if (account.roles.some((r) => r !== "operations")) items.push({ href: "/admin/financeiro", label: "Financeiro" });
   if (ops) items.push({ href: "/admin/contatos", label: "Contatos", count: contacts.count ?? 0 });
-  if (account.roles.includes("admin")) items.push({ href: "/admin/configuracoes", label: "Regras" });
+  if (account.roles.includes("admin")) items.push({ href: "/admin/configuracoes", label: "Regras" }, { href: "/admin/equipe", label: "Equipe" }, { href: "/admin/auditoria", label: "Auditoria" });
   return (
     <div className="min-h-dvh bg-soft md:grid md:grid-cols-[15rem_1fr]">
       <aside className="bg-ink p-4 text-white md:sticky md:top-0 md:flex md:h-dvh md:flex-col">
