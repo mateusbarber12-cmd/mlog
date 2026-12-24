@@ -2,6 +2,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 select plan(40);
+-- Ignora cadastros deixados por outros testes locais; o rollback do fim devolve tudo.
+set local session_replication_role = replica;
+truncate companies, professionals, audit_log cascade;
+set local session_replication_role = origin;
 grant usage on schema extensions to authenticated;
 insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'u' || i || '@teste.local', now() from generate_series(1, 6) i;
 insert into staff_roles values ('00000000-0000-0000-0000-000000000001', 'admin'), ('00000000-0000-0000-0000-000000000002', 'operations'), ('00000000-0000-0000-0000-000000000003', 'finance');
