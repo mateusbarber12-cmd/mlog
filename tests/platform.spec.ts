@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 
 process.loadEnvFile(".env.local");
@@ -295,4 +296,88 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   await expect(page.getByText(`Pix: ${cpf}`)).toBeVisible();
   await switchTo(page, email);
   await expect(page.getByText("Seu cadastro está aprovado.")).toBeVisible();
+});
+
+/** Executa etapas que ainda não têm tela (reserva, confirmação e liberação) no banco local. */
+const sql = (q: string) => execFileSync("docker", ["exec", "-i", "supabase_db_mlog", "psql", "-U", "postgres", "-At", "-v", "ON_ERROR_STOP=1"], { input: q }).toString();
+
+test("depósito, serviço, bloqueio e estorno aparecem no extrato de cada um", async ({ page }) => {
+  test.setTimeout(60_000);
+  const tag = crypto.randomUUID().slice(0, 8), company = `Crédito Teste ${tag}`, driver = `Saldo Teste ${tag}`;
+  const [companyEmail, driverEmail, finance] = [await user(), await user(), await user("finance")];
+  const [cid, pid, sid] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  sql(`insert into companies (id, legal_name, cnpj, status) values ('${cid}', '${company}', '${newCnpj()}', 'approved');
+    insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${companyEmail}';
+    insert into professionals (id, user_id, kinds, full_name, cpf, status) select '${pid}', id, '{driver}', '${driver}', '${newCpf()}', 'approved' from auth.users where email = '${driverEmail}';`);
+
+  await switchTo(page, finance);
+  await page.getByRole("link", { name: "Financeiro" }).click();
+  await page.getByRole("link", { name: "Créditos das empresas" }).click();
+  await page.getByLabel("Buscar por nome").fill(company);
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await page.getByRole("link", { name: new RegExp(company) }).click();
+  const box = page.locator("section").filter({ has: page.getByRole("heading", { name: "Registrar depósito" }) });
+  const deposit = async (value: string, ref: string) => {
+    await box.getByLabel("Valor (R$)").fill(value);
+    await box.getByLabel("Identificação do comprovante").fill(ref);
+    await box.getByRole("button", { name: "Registrar depósito" }).click();
+  };
+  await deposit("0", "zero");
+  await expect(box.getByText("Informe um valor maior que zero.")).toBeVisible();
+  await deposit("1.000,00", "Pix certo");
+  await expect(box.getByText("Depósito registrado.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Depósito Pix certo" }).filter({ visible: true })).toBeVisible();
+  await deposit("70,00", "Pix errado");
+  const wrong = page.getByRole("link", { name: "Depósito Pix errado" }).filter({ visible: true });
+  await expect(wrong).toHaveCount(1); // dois depósitos seguidos usam chaves diferentes
+  await wrong.click();
+  await page.getByText("Estornar este lançamento").click();
+  await page.getByLabel(/Motivo/).fill("Valor digitado errado");
+  await page.getByRole("button", { name: "Confirmar estorno" }).click();
+  await expect(page.getByText("Estorna o")).toBeVisible();
+  await noOverflow(page);
+  await page.goto(`/admin/financeiro/empresa/${cid}`);
+  const refund = page.locator("section").filter({ has: page.getByRole("heading", { name: "Registrar devolução" }) });
+  await refund.getByText("Abrir formulário").click();
+  await refund.getByLabel("Valor (R$)").fill("1000,01");
+  await refund.getByLabel("Identificação do comprovante").fill("Pix volta");
+  await refund.getByRole("button", { name: "Registrar devolução" }).click();
+  await expect(refund.getByText("Saldo insuficiente")).toBeVisible();
+
+  sql(`insert into services (id, company_id, modality_id, origin, origin_region_id, starts_at, unit_price_cents, professional_id, professional_invoice)
+    select '${sid}', '${cid}', m.id, 'Teste', r.id, now(), 50000, '${pid}', '1' from service_modalities m, regions r where m.kind = 'driver_trip' and r.city = 'Salvador';
+    select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${finance}'), 'role', 'authenticated')::text, false);
+    select private.reserve_service('${sid}'); select private.confirm_service('${sid}'); select private.release_service('${sid}');`);
+  await page.goto(`/admin/financeiro/profissional/${pid}`);
+  await page.getByLabel("Valor (R$)").fill("200");
+  await page.getByLabel(/Motivo/).fill("Análise de avaria");
+  await page.getByRole("button", { name: "Bloquear valor" }).click();
+  await expect(page.getByRole("heading", { name: "Desbloquear saldo" })).toBeVisible();
+  await page.goto("/admin/financeiro");
+  await expect(page.getByRole("heading", { name: "Financeiro" })).toBeVisible();
+  await noOverflow(page);
+
+  await switchTo(page, companyEmail);
+  await page.getByRole("link", { name: "Extrato" }).click();
+  await expect(page.getByText("R$ 450,00").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Valor digitado errado").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/R\$\s50,00/).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Crédito disponível")).toBeVisible();
+  await noOverflow(page);
+
+  await switchTo(page, driverEmail);
+  await page.getByRole("link", { name: "Extrato" }).click();
+  await expect(page.getByText("Análise de avaria").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("R$ 300,00").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/taxa MLOG/i)).toHaveCount(0);
+  await noOverflow(page);
+  await page.goto("/admin/financeiro");
+  await expect(page).toHaveURL(/\/conta$/);
+});
+
+test("operação não abre o financeiro", async ({ page }) => {
+  await switchTo(page, await user("operations"));
+  await expect(page.getByRole("link", { name: "Financeiro" })).toHaveCount(0);
+  await page.goto("/admin/financeiro");
+  await expect(page).toHaveURL(/\/admin$/);
 });

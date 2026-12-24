@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(66);
+select plan(82);
 -- Usuários: 1 admin, 2 operação, 3 financeiro, 4 empresa A, 5 empresa B, 6 profissional
 insert into auth.users (id, email) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'u' || i || '@teste.local'
 from generate_series(1, 6) i;
@@ -60,6 +60,19 @@ select lives_ok($$ select private.reserve_service('d1000000-0000-0000-0000-00000
 select is(pg_temp.bal('company_credit'), -10000::bigint, 'crédito vai até o limite');
 select lives_ok($$ select private.cancel_service('d1000000-0000-0000-0000-000000000000', true) $$, 'cancela fora do prazo');
 select results_eq($$ select pg_temp.bal('company_credit'), pg_temp.bal('professional_payable'), pg_temp.bal('mlog_fee_revenue') $$, $$ values (35000::bigint, 37500::bigint, 7500::bigint) $$, 'multa de R$ 100 dividida em 75 e 25');
+-- Extrato
+create function pg_temp.st(v text, i uuid default null, k text default null) returns jsonb language sql as $$ select public.statement(v, i, current_date - 5, current_date + 5, k) $$;
+select is((pg_temp.st('company', 'a0000000-0000-0000-0000-000000000000') ->> 'closing_cents')::int, 35000, 'extrato da empresa fecha com o crédito');
+select is((pg_temp.st('professional', 'c0000000-0000-0000-0000-000000000000') ->> 'closing_cents')::int, 37500, 'extrato do profissional fecha com o liberado');
+select is((pg_temp.st('mlog') ->> 'closing_cents')::int, 100000, 'extrato geral fecha com o caixa registrado');
+select is((x ->> 'opening_cents')::int + (x ->> 'credit_cents')::int - (x ->> 'debit_cents')::int, (x ->> 'closing_cents')::int, 'anterior + créditos - débitos = final') from pg_temp.st('company', 'a0000000-0000-0000-0000-000000000000') x;
+select results_eq($$ select r ->> 'gross_cents', r ->> 'fee_cents', r ->> 'net_cents', r ->> 'status' from jsonb_array_elements(pg_temp.st('company', 'a0000000-0000-0000-0000-000000000000', 'service_confirmed') -> 'rows') r $$, $$ values ('55000', '5000', '50000', 'released') $$, 'composição e situação do serviço');
+select is((select count(*)::int from jsonb_array_elements(pg_temp.st('professional', 'c0000000-0000-0000-0000-000000000000') -> 'rows') r where r ->> 'fee_cents' is not null or r ->> 'gross_cents' is not null), 0, 'visão do profissional não traz a taxa');
+select is((select count(*)::int from jsonb_array_elements(pg_temp.st('mlog') -> 'rows') r where r ->> 'status' = 'reversed'), 1, 'depósito estornado aparece como estornado');
+select is((select (b ->> 'mlog_bank')::bigint - (b ->> 'company_credit')::bigint - coalesce((b ->> 'company_reserved')::bigint, 0) - coalesce((b ->> 'professional_held')::bigint, 0) - (b ->> 'professional_payable')::bigint - (b ->> 'professional_blocked')::bigint - (b ->> 'mlog_fee_revenue')::bigint from finance_balances('mlog') b), 0::bigint, 'caixa = soma do que é de cada um');
+select throws_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', 1, current_date + 3, 'x', gen_random_uuid()) $$, 'P0001', 'invalid_date', 'data futura é recusada');
+select throws_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', 0, current_date, 'x', gen_random_uuid()) $$, null, null, 'valor zero é recusado');
+select throws_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', null, current_date, 'x', gen_random_uuid()) $$, null, null, 'valor vazio é recusado');
 -- Taxas: a mais específica vence
 insert into fee_rules (modality_id, percent_bp) select id, 2000 from service_modalities where kind = 'driver_daily';
 insert into fee_rules (modality_id, percent_bp, monthly_units_from) select id, 1500, 100 from service_modalities where kind = 'driver_daily';
@@ -94,6 +107,11 @@ select is((select count(*)::int from professionals), 0, 'empresa não vê CPF de
 select is((select count(*)::int from payment_accounts), 0, 'empresa não vê dados bancários');
 select is((select count(distinct a.company_id)::int from ledger_entries e left join ledger_accounts a on a.id = e.account_id where a.company_id is null), 0, 'empresa vê só as próprias linhas');
 select throws_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', 100, current_date, 'x', gen_random_uuid()) $$, '42501', null, 'empresa não lança o próprio crédito');
+select lives_ok($$ select statement('company', 'a0000000-0000-0000-0000-000000000000', current_date, current_date) $$, 'empresa abre o próprio extrato');
+select throws_ok($$ select statement('company', 'b0000000-0000-0000-0000-000000000000', current_date, current_date) $$, '42501', null, 'empresa não abre extrato de outra');
+select throws_ok($$ select statement('mlog', null, current_date, current_date) $$, '42501', null, 'empresa não abre o extrato geral');
+select throws_ok($$ select finance_balances('professional', 'c0000000-0000-0000-0000-000000000000') $$, '42501', null, 'empresa não vê saldo de profissional');
+select throws_ok($$ select finance_holders('company') $$, '42501', null, 'empresa não lista saldos');
 select throws_ok($$ select private.confirm_service('d0000000-0000-0000-0000-000000000000') $$, '42501', null, 'etapas financeiras não são chamadas por fora');
 select throws_ok($$ select quote_service(1, 100, 1, 'b0000000-0000-0000-0000-000000000000') $$, '42501', null, 'empresa não simula taxa de outra');
 select is((select count(*)::int from fee_rules), 0, 'empresa A não vê taxa negociada pela B');

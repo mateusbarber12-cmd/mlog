@@ -31,7 +31,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <Card title="Dados da empresa"><Facts items={companyFacts(c)} />
         {ops && <details className="mt-4"><summary className="flex min-h-11 cursor-pointer items-center underline">Editar dados</summary><CompanyForm company={c} button="Salvar dados" /></details>}</Card>
       {roles.some((r) => r !== "operations") && <Card title="Condições comerciais" intro="O limite permite publicar além do crédito depositado. Taxas e prazos ficam em Regras.">
-        <ActionForm action={setLimit} button="Salvar limite"><input type="hidden" name="id" value={id} /><Input name="limit" label="Limite pós-pago (R$)" inputMode="decimal" defaultValue={(c.credit_limit_cents / 100).toFixed(2).replace(".", ",")} /></ActionForm></Card>}
+        <ActionForm action={setLimit} button="Salvar limite"><input type="hidden" name="id" value={id} /><Input name="limit" label="Limite pós-pago (R$)" inputMode="decimal" defaultValue={(c.credit_limit_cents / 100).toFixed(2).replace(".", ",")} /></ActionForm>
+        <Link href={`/admin/financeiro/empresa/${id}`} className="mt-3 inline-flex min-h-11 items-center underline">Ver créditos e extrato</Link></Card>}
       <Card title="Pessoas com acesso">{people.length ? <ul className="mb-4">{people.map((m) => <li key={m.user_id}>{m.profiles?.full_name || "Sem nome"}</li>)}</ul> : <p className="mb-4 text-muted">Ninguém tem acesso ainda.</p>}{ops && <LinkAccount companyId={id} />}</Card>
       {ops && <Vehicles companyId={id} Review={DocumentReview} />}
       <ServiceHistory rows={services.data!} />

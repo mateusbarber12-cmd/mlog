@@ -1,9 +1,9 @@
 "use client";
-import { Building2, Inbox, LayoutDashboard, SlidersHorizontal, Users } from "lucide-react";
+import { Building2, Inbox, LayoutDashboard, SlidersHorizontal, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const icons = { "/admin": LayoutDashboard, "/admin/empresas": Building2, "/admin/profissionais": Users, "/admin/contatos": Inbox, "/admin/configuracoes": SlidersHorizontal };
+const icons = { "/admin": LayoutDashboard, "/admin/empresas": Building2, "/admin/profissionais": Users, "/admin/financeiro": Wallet, "/admin/contatos": Inbox, "/admin/configuracoes": SlidersHorizontal };
 export type NavItem = { href: keyof typeof icons; label: string; count?: number };
 
 export function AdminNav({ items }: { items: NavItem[] }) {

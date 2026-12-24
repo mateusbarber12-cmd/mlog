@@ -346,6 +346,7 @@ create table public.ledger_accounts (
 );
 create table public.ledger_transactions (
   id uuid primary key default gen_random_uuid(),
+  seq bigint generated always as identity unique, -- ordem do extrato e número do lançamento
   kind text not null check (kind in
     ('deposit', 'company_refund', 'reserve', 'cancellation', 'service_confirmed', 'release', 'block', 'unblock',
      'payout', 'reversal')),

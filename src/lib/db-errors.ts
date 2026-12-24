@@ -9,11 +9,14 @@ const messages: Record<string, string> = {
   invalid_expiry: "Informe a validade. Documentos vencidos não são aceitos.", has_pending: "Ainda há pendências no cadastro.", invalid_stage: "A situação do cadastro mudou. Atualize a página.",
   user_not_found: "Nenhuma conta confirmada com este e-mail. Peça para a pessoa criar a conta no site.", already_linked: "Este cadastro já tem uma conta vinculada.",
   invalid_holder_document: "CPF ou CNPJ do titular inválido.", holder_mismatch: "Para conta própria, use o seu CPF ou o CNPJ do cadastro.", invalid_pix: "A chave Pix não confere com o tipo escolhido.",
+  insufficient_balance: "Saldo insuficiente para este lançamento.", invalid_date: "Informe uma data válida, até hoje.", not_reversible: "Este lançamento não aceita estorno avulso.",
   too_long: "Algum campo passou de 200 letras.",
 };
 
 export function dbError(error: { code?: string; message: string }): FormState {
   if (error.message in messages) return { error: messages[error.message] };
+  if (error.code === "23505" && error.message.includes("request_key")) return { error: "Este lançamento já foi registrado. Atualize a página para ver o extrato." };
+  if (error.code === "23505" && error.message.includes("reverses_id")) return { error: "Este lançamento já foi estornado." };
   const missing = error.message.match(/^missing_(\w+)$/)?.[1];
   if (missing && fields[missing]) return { error: `Informe ${fields[missing]}.` };
   if (error.code === "42501") return { error: "Você não tem permissão para fazer isso." };

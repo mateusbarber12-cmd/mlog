@@ -29,6 +29,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         {ops && <details className="mt-4"><summary className="flex min-h-11 cursor-pointer items-center underline">Editar dados</summary><ProfessionalForm professional={p} button="Salvar dados" /></details>}</Card>
       {ops && <><Documents professional={p} Review={DocumentReview} /><Regions professionalId={id} />{p.kinds.includes("driver") && <Vehicles professionalId={id} Review={DocumentReview} />}</>}
       {roles.includes("finance") && <Card title="Conta para recebimento" intro="Cada abertura fica registrada na auditoria."><ActionForm action={revealAccount} button="Ver dados da conta" className="hidden"><input type="hidden" name="id" value={id} /></ActionForm></Card>}
+      {roles.some((r) => r !== "operations") && <Link href={`/admin/financeiro/profissional/${id}`} className="mt-4 inline-flex min-h-11 items-center underline">Ver saldo e extrato</Link>}
       {ops && !p.user_id && <Card title="Acesso à plataforma"><LinkAccount professionalId={id} /></Card>}
       <ServiceHistory rows={services.data!} />
     </div>

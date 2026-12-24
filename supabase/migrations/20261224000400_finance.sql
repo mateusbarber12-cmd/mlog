@@ -188,6 +188,13 @@ begin
       private.account('professional_payable', null, s.professional_id), 'credit', share)) else '[]'::jsonb end, sid);
 end $$;
 
+create function private.check_paid_on(d date) returns void language plpgsql set search_path = '' as $$
+begin
+  if d is null or d > (now() at time zone 'America/Bahia')::date or d < date '2020-01-01' then
+    raise exception 'invalid_date' using errcode = 'P0001';
+  end if;
+end $$;
+
 -- Ações do financeiro ---------------------------------------------------
 create function public.record_deposit(p_company uuid, p_amount_cents bigint, p_paid_on date,
   p_reference text, p_request_key uuid) returns uuid
@@ -195,6 +202,7 @@ language plpgsql security definer set search_path = '' as $$
 declare tid uuid;
 begin
   perform private.require_finance();
+  perform private.check_paid_on(p_paid_on);
   tid := private.post('deposit', 'Depósito ' || coalesce(nullif(trim(p_reference), ''), 'sem referência'), jsonb_build_array(
     jsonb_build_array(private.account('mlog_bank'), 'debit', p_amount_cents),
     jsonb_build_array(private.account('company_credit', p_company), 'credit', p_amount_cents)), null, p_request_key);
@@ -208,6 +216,7 @@ language plpgsql security definer set search_path = '' as $$
 declare tid uuid;
 begin
   perform private.require_finance();
+  perform private.check_paid_on(p_paid_on);
   tid := private.post('company_refund', 'Devolução ' || coalesce(nullif(trim(p_reference), ''), 'sem referência'), jsonb_build_array(
     jsonb_build_array(private.account('company_credit', p_company), 'debit', p_amount_cents),
     jsonb_build_array(private.account('mlog_bank'), 'credit', p_amount_cents)), null, p_request_key);
