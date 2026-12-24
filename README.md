@@ -5,7 +5,8 @@ Plataforma que conecta empresas com carga a motoristas e ajudantes. Next.js, Tai
 ## O que já funciona
 - Site público com formulário de contato
 - Login, convite de equipe e recuperação de senha
-- Painel MLOG: dashboard e contatos do site
+- Painel MLOG: dashboard, contatos do site e regras comerciais com simulador
+- Base financeira no modelo de créditos: depósito, reserva, confirmação, liberação, bloqueio, cancelamento e estorno (`20261224000400_finance.sql`). Só as regras têm tela até aqui
 - Banco completo, com isolamento por empresa, livro-razão imutável e auditoria
 
 Cadastros, publicação de cargas, financeiro, portal da empresa e aplicativo MotoristaLog vêm nas próximas entregas. O plano está em `docs/arquitetura.html`.
@@ -35,7 +36,7 @@ O convite local aparece em http://127.0.0.1:54324.
 - Permissão fica no banco (RLS). A tela só complementa.
 - Dinheiro em centavos inteiros.
 - Livro-razão não se edita: corrige-se com estorno.
-- Serviços e lançamentos não têm escrita direta. As funções entram nas entregas 4 e 5.
+- Serviços e lançamentos não têm escrita direta. Lançamentos passam só por `private.post`.
 - `SUPABASE_SECRET_KEY` só em scripts, nunca em telas.
 - Dados de teste nunca vão para produção.
 

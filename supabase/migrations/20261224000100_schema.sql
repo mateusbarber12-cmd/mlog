@@ -9,14 +9,15 @@ create type public.staff_role as enum ('admin', 'operations', 'finance');
 create type public.registration_status as enum ('pending', 'approved', 'suspended', 'rejected');
 create type public.review_status as enum ('pending', 'approved', 'rejected');
 create type public.professional_kind as enum ('driver', 'helper');
-create type public.modality_kind as enum ('freight', 'driver_daily', 'helper_daily');
+create type public.modality_kind as enum ('freight', 'driver_daily', 'driver_trip', 'helper_daily');
 create type public.pricing_unit as enum ('per_service', 'per_day');
 create type public.service_status as enum (
   'available', 'negotiating', 'professional_selected', 'awaiting_pickup', 'in_progress',
   'delivered', 'awaiting_payment', 'paid', 'cancelled');
 create type public.application_status as enum ('applied', 'invited', 'accepted', 'declined', 'withdrawn');
 create type public.ledger_account_kind as enum (
-  'company_receivable', 'company_credit', 'professional_payable', 'mlog_fee_revenue', 'mlog_bank');
+  'company_credit', 'company_reserved', 'professional_held', 'professional_payable', 'professional_blocked',
+  'mlog_fee_revenue', 'mlog_bank');
 create type public.ledger_direction as enum ('debit', 'credit');
 create type public.contact_kind as enum ('company', 'driver', 'helper', 'other');
 create type public.contact_status as enum ('new', 'in_progress', 'closed');
@@ -212,6 +213,18 @@ create table public.fee_rules (
   check (max_cents is null or min_cents is null or max_cents >= min_cents)
 );
 
+-- Condições de cancelamento e liberação. Sem empresa = padrão da MLOG.
+create table public.commercial_rules (
+  id bigint generated always as identity primary key,
+  company_id uuid references public.companies,
+  free_cancel_hours integer not null default 24 check (free_cancel_hours between 0 and 720),
+  late_cancel_bp integer not null default 0 check (late_cancel_bp between 0 and 10000),
+  late_cancel_professional_bp integer not null default 10000 check (late_cancel_professional_bp between 0 and 10000),
+  release_days integer not null default 0 check (release_days between 0 and 90),
+  requires_invoice boolean not null default true,
+  unique nulls not distinct (company_id)
+);
+
 -- Serviços ----------------------------------------------------------------
 create table public.services (
   id uuid primary key default gen_random_uuid(),
@@ -232,6 +245,7 @@ create table public.services (
   volume_m3 numeric(12, 3) check (volume_m3 >= 0),
   unit_price_cents bigint not null check (unit_price_cents > 0),
   units integer not null default 1 check (units > 0), -- diárias; 1 no frete
+  professional_invoice text, -- número da nota fiscal do profissional
   notes text,
   created_by uuid references public.profiles default auth.uid(),
   created_at timestamptz not null default now(),
@@ -313,24 +327,24 @@ create table public.ledger_accounts (
   professional_id uuid references public.professionals,
   unique nulls not distinct (kind, company_id, professional_id),
   check (case
-    when kind in ('company_receivable', 'company_credit') then company_id is not null and professional_id is null
-    when kind = 'professional_payable' then professional_id is not null and company_id is null
+    when kind in ('company_credit', 'company_reserved') then company_id is not null and professional_id is null
+    when kind in ('professional_held', 'professional_payable', 'professional_blocked') then professional_id is not null and company_id is null
     else company_id is null and professional_id is null end)
 );
 create table public.ledger_transactions (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in
-    ('service_confirmed', 'professional_paid', 'fee_paid', 'credit_added', 'credit_used', 'reversal')),
+    ('deposit', 'company_refund', 'reserve', 'cancellation', 'service_confirmed', 'release', 'block', 'unblock',
+     'payout', 'reversal')),
   service_id uuid references public.services,
   reverses_id uuid unique references public.ledger_transactions,
-  description text not null,
+  description text not null check (length(trim(description)) > 2),
+  request_key uuid unique, -- evita lançar duas vezes o mesmo pedido
   created_by uuid default auth.uid(),
   created_at timestamptz not null default now(),
   check ((kind = 'reversal') = (reverses_id is not null))
 );
 create index on public.ledger_transactions (service_id);
-create unique index one_confirmation_per_service on public.ledger_transactions (service_id)
-  where kind = 'service_confirmed';
 create table public.ledger_entries (
   id bigint generated always as identity primary key,
   transaction_id uuid not null references public.ledger_transactions,
@@ -345,6 +359,7 @@ create table public.payments (
   transaction_id uuid not null unique references public.ledger_transactions,
   method text not null default 'manual',
   paid_on date not null,
+  reference text,
   proof_path text,
   created_at timestamptz not null default now()
 );

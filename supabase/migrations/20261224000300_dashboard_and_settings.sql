@@ -30,11 +30,13 @@ begin
         date_trunc('month', now() at time zone 'America/Bahia') - interval '5 months',
         date_trunc('month', now() at time zone 'America/Bahia'), interval '1 month') as mo)
       select jsonb_build_object(
-        'gross_cents', coalesce(sum(v) filter (where account = 'company_receivable' and origin = 'service_confirmed'), 0),
+        'gross_cents', coalesce(sum(v) filter (where account = 'company_reserved' and origin = 'service_confirmed'), 0),
         'fee_cents', coalesce(-sum(v) filter (where account = 'mlog_fee_revenue'), 0),
-        'pending_cents', coalesce(sum(v) filter (where account = 'company_receivable'), 0),
+        'credit_cents', coalesce(-sum(v) filter (where account in ('company_credit', 'company_reserved')), 0),
+        'pending_cents', coalesce(-sum(v) filter (where account in
+          ('professional_held', 'professional_payable', 'professional_blocked')), 0),
         'months', (select jsonb_agg(jsonb_build_object('month', to_char(mo, 'YYYY-MM'),
-            'gross_cents', (select coalesce(sum(v), 0) from e where account = 'company_receivable'
+            'gross_cents', (select coalesce(sum(v), 0) from e where account = 'company_reserved'
               and origin = 'service_confirmed'
               and date_trunc('month', created_at at time zone 'America/Bahia') = mo),
             'fee_cents', (select coalesce(-sum(v), 0) from e where account = 'mlog_fee_revenue'
@@ -56,7 +58,9 @@ insert into public.vehicle_types (name) values
   ('Bitrem'), ('Rodotrem');
 insert into public.service_modalities (name, kind, unit, requires_rntrc, requires_ciot, active) values
   ('Frete com veículo do motorista', 'freight', 'per_service', true, true, true),
-  ('Motorista por diária', 'driver_daily', 'per_day', false, false, false),
-  ('Ajudante por diária', 'helper_daily', 'per_day', false, false, false);
+  ('Motorista por diária', 'driver_daily', 'per_day', false, false, true),
+  ('Motorista por viagem', 'driver_trip', 'per_service', false, false, true),
+  ('Ajudante por diária', 'helper_daily', 'per_day', false, false, true);
+insert into public.commercial_rules default values;
 insert into public.fee_rules (percent_bp) values (1000);
 insert into public.ledger_accounts (kind) values ('mlog_fee_revenue'), ('mlog_bank');

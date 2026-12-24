@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Faq, Steps } from "@/components/site-blocks";
+import { Faq, Steps, TruckScene } from "@/components/site-blocks";
 
-export const metadata: Metadata = { title: "Para empresas", description: "Publique cargas e encontre motoristas e ajudantes em Salvador e Região Metropolitana." };
+export const metadata: Metadata = { title: "Para empresas", description: "Publique serviços e encontre motoristas e ajudantes em Salvador e Região Metropolitana." };
 
 export default function Page() {
   return (
     <>
-      <section className="bg-brand"><div className="wrap py-16 md:py-24">
-        <h1 className="max-w-3xl text-4xl md:text-5xl">Publique a carga e escolha quem vai transportar</h1>
-        <p className="mt-5 max-w-2xl text-lg">Motoristas compatíveis veem sua oferta, se candidatam e você decide. O acompanhamento e o financeiro ficam no mesmo lugar.</p>
-        <Link href="/contato?perfil=empresa" className="btn-dark mt-8">Falar com a MLOG</Link>
+      <section className="relative overflow-hidden bg-brand"><div className="wrap pt-12 lg:min-h-[30rem] lg:py-24"><div className="lg:w-1/2">
+        <h1 className="max-w-3xl text-4xl md:text-5xl">Seu caminhão não para por falta de motorista</h1>
+        <p className="mt-5 max-w-2xl text-lg">Publique o serviço, por diária ou por viagem, e escolha entre os motoristas e ajudantes interessados.</p>
+        <Link href="/contato?perfil=empresa" className="btn-dark mt-8">Quero contratar</Link>
+        </div>
+        <div className="-mx-4 mt-8 sm:-mx-6 lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:mt-0 lg:w-[46%]"><TruckScene /></div>
       </div></section>
       <section className="wrap py-16 md:py-20">
         <h2 className="text-3xl md:text-4xl">Como sua empresa contrata</h2>
         <Steps items={[
           ["Cadastro", "Envie os dados da empresa. A MLOG analisa antes de liberar o acesso."],
-          ["Publicação", "Descreva a carga, o trajeto, o horário, o veículo e o valor."],
+          ["Publicação", "Descreva o serviço, o local, as datas, o veículo e o valor."],
           ["Escolha", "Compare os motoristas interessados e selecione um."],
-          ["Entrega", "Confira o comprovante e confirme a conclusão do serviço."],
+          ["Conclusão", "Confira o comprovante, confirme o serviço e avalie o profissional."],
         ]} />
       </section>
       <section className="bg-soft"><div className="wrap grid gap-10 py-16 md:grid-cols-2 md:py-20">
@@ -36,8 +38,8 @@ export default function Page() {
       <section className="wrap py-16 md:py-20">
         <h2 className="text-3xl md:text-4xl">Dúvidas de empresas</h2>
         <Faq items={[
-          ["Que tipo de serviço posso pedir?", "O início será com fretes feitos por motoristas com veículo próprio. Se você precisa de motorista ou ajudante por diária, conte no contato: essa modalidade está em preparação."],
-          ["Outras empresas veem minhas cargas e valores?", "Não. Cada empresa acessa só os próprios serviços. As ofertas abertas aparecem apenas para motoristas compatíveis."],
+          ["Que tipo de serviço posso pedir?", "Motorista por diária ou por viagem para dirigir o veículo da sua empresa, ajudante por diária e frete com veículo do motorista. As modalidades disponíveis são confirmadas no cadastro."],
+          ["Outras empresas veem meus serviços e valores?", "Não. Cada empresa acessa só os próprios serviços. As ofertas abertas aparecem apenas para motoristas compatíveis."],
           ["Como os motoristas são avaliados?", "A MLOG confere os documentos no cadastro. Depois de cada serviço, a empresa pode avaliar o motorista."],
         ]} />
       </section>

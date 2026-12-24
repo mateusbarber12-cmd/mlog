@@ -6,7 +6,7 @@ import { MonthlyChart, type Month } from "./monthly-chart";
 type Dashboard = {
   companies: number; companies_pending: number; professionals: number; professionals_active: number;
   professionals_pending: number; late_services: number; services: Record<string, number>;
-  finance: null | { gross_cents: number; fee_cents: number; pending_cents: number; months: Month[] };
+  finance: null | { gross_cents: number; fee_cents: number; credit_cents: number; pending_cents: number; months: Month[] };
 };
 const statuses = [
   ["available", "Disponível"], ["negotiating", "Em negociação"], ["professional_selected", "Motorista selecionado"],
@@ -26,10 +26,11 @@ export default async function Page() {
     <div className="mx-auto max-w-6xl">
       <h1 className="text-3xl">Dashboard</h1>
       {d.finance && (
-        <section aria-label="Financeiro" className="mt-6 grid bg-white sm:grid-cols-3 sm:divide-x sm:divide-line max-sm:divide-y max-sm:divide-line">
+        <section aria-label="Financeiro" className="mt-6 grid gap-px bg-line sm:grid-cols-2 xl:grid-cols-4">
           <Figure label="Receita de taxas MLOG" value={money(d.finance.fee_cents)} big />
           <Figure label="Bruto movimentado" value={money(d.finance.gross_cents)} big />
-          <Figure label="Pendente de pagamento" value={money(d.finance.pending_cents)} big />
+          <Figure label="A repassar aos profissionais" value={money(d.finance.pending_cents)} big />
+          <Figure label="Crédito das empresas" value={money(d.finance.credit_cents)} big />
         </section>
       )}
       <section aria-label="Serviços" className="mt-4 grid grid-cols-2 gap-px bg-line lg:grid-cols-4">

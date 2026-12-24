@@ -42,8 +42,8 @@ ol.st li::before{content:"";position:absolute;left:3px;top:4px;width:14px;height
 <header class="band org"><div class="in hero"><div>
 <h1>Arquitetura da plataforma MLOG</h1>
 <p>Um site público e um sistema com três ambientes (MLOG, empresa e motorista), um banco de dados que isola cada empresa e um livro-razão que não aceita alteração.</p>
-<p>As cinco recomendações abaixo foram aprovadas. Motorista e ajudante por diária já existem no banco, desligados até a validação jurídica.</p>
-<p>24 de dezembro de 2026. Plano aprovado; entrega 2 (base, painel e site) pronta para revisão.</p></div>
+<p>As cinco recomendações abaixo foram aprovadas. As decisões 2 e 3 foram revisadas depois, para seguir a lógica de créditos e diárias.</p>
+<p>24 de dezembro de 2026. Prontos: site, acesso, painel, regras comerciais e base financeira.</p></div>
 <svg viewBox="0 0 560 400" role="img" aria-label="A empresa paga 550 reais, a MLOG retém 50 reais de taxa e o motorista recebe 500 reais" font-family="Barlow Semi Condensed,sans-serif" fill="#1c1f22">
 <path d="M80 300V90L280 250L480 90V300" fill="none" stroke="#1c1f22" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M80 300V90L280 250L480 90V300" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 12" stroke-linejoin="round"/>
@@ -51,7 +51,7 @@ ol.st li::before{content:"";position:absolute;left:3px;top:4px;width:14px;height
 <g text-anchor="middle"><g font-size="20" font-weight="600"><text x="80" y="356">Empresa paga</text><text x="280" y="306">Taxa MLOG</text><text x="480" y="356">Motorista recebe</text></g><g font-size="30" font-weight="700"><text x="80" y="388">R$ 550</text><text x="280" y="338">R$ 50</text><text x="480" y="388">R$ 500</text></g></g></svg></div></header>
 <nav class="scroll" aria-label="Seções"><div><a href="#decisoes">Decisões</a><a href="#regras">Regras do setor</a><a href="#arquitetura">Arquitetura</a><a href="#banco">Banco de dados</a><a href="#operacao">Operação</a><a href="#financeiro">Financeiro</a><a href="#acessos">Acessos</a><a href="#navegacao">Navegação</a><a href="#marca">Marca</a><a href="#etapas">Etapas</a></div></nav>
 <main>
-<section class="band" id="decisoes"><div class="in"><h2>Cinco decisões mudam o sistema</h2><p>Recomendações aprovadas em 24 de dezembro de 2026.</p><div id="dec"></div></div></section>
+<section class="band" id="decisoes"><div class="in"><h2>Cinco decisões mudam o sistema</h2><p>Aprovadas em 24 de dezembro de 2026, já com a revisão das decisões 2 e 3.</p><div id="dec"></div></div></section>
 
 <section class="band dark" id="regras" style="--link:#ff9d55;--mute:#c5c8ca;--ink:#fff"><div class="in"><h2>As regras de frete precisam entrar no desenho desde o início</h2>
 <p>Pesquisa inicial, não parecer jurídico. Um advogado de transporte deve validar estes pontos antes do primeiro serviço real.</p>
@@ -69,16 +69,16 @@ ol.st li::before{content:"";position:absolute;left:3px;top:4px;width:14px;height
 <div class="g"><div><h3>Padrões que evitam retrabalho</h3><ul><li>Dinheiro em centavos inteiros, sem erro de arredondamento.</li><li>CNPJ como texto, pois o novo formato aceita letras.</li><li>Horários em UTC, exibidos no fuso da Bahia.</li><li>Cadastros são desativados, não apagados, se já tiveram serviço.</li></ul></div><div><h3>Dados fictícios separados</h3><p>Dados de teste só existem no ambiente de testes, marcado na tela. A produção começa vazia, e os indicadores mostram zero até a primeira operação real.</p></div></div></div></section>
 
 <section class="band soft" id="operacao"><div class="in"><h2>Cada mudança de status tem um responsável</h2><p>O sistema recusa saltos fora desta sequência e grava autor, data e motivo.</p><ol class="st" id="st"></ol>
-<p><strong>Cancelado:</strong> a empresa pode cancelar até “Aguardando coleta”. Depois disso, só a MLOG, com motivo obrigatório e estorno no livro-razão se já houver lançamento.</p>
+<p><strong>Cancelado:</strong> a empresa pode cancelar até “Aguardando coleta”. Fora do prazo, vale a multa definida nas regras comerciais. Depois da coleta, só a MLOG cancela, com motivo.</p>
 <p><strong>Atrasos e ocorrências:</strong> o alerta compara o horário previsto com o registrado na coleta e na entrega. A ocorrência fica aberta ao lado do serviço e não apaga o status.</p></div></section>
 
 <section class="band" id="financeiro"><div class="in"><h2>Todo lançamento fecha em zero e nenhum é editado</h2>
-<p>Seu exemplo de R$ 500 com taxa de 10%, no modelo em que a empresa paga cada parte diretamente (decisão 2):</p>
+<p>Seu exemplo de R$ 500 com taxa de 10%, no modelo de créditos (decisão 2):</p>
 <table class="stack"><thead><tr><th>Momento</th><th>Débito</th><th>Crédito</th><th class="n">Valor</th></tr></thead><tbody id="led"></tbody></table>
 <div class="g"><div><h3>Correção só por estorno</h3><p>O banco bloqueia edição e exclusão de lançamentos. Um erro gera um estorno ligado ao original, com autor e motivo, e os dois aparecem no extrato.</p></div>
-<div><h3>Taxa mais específica vence</h3><p>Ordem: contrato, empresa, modalidade e, por fim, padrão da MLOG. Cada regra aceita percentual ou valor fixo, mínimo, máximo e vigência.</p></div>
+<div><h3>Taxa mais específica vence</h3><p>Ordem: contrato, empresa, modalidade e padrão da MLOG. Cada regra aceita percentual, valor fixo, mínimo, máximo e faixa de volume mensal.</p></div>
 <div><h3>Conciliação</h3><p>O financeiro importa o extrato bancário em CSV ou OFX, e o sistema sugere pares por valor, data e referência. Uma pessoa confirma, e as diferenças ficam em aberto.</p></div>
-<div><h3>Indicadores sem ambiguidade</h3><p>Bruto movimentado é o total cobrado das empresas em serviços confirmados (R$ 550 no exemplo). Receita MLOG é só a taxa (R$ 50). Pendente é o que ainda não teve baixa.</p></div>
+<div><h3>Indicadores sem ambiguidade</h3><p>Bruto movimentado é o total cobrado das empresas em serviços confirmados (R$ 550 no exemplo). Receita MLOG é só a taxa (R$ 50). A repassar é o que a MLOG ainda deve aos profissionais.</p></div>
 <div><h3>Extratos e exportação</h3><p>Geral, por empresa e por motorista, com filtro de período. Excel e PDF saem dos mesmos lançamentos da tela, para os totais coincidirem.</p></div>
 <div><h3>Pronto para gateway</h3><p>Uma interface única prevê cobrança, repasse e confirmação. Até a contratação, a única opção é o registro manual com comprovante, identificado como manual.</p></div></div></div></section>
 
@@ -91,7 +91,7 @@ ol.st li::before{content:"";position:absolute;left:3px;top:4px;width:14px;height
 <section class="band soft" id="marca"><div class="in"><h2>Logotipo provisório: o M é uma rota</h2><p>Uma linha contínua liga dois pontos e forma a inicial da marca. Ele ficará em um só componente, para a troca pela logo oficial valer em todas as telas.</p><div class="logos" id="logo"></div>
 <div class="g"><div><h3>Laranja <code>#F47A20</code></h3><p>Ação principal e destaque, sempre com texto grafite, que se lê melhor que branco.</p></div><div><h3>Grafite <code>#24282C</code></h3><p>Menu, textos e áreas de apoio.</p></div><div><h3>Branco e neutros <code>#F2F1EF</code></h3><p>Fundo de trabalho e tabelas. Status usam texto e ícone, nunca só cor.</p></div></div></div></section>
 
-<section class="band" id="etapas"><div class="in"><h2>Oito entregas, cada uma com sua aprovação</h2><p>Mantive a sua ordem, com uma mudança: permissões e isolamento entram já na entrega 2, junto com as tabelas. Deixá-los para o fim obrigaria a refazer telas. Sua etapa 9 vira uma revisão de segurança.</p>
+<section class="band" id="etapas"><div class="in"><h2>Seis entregas, cada uma com sua aprovação</h2><p>Permissões e isolamento entram em cada entrega, não só no fim. A última faz a revisão completa de segurança.</p>
 <table class="stack"><thead><tr><th>Entrega</th><th>O que fica pronto</th><th>Você aprova quando</th></tr></thead><tbody id="ent"></tbody></table></div></section>
 
 <section class="band org" style="--link:#1c1f22;--ink:#1c1f22"><div class="in"><h2>O que precisa ser configurado, e quando</h2><div class="g g4" id="cfg"></div></div></section>
@@ -100,11 +100,11 @@ ol.st li::before{content:"";position:absolute;left:3px;top:4px;width:14px;height
 const $=i=>document.getElementById(i),put=(i,a,f)=>$(i).innerHTML=a.map(f).join('');
 put('dec',[
 ['1. A taxa é somada ou descontada?','Somada ao valor do serviço, como no seu exemplo: o motorista recebe R$ 500 e a empresa paga R$ 550.','Uso 10% como padrão inicial, configurável. Confirme o percentual.'],
-['2. Por onde passa o dinheiro no início?','A empresa paga o motorista diretamente e paga à MLOG só a taxa. A plataforma registra as duas baixas com comprovante.','A alternativa é a MLOG receber tudo e repassar. Ela exige parceiro de pagamento autorizado. O banco de dados atende aos dois modelos.'],
-['3. Quais modalidades entram no lançamento?','Começar com motorista de veículo próprio. A de veículo de parceiro fica pronta, mas desligada até a validação jurídica.','Ligar a segunda é uma configuração, não uma nova programação.'],
+['2. Por onde passa o dinheiro no início?','Revisado: créditos pré-pagos. A empresa deposita antes, e a MLOG repassa ao profissional depois do serviço.','O registro é manual. Operar com dinheiro real depende de validação jurídica e, provavelmente, de parceiro de pagamento autorizado.'],
+['3. Quais modalidades entram no lançamento?','Revisado: motorista por diária ou por viagem, com veículo da empresa, e ajudante por diária. O frete com veículo próprio continua disponível.','Um advogado precisa validar o risco de vínculo antes da abertura. Cada modalidade pode ser desligada no painel.'],
 ['4. Empresa publica sem revisão da MLOG?','Sim, depois que o cadastro dela for aprovado e dentro do limite comercial.','A revisão prévia dá mais controle, mas exige alguém disponível a cada frete.'],
 ['5. Quem confirma a entrega?','A empresa confirma o comprovante. Se ela não responder, a MLOG confirma. Nada é confirmado sozinho.','É essa confirmação que gera os valores a pagar.']],
-d=>`<div class="dec"><h3>${d[0]}</h3><div><p><strong>Recomendo:</strong> ${d[1]}</p><p>${d[2]}</p></div></div>`);
+d=>`<div class="dec"><h3>${d[0]}</h3><div><p><strong>Decisão:</strong> ${d[1]}</p><p>${d[2]}</p></div></div>`);
 put('lay',[
 ['Entradas','<b>/admin</b> equipe MLOG, <b>/empresa</b> contratantes, <b>/motorista</b> celular primeiro'],
 ['Aplicação','Next.js e TypeScript na Vercel, com Tailwind CSS. Valida cada pedido, gera Excel e PDF e envia avisos.'],
@@ -120,25 +120,25 @@ put('tab',[
 ['Profissionais e veículos',{professionals:'Motoristas e ajudantes: nome, CPF, telefone, CNH, RNTRC, aprovação',professional_documents:'Arquivo, tipo, validade e análise',payment_accounts:'Conta e titular, criptografados',professional_regions:'Regiões atendidas',vehicles:'Tipo, placa, capacidade, dono (motorista ou empresa parceira)',professional_vehicles:'Quem pode usar cada veículo e quando',vehicle_documents:'CRLV e outros, com validade'}],
 ['Serviços',{services:'Empresa, origem, destino, horários, veículo, peso, volume, observações, status',service_applications:'Candidatura, convite, aceite ou recusa',service_status_history:'Autor, data e motivo de cada mudança',service_occurrences:'Problemas, gravidade e solução',service_proofs:'Foto, recebedor e horário',service_compliance:'CIOT, piso e validações',service_reviews:'Avaliação do serviço'}],
 ['Financeiro',{service_financials:'Valor, regra aplicada, taxa e total congelados',ledger_accounts:'Contas por empresa, motorista e MLOG',ledger_transactions:'Evento, serviço, autor e estorno',ledger_entries:'Linhas de débito e crédito',payments:'Baixas, forma e comprovante',reconciliations:'Importações de extrato',reconciliation_items:'Linha do banco e par encontrado'}],
-['Configuração e controle',{service_modalities:'Modalidades e exigências',vehicle_types:'Tipos de veículo',regions:'Cidade, região e estado',minimum_rates:'Valor mínimo por atividade, veículo e região',fee_rules:'Taxas por contrato, empresa, modalidade e volume mensal',contact_requests:'Contatos recebidos pelo site',notifications:'Avisos por usuário',audit_log:'Ações, antes e depois, somente inclusão'}]],
+['Configuração e controle',{service_modalities:'Modalidades e exigências',vehicle_types:'Tipos de veículo',regions:'Cidade, região e estado',commercial_rules:'Cancelamento, liberação e nota fiscal, por empresa',minimum_rates:'Valor mínimo por atividade, veículo e região',fee_rules:'Taxas por contrato, empresa, modalidade e volume mensal',contact_requests:'Contatos recebidos pelo site',notifications:'Avisos por usuário',audit_log:'Ações, antes e depois, somente inclusão'}]],
 t=>`<div><h3>${t[0]}</h3><dl>${Object.entries(t[1]).map(x=>`<dt><code>${x[0]}</code></dt><dd>${x[1]}</dd>`).join('')}</dl></div>`);
 put('st',[
-['Disponível','Empresa ou MLOG publica. Motoristas compatíveis em região, veículo e documentos veem a oportunidade.'],
+['Disponível','Empresa ou MLOG publica, e o total sai do crédito para a reserva. Motoristas compatíveis em região, veículo e documentos veem a oportunidade.'],
 ['Em negociação','Começa com a primeira candidatura ou convite. O frete segue aberto a outros motoristas.'],
 ['Motorista selecionado','Empresa ou MLOG escolhe, também direto da lista de disponíveis. Se o motorista recusar, volta para “Disponível”.'],
-['Aguardando coleta','Motorista aceita. Valores e taxa ficam congelados.'],
+['Aguardando coleta','Motorista aceita. O valor já está reservado desde a publicação.'],
 ['Em andamento','Motorista registra a coleta pelo celular.'],
 ['Entregue','Motorista envia o comprovante, que é obrigatório.'],
 ['Aguardando pagamento','Empresa ou MLOG confirma a entrega. O livro-razão recebe os valores.'],
-['Pago','Automático quando a taxa da MLOG e o valor do motorista têm baixa completa.']],
+['Pago','Automático quando o repasse ao motorista é registrado.']],
 s=>`<li><strong>${s[0]}</strong><span>${s[1]}</span></li>`);
 const L=(h,r)=>r.map(x=>`<tr>${x.map((c,i)=>`<td data-l="${h[i]}"${h[i]=='Valor'?' class="n"':''}>${c}</td>`).join('')}</tr>`).join('');
-$('led').innerHTML=L(['Momento','Débito','Crédito','Valor'],[['Entrega confirmada','Empresa a receber','Motorista a pagar','R$ 500,00'],['Entrega confirmada','Empresa a receber','Receita de taxa MLOG','R$ 50,00'],['Empresa paga o motorista','Motorista a pagar','Empresa a receber','R$ 500,00'],['Empresa paga a taxa','Banco MLOG','Empresa a receber','R$ 50,00'],['<b>Saldo final</b>','Empresa deve R$ 0','Motorista tem R$ 0 a receber','<b>Receita R$ 50,00</b>']]);
+$('led').innerHTML=L(['Momento','Débito','Crédito','Valor'],[['Empresa deposita','Banco MLOG','Crédito da empresa','R$ 550,00'],['Serviço publicado','Crédito da empresa','Reservado','R$ 550,00'],['Entrega confirmada','Reservado','Retido do profissional','R$ 500,00'],['Entrega confirmada','Reservado','Receita de taxa MLOG','R$ 50,00'],['Prazo e nota fiscal cumpridos','Retido do profissional','A repassar','R$ 500,00'],['Repasse feito','A repassar','Banco MLOG','R$ 500,00']]);
 $('per').innerHTML=L(['Informação','MLOG','Empresa','Motorista'],[
 ['Cadastro de empresas','Todas','Só a própria','Nome da contratante'],
 ['Cadastro de motoristas','Todos','Perfil resumido; contato após a seleção','Só o próprio'],
 ['CPF e documentos','Administrador e operação','CPF só do motorista contratado; documentos, não','Só os próprios'],
-['Dados bancários','Só financeiro','Só do motorista contratado, para pagar','Só os próprios'],
+['Dados bancários','Só financeiro','Não vê; o repasse é feito pela MLOG','Só os próprios'],
 ['Serviços','Todos','Só os próprios','Abertos compatíveis e os próprios'],
 ['Extrato e taxas','Administrador e financeiro','Próprio extrato, com a taxa','Próprio extrato, sem a taxa'],
 ['Taxas e configurações','Só administrador','Consulta a própria condição','Não vê'],
@@ -151,16 +151,15 @@ n=>`<div><h3>${n[0]}</h3><ul>${n[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>
 const lg=(a,b,c)=>`<svg viewBox="0 0 300 90" role="img" aria-label="MLOG, soluções que conectam"><path d="M16 68V22L44 48L72 22V68" fill="none" stroke="${a}" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="68" r="9" fill="${c}" stroke="${a}" stroke-width="5"/><circle cx="72" cy="68" r="9" fill="${c}" stroke="${a}" stroke-width="5"/><g fill="${b}" font-family="Barlow Semi Condensed,sans-serif"><text x="98" y="55" font-size="52" font-weight="700">MLOG</text><text x="99" y="76" font-size="17" font-weight="600">Soluções que Conectam</text></g></svg>`;
 put('logo',[['#fff','#f47a20','#24282c'],['#24282c','#f47a20','#fff'],['#f47a20','#1c1f22','#1c1f22']],c=>`<div style="background:${c[0]}">${lg(c[1],c[2],c[0])}</div>`);
 $('ent').innerHTML=L(['Entrega','Fica pronto','Aprovação'],[
-['<b>1. Arquitetura</b> (suas etapas 1 a 3)','Este documento','Decisões respondidas'],
-['<b>2. Base e painel</b> (etapa 4)','Tabelas, isolamento, login, dashboard com números reais do banco e site público com contato','Você entra no painel e navega no computador e no celular'],
-['<b>3. Cadastros</b> (etapa 5)','Empresas, motoristas, veículos, documentos e aprovação','Um cadastro completo é enviado, analisado e aprovado'],
-['<b>4. Serviços e operação</b> (etapa 6)','Fretes, status, ocorrências, atrasos e comprovantes','Um frete vai de “Disponível” a “Aguardando pagamento”'],
-['<b>5. Financeiro</b> (etapa 7)','Taxas, livro-razão, extratos, conciliação, Excel e PDF','O exemplo de R$ 550 fecha centavo a centavo'],
-['<b>6. Portais</b> (etapa 8)','Empresa e motorista completos','Empresa e motorista fazem um serviço sem ajuda da MLOG'],
-['<b>7. Segurança</b> (etapa 9)','Revisão de permissões, auditoria, segundo fator e restauração de backup','Tentativas de acesso cruzado são bloqueadas nos testes'],
-['<b>8. Testes e lançamento</b> (etapa 10)','Testes de ponta a ponta, domínio e operação-piloto','Você autoriza a abertura']]);
+['<b>Base</b> (pronta)','Site, acesso, painel, banco e isolamento','Aprovada'],
+['<b>1. Regras e base financeira</b> (pronta)','Taxas, condições, mínimos, modalidades, simulador, crédito, reserva, bloqueio e estorno','O simulador mostra os seus valores'],
+['<b>2. Cadastros</b>','Empresas, profissionais, veículos, documentos e aprovação','Um cadastro completo é enviado, analisado e aprovado'],
+['<b>3. Créditos e extrato</b>','Depósito, devolução, saldo, bloqueio e extratos com filtros','O extrato fecha centavo a centavo'],
+['<b>4. Ofertas e MotoristaLog</b>','Publicação, candidatura, aceite, coleta, entrega e comprovante','Um serviço vai da publicação à confirmação'],
+['<b>5. Repasses e relatórios</b>','Repasse, conciliação, relatórios, Excel e PDF','O período confere com o extrato bancário'],
+['<b>6. Segurança e lançamento</b>','Revisão de acesso, segundo fator, backup, domínio e piloto','Você autoriza a abertura']]);
 put('cfg',[
-['Para a entrega 2',['Repositório no GitHub, para guardar o código','Projeto no Supabase, região São Paulo, um de teste e outro de produção','Conta na Vercel; o plano gratuito não permite uso comercial']],
+['Para colocar no ar',['Repositório no GitHub, para guardar o código','Projeto no Supabase, região São Paulo, um de teste e outro de produção','Conta na Vercel; o plano gratuito não permite uso comercial']],
 ['Para os portais',['Serviço de envio de e-mail; o padrão do Supabase serve só para testes','Acesso ao DNS de mlogsolucoes.com.br','Termos de uso e política de privacidade revisados']],
 ['Antes de operar',['Parecer jurídico sobre frete, modalidades e responsabilidade','Orientação contábil sobre a nota fiscal da taxa','Emissão de CIOT definida, se exigida']],
 ['Só se você decidir integrar',['Contrato com gateway autorizado e chaves de acesso','WhatsApp oficial, para avisos','Serviço de mapas, para distância e rota']]],

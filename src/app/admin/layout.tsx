@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Logo dark className="h-11" />
           <form action={signOut} className="md:hidden"><button className="min-h-11 px-3 underline">Sair</button></form>
         </div>
-        <AdminNav canSeeContacts={canSeeContacts} newContacts={count ?? 0} />
+        <AdminNav canSeeContacts={canSeeContacts} isAdmin={account.roles.includes("admin")} newContacts={count ?? 0} />
         <div className="mt-auto hidden border-t border-white/25 pt-4 md:block">
           <p className="truncate font-semibold">{account.name}</p>
           <p className="text-sm text-white/80">{account.roles.map((r) => roleLabels[r]).join(", ")}</p>

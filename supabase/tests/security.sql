@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(29);
+select plan(66);
 -- Usuários: 1 admin, 2 operação, 3 financeiro, 4 empresa A, 5 empresa B, 6 profissional
 insert into auth.users (id, email) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'u' || i || '@teste.local'
 from generate_series(1, 6) i;
@@ -21,42 +21,82 @@ insert into payment_accounts (professional_id, holder_name, details_encrypted, m
 insert into services (id, company_id, modality_id, origin, origin_region_id, starts_at, unit_price_cents, professional_id, status)
 select 'd0000000-0000-0000-0000-000000000000', 'a0000000-0000-0000-0000-000000000000', m.id, 'Teste', r.id, now(), 50000,
   'c0000000-0000-0000-0000-000000000000', 'awaiting_payment'
-from (select min(id) id from service_modalities) m, (select min(id) id from regions) r;
-insert into service_financials values ('d0000000-0000-0000-0000-000000000000', 50000, 5000, 50000, 55000, '{}');
-insert into ledger_accounts (kind, company_id) values ('company_receivable', 'a0000000-0000-0000-0000-000000000000');
-insert into ledger_accounts (kind, professional_id) values ('professional_payable', 'c0000000-0000-0000-0000-000000000000');
-create function pg_temp.acc(k ledger_account_kind) returns bigint language sql as $$ select id from public.ledger_accounts where kind = k limit 1 $$;
-insert into ledger_transactions (id, kind, service_id, description) values
-  ('e0000000-0000-0000-0000-000000000000', 'service_confirmed', 'd0000000-0000-0000-0000-000000000000', 'teste');
-insert into ledger_entries (transaction_id, account_id, direction, amount_cents) values
-  ('e0000000-0000-0000-0000-000000000000', pg_temp.acc('company_receivable'), 'debit', 55000),
-  ('e0000000-0000-0000-0000-000000000000', pg_temp.acc('professional_payable'), 'credit', 50000),
-  ('e0000000-0000-0000-0000-000000000000', pg_temp.acc('mlog_fee_revenue'), 'credit', 5000);
-select lives_ok('set constraints all immediate', 'R$ 550 = R$ 500 + R$ 50 fecha');
-set constraints all deferred;
+from (select id from service_modalities where kind = 'freight') m, (select min(id) id from regions) r;
+create function pg_temp.login(i int) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated')::text, true) $$;
+create function pg_temp.bal(k ledger_account_kind) returns bigint language sql as $$
+  select coalesce(sum(private.balance(id)), 0)::bigint from public.ledger_accounts where kind = k $$;
+-- Fluxo do exemplo: serviço de R$ 500 com taxa de 10%
+select pg_temp.login(3);
+select throws_ok($$ select private.reserve_service('d0000000-0000-0000-0000-000000000000') $$, 'P0001', 'insufficient_balance', 'sem crédito não reserva');
+select lives_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', 100000, current_date, 'teste', 'f1000000-0000-0000-0000-000000000000') $$, 'financeiro registra depósito');
+select throws_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', 100000, current_date, 'teste', 'f1000000-0000-0000-0000-000000000000') $$, '23505', null, 'mesmo pedido não entra duas vezes');
+select throws_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', -1, current_date, 'teste', gen_random_uuid()) $$, null, null, 'valor negativo é recusado');
+select lives_ok($$ select private.reserve_service('d0000000-0000-0000-0000-000000000000') $$, 'reserva com crédito');
+select results_eq($$ select pg_temp.bal('company_credit'), pg_temp.bal('company_reserved') $$, $$ values (45000::bigint, 55000::bigint) $$, 'R$ 550 saem do crédito para a reserva');
+select lives_ok($$ select private.confirm_service('d0000000-0000-0000-0000-000000000000') $$, 'confirma entrega');
+select throws_ok($$ select private.confirm_service('d0000000-0000-0000-0000-000000000000') $$, 'P0001', 'invalid_stage', 'não confirma duas vezes');
+select throws_ok($$ select private.cancel_service('d0000000-0000-0000-0000-000000000000', true) $$, 'P0001', 'invalid_stage', 'não cancela depois de confirmar');
+select results_eq($$ select pg_temp.bal('professional_held'), pg_temp.bal('mlog_fee_revenue'), pg_temp.bal('company_reserved') $$, $$ values (50000::bigint, 5000::bigint, 0::bigint) $$, 'R$ 500 retidos, R$ 50 de taxa');
+select throws_ok($$ select private.release_service('d0000000-0000-0000-0000-000000000000') $$, 'P0001', 'missing_invoice', 'não libera sem nota fiscal');
+update services set professional_invoice = '1';
+select lives_ok($$ select private.release_service('d0000000-0000-0000-0000-000000000000') $$, 'libera com nota fiscal');
+select lives_ok($$ select set_balance_block('c0000000-0000-0000-0000-000000000000', 20000, true, 'Análise de avaria', gen_random_uuid()) $$, 'bloqueia parte do saldo');
+select results_eq($$ select pg_temp.bal('professional_payable'), pg_temp.bal('professional_blocked') $$, $$ values (30000::bigint, 20000::bigint) $$, 'saldo livre e bloqueado');
+select throws_ok($$ select set_balance_block('c0000000-0000-0000-0000-000000000000', 30001, true, 'Análise', gen_random_uuid()) $$, 'P0001', 'insufficient_balance', 'não bloqueia além do saldo');
+select throws_ok($$ select refund_company('a0000000-0000-0000-0000-000000000000', 45001, current_date, 'x', gen_random_uuid()) $$, 'P0001', 'insufficient_balance', 'não devolve além do crédito');
+select throws_ok($$ select reverse_transaction(id, 'Engano no valor') from ledger_transactions where kind = 'deposit' $$, 'P0001', 'insufficient_balance', 'não estorna depósito já usado');
+select throws_ok($$ select reverse_transaction(id, 'Engano') from ledger_transactions where kind = 'reserve' $$, 'P0001', 'not_reversible', 'lançamento de serviço não tem estorno avulso');
+select lives_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', 700, current_date, 'errado', 'f2000000-0000-0000-0000-000000000000') $$, 'depósito a corrigir');
+select lives_ok($$ select reverse_transaction(id, 'Valor digitado errado') from ledger_transactions where request_key = 'f2000000-0000-0000-0000-000000000000' $$, 'estorno');
+select throws_ok($$ select reverse_transaction(id, 'De novo') from ledger_transactions where request_key = 'f2000000-0000-0000-0000-000000000000' $$, '23505', null, 'não estorna duas vezes');
+select is(pg_temp.bal('company_credit'), 45000::bigint, 'estorno devolve o saldo anterior');
+-- Cancelamento tardio com multa de 20%, sendo 75% do profissional, usando limite pós-pago
+update commercial_rules set late_cancel_bp = 2000, late_cancel_professional_bp = 7500 where company_id is null;
+update companies set credit_limit_cents = 10000 where id = 'a0000000-0000-0000-0000-000000000000';
+insert into services (id, company_id, modality_id, origin, origin_region_id, starts_at, unit_price_cents, professional_id)
+  select 'd1000000-0000-0000-0000-000000000000', company_id, modality_id, 'Teste', origin_region_id, now() + interval '2 hours', 50000, professional_id from services;
+select lives_ok($$ select private.reserve_service('d1000000-0000-0000-0000-000000000000') $$, 'limite cobre a diferença');
+select is(pg_temp.bal('company_credit'), -10000::bigint, 'crédito vai até o limite');
+select lives_ok($$ select private.cancel_service('d1000000-0000-0000-0000-000000000000', true) $$, 'cancela fora do prazo');
+select results_eq($$ select pg_temp.bal('company_credit'), pg_temp.bal('professional_payable'), pg_temp.bal('mlog_fee_revenue') $$, $$ values (35000::bigint, 37500::bigint, 7500::bigint) $$, 'multa de R$ 100 dividida em 75 e 25');
+-- Taxas: a mais específica vence
+insert into fee_rules (modality_id, percent_bp) select id, 2000 from service_modalities where kind = 'driver_daily';
+insert into fee_rules (modality_id, percent_bp, monthly_units_from) select id, 1500, 100 from service_modalities where kind = 'driver_daily';
+insert into fee_rules (company_id, percent_bp, min_cents) values ('b0000000-0000-0000-0000-000000000000', 500, 3000);
+insert into minimum_rates (modality_id, minimum_cents) select id, 20000 from service_modalities where kind = 'driver_daily';
+create function pg_temp.q(units int, company uuid, vol int, price bigint default 25000) returns jsonb language sql as $$
+  select public.quote_service((select id from public.service_modalities where kind = 'driver_daily'), price, units, company, p_monthly_units => vol) $$;
+select is((pg_temp.q(5, null, 5) ->> 'fee_cents')::int, 25000, 'modalidade: 20% de 5 diárias de R$ 250');
+select is((pg_temp.q(5, null, 100) ->> 'fee_cents')::int, 18750, 'faixa de volume: 15%');
+select is((pg_temp.q(1, 'b0000000-0000-0000-0000-000000000000', 100) ->> 'fee_cents')::int, 3000, 'empresa vence, com taxa mínima');
+select is((pg_temp.q(1, null, 1, 19999) ->> 'below_minimum')::boolean, true, 'abaixo do valor mínimo');
+set constraints all immediate; set constraints all deferred;
 select throws_ok($$ do $x$ begin
-  insert into public.ledger_transactions (id, kind, description) values ('f0000000-0000-0000-0000-000000000000', 'credit_added', 'x');
+  insert into public.ledger_transactions (id, kind, description) values ('f0000000-0000-0000-0000-000000000000', 'deposit', 'x');
   insert into public.ledger_entries (transaction_id, account_id, direction, amount_cents)
     select 'f0000000-0000-0000-0000-000000000000', id, 'debit', 100 from public.ledger_accounts where kind = 'mlog_bank';
   set constraints all immediate; end $x$ $$, null, null, 'lançamento desequilibrado é recusado');
-select throws_ok($$ do $x$ begin insert into public.ledger_transactions (kind, description) values ('credit_added', 'x');
+select throws_ok($$ do $x$ begin insert into public.ledger_transactions (kind, description) values ('deposit', 'x');
   set constraints all immediate; end $x$ $$, null, null, 'lançamento vazio é recusado');
 select throws_ok('update ledger_entries set amount_cents = 1', 'P0001', null, 'livro-razão não aceita edição');
 select throws_ok('delete from ledger_transactions', 'P0001', null, 'livro-razão não aceita exclusão');
 select throws_ok('truncate ledger_entries', 'P0001', null, 'livro-razão não aceita limpeza');
 select throws_ok('delete from audit_log', 'P0001', null, 'auditoria não aceita exclusão');
 
-create function pg_temp.login(i int) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated')::text, true) $$;
 grant usage on schema extensions to authenticated, anon;
 set local role authenticated;
 select pg_temp.login(4);
 select results_eq('select legal_name from companies', array['Teste A'], 'empresa A só vê a si mesma');
-select is((select count(*)::int from services), 1, 'empresa A vê seu serviço');
-select is((select count(*)::int from service_financials), 1, 'empresa A vê sua taxa');
+select is((select count(*)::int from services), 2, 'empresa A vê seus serviços');
+select is((select count(*)::int from service_financials), 2, 'empresa A vê sua taxa');
 select is((select count(*)::int from professionals), 0, 'empresa não vê CPF de profissionais');
 select is((select count(*)::int from payment_accounts), 0, 'empresa não vê dados bancários');
-select is((select count(*)::int from ledger_entries), 1, 'empresa vê só a própria linha do lançamento');
+select is((select count(distinct a.company_id)::int from ledger_entries e left join ledger_accounts a on a.id = e.account_id where a.company_id is null), 0, 'empresa vê só as próprias linhas');
+select throws_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', 100, current_date, 'x', gen_random_uuid()) $$, '42501', null, 'empresa não lança o próprio crédito');
+select throws_ok($$ select private.confirm_service('d0000000-0000-0000-0000-000000000000') $$, '42501', null, 'etapas financeiras não são chamadas por fora');
+select throws_ok($$ select quote_service(1, 100, 1, 'b0000000-0000-0000-0000-000000000000') $$, '42501', null, 'empresa não simula taxa de outra');
+select is((select count(*)::int from fee_rules), 0, 'empresa A não vê taxa negociada pela B');
 select throws_ok('select admin_dashboard()', '42501', null, 'empresa não acessa o painel');
 select throws_ok($$ insert into staff_roles values ('00000000-0000-0000-0000-000000000004', 'admin') $$, '42501', null, 'empresa não vira administradora');
 select throws_ok($$ insert into companies (legal_name, cnpj) values ('X', '11111111000199') $$, '42501', null, 'empresa não cria empresa');
@@ -66,14 +106,18 @@ select results_eq('select legal_name from companies', array['Teste B'], 'empresa
 select is((select count(*)::int from services) + (select count(*)::int from ledger_entries) + (select count(*)::int from ledger_transactions), 0, 'empresa B não vê nada da A');
 select pg_temp.login(6);
 select is((select count(*)::int from service_financials), 0, 'profissional não vê a taxa');
-select is((select count(*)::int from ledger_entries), 1, 'profissional vê só o próprio crédito');
+select is((select count(*)::int from ledger_entries e left join ledger_accounts a on a.id = e.account_id where a.professional_id is null), 0, 'profissional vê só as próprias linhas');
 select pg_temp.login(2);
 select is((admin_dashboard() -> 'finance')::text, 'null', 'operação não vê financeiro');
 select is((select count(*)::int from payment_accounts), 0, 'operação não vê dados bancários');
 select pg_temp.login(1);
 select is((admin_dashboard() #>> '{finance,gross_cents}')::int, 55000, 'bruto movimentado = 550');
-select is((admin_dashboard() #>> '{finance,fee_cents}')::int, 5000, 'receita MLOG = 50');
-select is((admin_dashboard() #>> '{finance,pending_cents}')::int, 55000, 'pendente = 550');
+select is((admin_dashboard() #>> '{finance,fee_cents}')::int, 7500, 'receita MLOG = 50 de taxa + 25 de multa');
+select is((admin_dashboard() #>> '{finance,credit_cents}')::int, 35000, 'crédito das empresas');
+select is((admin_dashboard() #>> '{finance,pending_cents}')::int, 57500, 'a repassar aos profissionais');
+select throws_ok('update fee_rules set percent_bp = 1', '42501', null, 'taxa registrada não é editada');
+select lives_ok('update fee_rules set active = false where percent_bp = 500', 'administrador encerra taxa');
+select throws_ok($$ select private.post('deposit', 'direto', '[]') $$, '42501', null, 'nem administrador grava direto no livro');
 reset role; set local role anon;
 select throws_ok('select * from companies', '42501', null, 'visitante não lê tabelas');
 select lives_ok($$ select submit_contact_request('company', 'Teste', 't@teste.local', '71999990000') $$, 'visitante envia contato');

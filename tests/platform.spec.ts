@@ -98,3 +98,62 @@ test("recuperação de senha pelo e-mail", async ({ page, request }) => {
   await page.goto(link);
   await expect(page.getByText("Este link expirou")).toBeVisible();
 });
+
+test("administrador configura regras e simula o valor", async ({ page }) => {
+  await login(page, await user("admin"));
+  await page.getByRole("link", { name: "Regras" }).click();
+  const sim = page.locator("section").filter({ has: page.getByRole("heading", { name: "Simular um serviço" }) });
+  await sim.getByLabel(/Valor por diária/).fill("500,00");
+  await sim.getByRole("button", { name: "Simular" }).click();
+  await expect(sim.getByText("R$ 550,00")).toBeVisible();
+  await page.getByRole("listitem").filter({ hasText: "Padrão para todas" }).getByRole("button", { name: "Encerrar" }).click();
+  await expect(page.getByText("Esta é a única taxa padrão.")).toBeVisible();
+
+  // Tipo de veículo próprio deste teste, para não interferir em outros.
+  const type = `Teste ${crypto.randomUUID().slice(0, 8)}`;
+  await page.getByRole("link", { name: "Modalidades, veículos e regiões" }).click();
+  await page.getByLabel("Novo tipo de veículo").fill(type);
+  await page.getByRole("button", { name: "Adicionar tipo" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: type })).toContainText("Ativo");
+
+  await page.getByRole("link", { name: "Taxas" }).click();
+  const fee = page.locator("section").filter({ has: page.getByRole("heading", { name: "Nova taxa" }) });
+  await fee.getByLabel("Percentual (%)").fill("12,5");
+  await fee.getByLabel("Tipo de veículo").selectOption(type);
+  await fee.getByRole("button", { name: "Criar taxa" }).click();
+  const rule = page.getByRole("listitem").filter({ hasText: type });
+  await expect(rule).toContainText("12,5%");
+
+  await page.getByRole("link", { name: "Valores mínimos" }).click();
+  await page.getByLabel(/Mínimo por diária/).fill("600");
+  await page.getByLabel("Tipo de veículo").selectOption(type);
+  await page.getByRole("button", { name: "Criar valor mínimo" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: type })).toContainText("R$ 600,00");
+
+  await page.getByRole("link", { name: "Taxas" }).click();
+  await sim.getByLabel(/Valor por diária/).fill("500,00");
+  await sim.getByLabel("Tipo de veículo").selectOption(type);
+  await sim.getByRole("button", { name: "Simular" }).click();
+  await expect(sim.getByText("R$ 562,50")).toBeVisible();
+  await expect(sim.getByText("Abaixo do valor mínimo")).toBeVisible();
+  await rule.getByRole("button", { name: "Encerrar" }).click();
+  await expect(rule.getByRole("button", { name: "Encerrar" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Condições" }).click();
+  await page.getByLabel("Multa após o prazo (%)").first().fill("150");
+  await page.getByRole("button", { name: "Salvar condições" }).click();
+  await expect(page.getByText("Informe um percentual de 0 a 100.")).toBeVisible();
+  await page.getByLabel("Multa após o prazo (%)").first().fill("0");
+  await page.getByRole("button", { name: "Salvar condições" }).click();
+  await expect(page.getByText("Condições salvas.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Multa após o prazo (%)").first()).toHaveValue("0");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("operação e financeiro não alteram regras", async ({ page }) => {
+  await login(page, await user("finance"));
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await page.goto("/admin/configuracoes");
+  await expect(page).toHaveURL(/\/admin$/);
+});

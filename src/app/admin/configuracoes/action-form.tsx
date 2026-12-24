@@ -1,0 +1,35 @@
+"use client";
+import { startTransition, useActionState, useEffect, useRef } from "react";
+import { money, percent } from "@/lib/format";
+import type { FormState } from "@/lib/parse";
+
+type Props = { action: (s: FormState, f: FormData) => Promise<FormState>; button: string; children: React.ReactNode; className?: string; resetOnOk?: boolean };
+
+/** Mantém o que foi digitado quando há erro e avisa o resultado. */
+export function ActionForm({ action, button, children, className = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3", resetOnOk }: Props) {
+  const [state, run, pending] = useActionState(action, {});
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (state.ok && resetOnOk) ref.current?.reset(); }, [state, resetOnOk]);
+  const q = state.quote;
+  return (
+    <form ref={ref} onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startTransition(() => run(f)); }}>
+      <div className={className}>{children}</div>
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <button className="btn-dark disabled:opacity-60" disabled={pending}>{pending ? "Aguarde…" : button}</button>
+        <p role="status" className="font-medium">{!pending && state.ok}</p>
+        {!pending && state.error && <p role="alert" className="font-medium text-red-800">{state.error}</p>}
+      </div>
+      {q && !pending && (
+        <dl className="mt-5 max-w-md" aria-label="Resultado da simulação">
+          <Row label="Valor do profissional" value={money(q.contracted_cents)} />
+          <Row label={`Taxa MLOG (regra de ${percent(q.fee_rule.percent_bp)})`} value={money(q.fee_cents)} />
+          <Row label="Total para a empresa" value={money(q.total_cents)} strong />
+          {q.below_minimum && <p className="mt-2 font-medium text-red-800">Abaixo do valor mínimo de {money(q.minimum_cents!)}. A publicação será recusada.</p>}
+        </dl>
+      )}
+    </form>
+  );
+}
+function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return <div className={`flex justify-between gap-4 py-2 ${strong ? "border-t-2 border-ink text-xl font-semibold" : ""}`}><dt>{label}</dt><dd className="tabular-nums">{value}</dd></div>;
+}

@@ -69,11 +69,18 @@ do $$ declare t text; begin
   foreach t in array array['regions', 'vehicle_types', 'service_modalities'] loop
     execute format('create policy signed_in_reads on public.%I for select to authenticated using (true)', t);
   end loop;
-  foreach t in array array['regions', 'vehicle_types', 'service_modalities', 'minimum_rates', 'fee_rules'] loop
+  foreach t in array array['regions', 'vehicle_types', 'service_modalities', 'minimum_rates', 'fee_rules', 'commercial_rules'] loop
     execute format('create policy admin_writes on public.%I for all to authenticated
       using ((select private.has_role(''admin''))) with check ((select private.has_role(''admin'')))', t);
   end loop;
 end $$;
+-- Valores de taxa e piso não são editados: encerra-se a regra e cria-se outra.
+revoke update, delete on public.fee_rules, public.minimum_rates from authenticated;
+grant update (active, valid_to) on public.fee_rules to authenticated;
+grant update (valid_to) on public.minimum_rates to authenticated;
+revoke delete on public.regions, public.vehicle_types, public.service_modalities, public.commercial_rules from authenticated;
+create policy default_own_or_staff on public.commercial_rules for select to authenticated
+  using (company_id is null or (select private.is_staff()) or company_id in (select private.my_companies()));
 create policy staff_reads on public.minimum_rates for select to authenticated
   using ((select private.is_staff()));
 create policy staff_or_own_company on public.fee_rules for select to authenticated
@@ -223,7 +230,7 @@ end $$;
 do $$ declare t text; begin
   foreach t in array array['profiles', 'staff_roles', 'companies', 'company_members', 'company_contracts',
     'professionals', 'professional_documents', 'payment_accounts', 'vehicles', 'vehicle_documents',
-    'service_modalities', 'minimum_rates', 'fee_rules', 'services', 'service_occurrences', 'payments',
+    'service_modalities', 'vehicle_types', 'regions', 'minimum_rates', 'fee_rules', 'commercial_rules', 'services', 'service_occurrences', 'payments',
     'reconciliation_items'] loop
     execute format('create trigger audit after insert or update or delete on public.%I
       for each row execute function private.audit()', t);
