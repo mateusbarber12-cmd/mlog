@@ -153,7 +153,7 @@ create policy finance_or_owner on public.ledger_transactions for select to authe
   using ((select private.has_role('admin', 'finance')) or id in (
     select e.transaction_id from public.ledger_entries e));
 do $$ declare t text; begin
-  foreach t in array array['payments', 'reconciliations', 'reconciliation_items'] loop
+  foreach t in array array['payments', 'payout_services', 'reconciliations', 'reconciliation_items'] loop
     execute format('create policy finance_reads on public.%I for select to authenticated
       using ((select private.has_role(''admin'', ''finance'')))', t);
   end loop;
@@ -178,7 +178,7 @@ begin
 end $$;
 do $$ declare t text; begin
   foreach t in array array['ledger_transactions', 'ledger_entries', 'service_financials',
-    'service_status_history', 'audit_log'] loop
+    'service_status_history', 'payout_services', 'audit_log'] loop
     execute format('create trigger immutable_rows before update or delete on public.%I
       for each row execute function private.block_change()', t);
     execute format('create trigger immutable_table before truncate on public.%I

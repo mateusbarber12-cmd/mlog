@@ -6,7 +6,7 @@ select plan(82);
 -- Ignora o que outros testes locais deixaram; o rollback do fim devolve tudo.
 set local session_replication_role = replica;
 do $$ declare t text; begin
-  foreach t in array array['payments', 'ledger_entries', 'ledger_transactions', 'service_financials', 'service_applications', 'service_status_history',
+  foreach t in array array['reconciliation_items', 'reconciliations', 'payments', 'payout_services', 'ledger_entries', 'ledger_transactions', 'service_financials', 'service_applications', 'service_status_history',
     'service_occurrences', 'service_proofs', 'service_compliance', 'service_reviews', 'services', 'company_members', 'company_contracts', 'payment_accounts',
     'professional_documents', 'professional_regions', 'professional_vehicles', 'vehicle_documents', 'vehicles', 'companies', 'professionals', 'contact_requests', 'minimum_rates', 'audit_log'] loop
     execute format('delete from public.%I', t);

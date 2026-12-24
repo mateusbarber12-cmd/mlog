@@ -43,7 +43,7 @@ ol.st li::before{content:"";position:absolute;left:3px;top:4px;width:14px;height
 <h1>Arquitetura da plataforma MLOG</h1>
 <p>Um site público e um sistema com três ambientes (MLOG, empresa e motorista), um banco de dados que isola cada empresa e um livro-razão que não aceita alteração.</p>
 <p>As cinco recomendações abaixo foram aprovadas. As decisões 2 e 3 foram revisadas depois, para seguir a lógica de créditos e diárias.</p>
-<p>24 de dezembro de 2026. Prontos: site, acesso, painel, regras comerciais, base financeira, cadastros, créditos, extrato e o fluxo completo do serviço.</p></div>
+<p>24 de dezembro de 2026. Prontos: site, acesso, painel, regras comerciais, base financeira, cadastros, créditos, extrato, o fluxo completo do serviço, repasses, conciliação e relatórios.</p></div>
 <svg viewBox="0 0 560 400" role="img" aria-label="A empresa paga 550 reais, a MLOG retém 50 reais de taxa e o motorista recebe 500 reais" font-family="Barlow Semi Condensed,sans-serif" fill="#1c1f22">
 <path d="M80 300V90L280 250L480 90V300" fill="none" stroke="#1c1f22" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M80 300V90L280 250L480 90V300" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 12" stroke-linejoin="round"/>
@@ -156,7 +156,7 @@ $('ent').innerHTML=L(['Entrega','Fica pronto','Aprovação'],[
 ['<b>2. Cadastros</b> (pronta)','Empresas, profissionais, veículos, documentos e aprovação','Um cadastro completo é enviado, analisado e aprovado'],
 ['<b>3. Créditos e extrato</b> (pronta)','Depósito, devolução, saldo, bloqueio e extratos com filtros','O extrato fecha centavo a centavo'],
 ['<b>4. Ofertas e MotoristaLog</b> (pronta)','Publicação, candidatura, aceite, coleta, entrega e comprovante','Um serviço vai da publicação à confirmação'],
-['<b>5. Repasses e relatórios</b>','Repasse, conciliação, relatórios, Excel e PDF','O período confere com o extrato bancário'],
+['<b>5. Repasses e relatórios</b> (pronta)','Repasse, conciliação, relatórios, Excel e PDF','O período confere com o extrato bancário'],
 ['<b>6. Segurança e lançamento</b>','Revisão de acesso, segundo fator, backup, domínio e piloto','Você autoriza a abertura']]);
 put('cfg',[
 ['Para colocar no ar',['Repositório no GitHub, para guardar o código','Projeto no Supabase, região São Paulo, um de teste e outro de produção','Conta na Vercel; o plano gratuito não permite uso comercial']],

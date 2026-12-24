@@ -1,10 +1,10 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(76);
+select plan(107);
 grant usage on schema extensions to authenticated;
 set local session_replication_role = replica;
-delete from ledger_entries; delete from ledger_transactions; delete from ledger_accounts where company_id is not null or professional_id is not null;
+delete from reconciliation_items; delete from reconciliations; delete from payments; delete from payout_services; delete from ledger_entries; delete from ledger_transactions; delete from ledger_accounts where company_id is not null or professional_id is not null;
 delete from notifications; delete from service_applications; delete from service_reviews; delete from services; delete from professional_regions; delete from professionals; delete from company_members; delete from companies;
 delete from fee_rules where company_id is not null or modality_id is not null or vehicle_type_id is not null; delete from minimum_rates;
 set local session_replication_role = origin;
@@ -132,5 +132,47 @@ select lives_ok($$ insert into svc select 4, publish_service(pg_temp.d('driver_d
 select is((service_view(pg_temp.s(4)) ->> 'fee_cents')::int, 15000, 'abaixo da faixa: 10%');
 select is((quote_service((pg_temp.d('driver_daily') ->> 'modality_id')::bigint, 50000, 1, 'a0000000-0000-0000-0000-000000000000') ->> 'fee_cents')::int, 2500, 'a próxima diária entra na faixa: 5%');
 select is((select count(*)::int from services where status <> 'cancelled'), 2, 'publicados e válidos');
+-- Repasse
+select pg_temp.login(3);
+select is(list_payouts() -> 0 -> 'items' -> 0 ->> 'cents', '50000', 'valor liberado entra na fila');
+select throws_ok($$ select record_payout('c0000000-0000-0000-0000-000000000000', array[pg_temp.s(1)], current_date - 1, 'Pix 9', gen_random_uuid()) $$, 'P0001', 'missing_account', 'repasse exige conta');
+select pg_temp.login(6);
+select lives_ok($$ select save_payment_account('Motorista E', 'self', '52998224725', 'cpf', '52998224725') $$, 'motorista informa conta');
+select throws_ok($$ select list_payouts() $$, '42501', null, 'motorista não vê a fila de repasses');
+select pg_temp.login(2);
+select throws_ok($$ select record_payout('c0000000-0000-0000-0000-000000000000', array[pg_temp.s(1)], current_date - 1, 'Pix 9', gen_random_uuid()) $$, '42501', null, 'operação não repassa');
+select pg_temp.login(3);
+select lives_ok($$ select set_balance_block('c0000000-0000-0000-0000-000000000000', 1000, true, 'Análise', gen_random_uuid()) $$, 'bloqueia parte');
+select throws_ok($$ select record_payout('c0000000-0000-0000-0000-000000000000', array[pg_temp.s(1)], current_date - 1, 'Pix 9', gen_random_uuid()) $$, 'P0001', 'insufficient_balance', 'valor bloqueado não é repassado');
+select lives_ok($$ select set_balance_block('c0000000-0000-0000-0000-000000000000', 1000, false, 'Resolvido', gen_random_uuid()) $$, 'desbloqueia');
+select throws_ok($$ select record_payout('c0000000-0000-0000-0000-000000000000', array[pg_temp.s(4)], current_date - 1, 'Pix 9', gen_random_uuid()) $$, 'P0001', 'payout_changed', 'serviço não liberado não é repassado');
+select lives_ok($$ select record_payout('c0000000-0000-0000-0000-000000000000', array[pg_temp.s(1)], current_date - 1, 'Pix 9', 'f3000000-0000-0000-0000-000000000000') $$, 'repassa');
+select throws_ok($$ select record_payout('c0000000-0000-0000-0000-000000000000', array[pg_temp.s(1)], current_date - 1, 'Pix 9', 'f3000000-0000-0000-0000-000000000000') $$, '23505', null, 'mesmo pedido não repassa duas vezes');
+select throws_ok($$ select record_payout('c0000000-0000-0000-0000-000000000000', array[pg_temp.s(1)], current_date - 1, 'Pix 9', gen_random_uuid()) $$, 'P0001', 'payout_changed', 'serviço pago sai da fila');
+select is(pg_temp.st(1) || '/' || (service_view(pg_temp.s(1)) ->> 'payment'), 'paid/paid', 'serviço fica pago');
+select is((finance_balances('mlog') ->> 'mlog_bank')::int, 450000, 'caixa diminui');
+select lives_ok($$ select reverse_transaction(id, 'Pix devolvido') from ledger_transactions where kind = 'payout' $$, 'estorna repasse');
+select is(pg_temp.st(1), 'awaiting_payment', 'serviço volta para a fila');
+select lives_ok($$ select record_payout('c0000000-0000-0000-0000-000000000000', array[pg_temp.s(1)], current_date - 1, 'Pix 10', gen_random_uuid()) $$, 'repassa de novo');
+-- Conciliação: depósito de 5.000 e repasse de 500
+select throws_ok($$ select import_bank_statement('x.ofx', '[]') $$, 'P0001', 'invalid_file', 'arquivo vazio');
+create function pg_temp.lines() returns jsonb language sql as $$ select jsonb_build_array(
+  jsonb_build_object('id', 'a1', 'date', current_date, 'cents', 500000, 'text', 'PIX RECEBIDO'), jsonb_build_object('id', 'a2', 'date', current_date, 'cents', -1290, 'text', 'TARIFA'),
+  jsonb_build_object('id', 'a3', 'date', current_date - 20, 'cents', -50000, 'text', 'PIX ENVIADO')) $$;
+select lives_ok($$ select import_bank_statement('x.ofx', pg_temp.lines()) $$, 'importa extrato');
+select throws_ok($$ select import_bank_statement('x.ofx', pg_temp.lines()) $$, 'P0001', 'nothing_new', 'mesmo extrato não entra duas vezes');
+select is((select count(*)::int from reconciliation_items where payment_id is not null), 1, 'liga sozinho só o que bate valor e data');
+select is(jsonb_array_length(unmatched_payments()), 1, 'repasse segue sem linha do banco');
+select throws_ok($$ select match_bank_line((select id from reconciliation_items where external_id = 'a2'), (unmatched_payments() -> 0 ->> 'id')::uuid) $$, 'P0001', 'match_changed', 'valores diferentes não se ligam');
+select lives_ok($$ select match_bank_line((select id from reconciliation_items where external_id = 'a3'), (unmatched_payments() -> 0 ->> 'id')::uuid) $$, 'liga manualmente');
+select lives_ok($$ select explain_bank_line((select id from reconciliation_items where external_id = 'a2'), 'Tarifa do banco') $$, 'explica tarifa');
+select throws_ok($$ select reverse_transaction(id, 'Engano') from ledger_transactions t where kind = 'payout' and not exists (select 1 from ledger_transactions x where x.reverses_id = t.id) $$, 'P0001', 'reconciled', 'conciliado não é estornado');
+-- Relatório
+select is((select array[(x ->> 'services')::int, (x ->> 'gross_cents')::int, (x ->> 'fee_cents')::int, (x ->> 'net_cents')::int, (x ->> 'cancelled')::int, (x ->> 'deposits_cents')::int, (x ->> 'payouts_cents')::int] from report(current_date - 5, current_date + 5) x), array[1, 55000, 5000, 50000, 2, 500000, 50000], 'relatório geral');
+select pg_temp.login(4);
+select is((report(current_date - 5, current_date + 5, 'a0000000-0000-0000-0000-000000000000') ->> 'gross_cents')::int, 55000, 'empresa vê o próprio relatório');
+select throws_ok($$ select report(current_date, current_date) $$, '42501', null, 'empresa não vê o geral');
+select throws_ok($$ select report(current_date, current_date, 'b0000000-0000-0000-0000-000000000000') $$, '42501', null, 'nem o de outra');
+select is((select count(*)::int from payments) + (select count(*)::int from reconciliation_items) + (select count(*)::int from payout_services), 0, 'empresa não lê a conciliação');
 select * from finish();
 rollback;

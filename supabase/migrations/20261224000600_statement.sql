@@ -32,14 +32,15 @@ language sql stable security definer set search_path = '' as $$
     when p_kind = 'reversal' then 'reversal'
     when exists (select 1 from public.ledger_transactions where reverses_id = p_transaction) then 'reversed'
     when p_service is null then 'recorded'
-    else (select case when bool_or(kind = 'cancellation') then 'cancelled' when bool_or(kind = 'payout') then 'paid'
+    else (select case when bool_or(kind = 'cancellation') then 'cancelled' when exists (select 1 from public.payout_services o
+          where o.service_id = p_service and not exists (select 1 from public.ledger_transactions x where x.reverses_id = o.transaction_id)) then 'paid'
         when bool_or(kind = 'release') then 'released' when bool_or(kind = 'service_confirmed') then 'held' else 'reserved' end
       from public.ledger_transactions where service_id = p_service) end;
 $$;
 
-create function public.statement(p_view text, p_id uuid, p_from date, p_to date, p_kind text default null, p_page integer default 1) returns jsonb
+create function public.statement(p_view text, p_id uuid, p_from date, p_to date, p_kind text default null, p_page integer default 1, p_size integer default 50) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
-declare r jsonb; size constant integer := 50; main public.ledger_account_kind;
+declare r jsonb; size constant integer := least(greatest(p_size, 1), 5000); main public.ledger_account_kind;
   since timestamptz := p_from::timestamp at time zone 'America/Bahia';
   until timestamptz := (p_to + 1)::timestamp at time zone 'America/Bahia';
 begin

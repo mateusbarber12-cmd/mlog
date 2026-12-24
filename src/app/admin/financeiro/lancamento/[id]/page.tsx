@@ -12,7 +12,7 @@ import { reverse } from "../../actions";
 
 const accounts: Record<string, string> = { mlog_bank: "Caixa registrado da MLOG", mlog_fee_revenue: "Receita da MLOG", company_credit: "Crédito da empresa", company_reserved: "Reserva da empresa", professional_held: "Retido do motorista", professional_payable: "Liberado ao motorista", professional_blocked: "Bloqueado do motorista" };
 type Entry = { id: number; direction: "debit" | "credit"; amount_cents: number; ledger_accounts: { kind: string; companies: { trade_name: string | null; legal_name: string } | null; professionals: { full_name: string } | null } };
-const avulso = ["deposit", "company_refund", "block", "unblock"];
+const avulso = ["deposit", "company_refund", "block", "unblock", "payout"];
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   await requireStaff("admin", "finance");
@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!z.uuid().safeParse(id).success) notFound();
   const db = await createClient();
   const [tx, entries, payment, undone] = await Promise.all([
-    db.from("ledger_transactions").select("*, services(code)").eq("id", id).maybeSingle(),
+    db.from("ledger_transactions").select("*, services!ledger_transactions_service_id_fkey(code)").eq("id", id).maybeSingle(),
     db.from("ledger_entries").select("id, direction, amount_cents, ledger_accounts(kind, companies(trade_name, legal_name), professionals(full_name))").eq("transaction_id", id).order("id"),
     db.from("payments").select("paid_on, reference").eq("transaction_id", id).maybeSingle(),
     db.from("ledger_transactions").select("id, seq").eq("reverses_id", id).maybeSingle(),

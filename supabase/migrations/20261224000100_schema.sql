@@ -375,9 +375,17 @@ create table public.payments (
   method text not null default 'manual',
   paid_on date not null,
   reference text,
+  payment_account_id uuid references public.payment_accounts, -- conta usada no repasse
   proof_path text,
   created_at timestamptz not null default now()
 );
+-- Serviços pagos em cada repasse. O repasse estornado deixa de contar.
+create table public.payout_services (
+  transaction_id uuid not null references public.ledger_transactions,
+  service_id uuid not null references public.services,
+  primary key (transaction_id, service_id)
+);
+create index on public.payout_services (service_id);
 create table public.reconciliations (
   id uuid primary key default gen_random_uuid(),
   file_name text not null,
@@ -392,10 +400,13 @@ create table public.reconciliation_items (
   occurred_on date not null,
   description text,
   amount_cents bigint not null,
-  payment_id uuid references public.payments,
+  external_id text, -- identificador da linha no arquivo do banco
+  payment_id uuid unique references public.payments,
+  note text, -- explica linha sem lançamento, como tarifa bancária
   confirmed_by uuid references public.profiles
 );
 create index on public.reconciliation_items (reconciliation_id);
+create unique index on public.reconciliation_items (external_id, occurred_on, amount_cents) where external_id is not null;
 
 -- Site, avisos e auditoria ------------------------------------------------
 create table public.contact_requests (

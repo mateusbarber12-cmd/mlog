@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dateTime, money, today } from "@/lib/format";
+import { dateTime, money, period } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export type View = "mlog" | "company" | "professional";
@@ -8,20 +8,18 @@ export const kindNames: Record<string, string> = {
   deposit: "Depósito", company_refund: "Devolução à empresa", reserve: "Reserva", cancellation: "Cancelamento", service_confirmed: "Serviço confirmado",
   release: "Liberação", block: "Bloqueio", unblock: "Desbloqueio", payout: "Repasse", reversal: "Estorno",
 };
-const statusNames: Record<string, string> = { recorded: "Registrado", reversed: "Estornado", reversal: "Estorno", reserved: "Reservado", held: "Retido", released: "Liberado", paid: "Pago", cancelled: "Cancelado" };
-const kindsByView: Record<View, string[]> = {
+export const statusNames: Record<string, string> = { recorded: "Registrado", reversed: "Estornado", reversal: "Estorno", reserved: "Reservado", held: "Retido", released: "Liberado", paid: "Pago", cancelled: "Cancelado" };
+export const kindsByView: Record<View, string[]> = {
   mlog: Object.keys(kindNames), company: ["deposit", "company_refund", "reserve", "service_confirmed", "cancellation", "reversal"],
   professional: ["service_confirmed", "release", "block", "unblock", "payout", "cancellation", "reversal"],
 };
-type Row = { id: string; seq: number; kind: string; description: string; created_at: string; service_code: string | null; company: string | null; professional: string | null; gross_cents: number | null; fee_cents: number | null; net_cents: number | null; credit_cents: number; debit_cents: number; balance_cents: number; status: string };
-type Data = { opening_cents: number; closing_cents: number; credit_cents: number; debit_cents: number; count: number; page_size: number; rows: Row[] };
+export type Row = { id: string; seq: number; kind: string; description: string; created_at: string; service_code: string | null; company: string | null; professional: string | null; gross_cents: number | null; fee_cents: number | null; net_cents: number | null; credit_cents: number; debit_cents: number; balance_cents: number; status: string };
+export type Data = { opening_cents: number; closing_cents: number; credit_cents: number; debit_cents: number; count: number; page_size: number; rows: Row[] };
 
-const isDate = (v?: string) => !!v && /^20\d\d-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
-const shift = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 
 /** Extrato com período, saldo corrido e detalhe por lançamento. O banco decide o que cada perfil pode ver. */
 export async function Statement({ view, id = null, query, links }: { view: View; id?: string | null; query: StatementQuery; links?: boolean }) {
-  const to = isDate(query.ate) ? query.ate! : today(), from = isDate(query.de) ? query.de! : shift(to, -30);
+  const { from, to } = period(query, 30);
   const kind = kindsByView[view].includes(query.tipo ?? "") ? query.tipo! : "";
   const page = Math.min(10000, Math.max(1, Math.trunc(Number(query.pagina)) || 1));
   const { data, error } = await (await createClient()).rpc("statement", { p_view: view, p_id: id, p_from: from, p_to: to, p_kind: kind || null, p_page: page });
@@ -39,6 +37,7 @@ export async function Statement({ view, id = null, query, links }: { view: View;
         <div><label className="label" htmlFor="tipo">Movimentação</label><select id="tipo" name="tipo" defaultValue={kind} className="field"><option value="">Todas</option>{kindsByView[view].map((k) => <option key={k} value={k}>{kindNames[k]}</option>)}</select></div>
         <button className="btn-line">Filtrar</button>
       </form>
+      <ExportLinks href={`/exportar/extrato?${new URLSearchParams({ visao: view, id: id ?? "", de: from, ate: to, tipo: kind })}`} />
       <dl className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[["Saldo anterior", d.opening_cents], [inName, d.credit_cents], [outName, d.debit_cents], ["Saldo final", d.closing_cents]].map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="text-xl font-semibold tabular-nums">{money(Number(v))}</dd></div>)}
       </dl>
@@ -75,6 +74,7 @@ export async function Statement({ view, id = null, query, links }: { view: View;
     </section>
   );
 }
+export const ExportLinks = ({ href }: { href: string }) => <p className="mt-3 flex flex-wrap gap-x-6">{[["xlsx", "Baixar Excel"], ["pdf", "Baixar PDF"]].map(([f, label]) => <a key={f} href={`${href}&formato=${f}`} className="inline-flex min-h-11 items-center underline">{label}</a>)}</p>;
 const Money = ({ children, strong }: { children: React.ReactNode; strong?: boolean }) => <td className={`whitespace-nowrap text-right tabular-nums ${strong ? "font-semibold" : ""}`}>{children}</td>;
 
 export type Balances = Partial<Record<"mlog_bank" | "company_credit" | "company_reserved" | "professional_held" | "professional_payable" | "professional_blocked" | "mlog_fee_revenue", number>>;

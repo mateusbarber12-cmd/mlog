@@ -12,3 +12,10 @@ export const bahiaTime = (v: string) => (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v) ?
 export const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 /** Data de hoje no fuso da operação, em AAAA-MM-DD. */
 export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bahia" }).format(new Date());
+const isDate = (v?: string | null) => !!v && /^20\d\d-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
+/** Período da URL. Sem datas válidas, usa os últimos `back` dias ou o mês atual. */
+export function period(q: { de?: string | null; ate?: string | null }, back?: number) {
+  const to = isDate(q.ate) ? q.ate! : today();
+  const from = isDate(q.de) ? q.de! : back === undefined ? `${to.slice(0, 7)}-01` : new Date(Date.parse(to) - back * 864e5).toISOString().slice(0, 10);
+  return from <= to ? { from, to } : { from: to, to: from };
+}

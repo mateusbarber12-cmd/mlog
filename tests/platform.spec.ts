@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
+import { parseBankFile } from "../src/lib/bank-file";
 
 process.loadEnvFile(".env.local");
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -383,7 +384,7 @@ test("operação não abre o financeiro", async ({ page }) => {
 });
 
 test("serviço vai da publicação à liberação do valor", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const tag = crypto.randomUUID().slice(0, 8), driver = `Fluxo Teste ${tag}`, other = `Outra Teste ${tag}`;
   const [companyEmail, driverEmail, otherEmail, finance, ops] = [await user(), await user(), await user(), await user("finance"), await user("operations")];
   const [cid, oid, pid] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
@@ -481,6 +482,82 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await switchTo(page, driverEmail);
   await page.getByRole("link", { name: "Extrato" }).click();
   await expect(page.getByText("R$ 500,00").filter({ visible: true }).first()).toBeVisible();
+  const mine = `/exportar/extrato?visao=professional&id=${pid}`;
+  expect((await page.request.get(mine)).headers()["content-type"]).toContain("spreadsheetml");
+  expect((await page.request.get(`/exportar/extrato?visao=company&id=${cid}`)).status()).toBe(404);
+  expect((await page.request.get("/exportar/extrato?visao=mlog")).status()).toBe(404);
+  expect((await page.request.get("/exportar/relatorio")).status()).toBe(404);
+
+  // Repasse, conciliação e relatório
+  await switchTo(page, finance);
+  await page.goto("/admin/financeiro/repasses");
+  const payee = page.getByRole("region", { name: driver });
+  await expect(payee.getByText("ainda não informou a conta")).toBeVisible();
+  await expect(payee.getByRole("button", { name: "Registrar repasse" })).toHaveCount(0);
+  sql(`select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${driverEmail}'), 'role', 'authenticated')::text, false);
+    select save_payment_account('${driver}', 'self', (select cpf from professionals where id = '${pid}'), 'cpf', (select cpf from professionals where id = '${pid}'));`);
+  await page.reload();
+  await payee.getByRole("checkbox").uncheck();
+  await expect(payee.getByText("Total do Pix").locator("..")).toContainText("R$ 0,00");
+  await payee.getByLabel("Identificação do comprovante").fill(`Pix ${tag}`);
+  await payee.getByRole("button", { name: "Registrar repasse" }).click();
+  await expect(payee.getByText("Marque pelo menos um serviço.")).toBeVisible();
+  await payee.getByRole("checkbox").check();
+  await noOverflow(page);
+  await payee.getByRole("button", { name: "Registrar repasse" }).click();
+  await expect(payee).toHaveCount(0);
+  await page.goto(`/admin/servicos/${id}`);
+  await expect(page.getByText("Repasse registrado.")).toBeVisible();
+
+  const stamp = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10).replaceAll("-", "");
+  const ofx = `OFXHEADER:100\n<OFX><BANKACCTFROM><ACCTID>${tag}</BANKACCTFROM><STMTTRN><TRNTYPE>DEBIT<DTPOSTED>${stamp}<TRNAMT>-500.00<FITID>r1<MEMO>PIX ${tag}</STMTTRN><STMTTRN><TRNTYPE>DEBIT<DTPOSTED>${stamp}<TRNAMT>-3.50<FITID>r2<MEMO>TARIFA ${tag}</STMTTRN></OFX>`;
+  await page.goto("/admin/financeiro/conciliacao");
+  const upload = async () => { await page.getByLabel("Arquivo").setInputFiles({ name: `${tag}.ofx`, mimeType: "application/x-ofx", buffer: Buffer.from(ofx) }); await page.getByRole("button", { name: "Importar" }).click(); };
+  await upload();
+  await expect(page.getByText("Extrato importado.")).toBeVisible();
+  const line = page.getByRole("listitem").filter({ hasText: `PIX ${tag}` });
+  if (await line.getByRole("button", { name: "Ligar" }).count()) { // outros testes podem ter repasses do mesmo valor
+    await line.getByLabel("Registro com o mesmo valor").selectOption({ label: (await line.locator("option").allTextContents()).find((t) => t.includes(driver))! });
+    await line.getByRole("button", { name: "Ligar" }).click();
+  }
+  await expect(line.getByRole("button", { name: "Desfazer" })).toBeVisible();
+  const fee = page.getByRole("listitem").filter({ hasText: `TARIFA ${tag}` });
+  await fee.getByLabel(/Explicação/).fill("Tarifa do banco");
+  await fee.getByRole("button", { name: "Salvar explicação" }).click();
+  await expect(fee.getByRole("button", { name: "Desfazer" })).toBeVisible();
+  await upload();
+  await expect(page.getByText("já foram importadas")).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("link", { name: "Relatórios" }).click();
+  await expect(page.getByRole("heading", { name: "Por empresa" })).toBeVisible();
+  await noOverflow(page);
+  expect((await (await page.request.get("/exportar/relatorio?formato=pdf")).body()).subarray(0, 5).toString()).toBe("%PDF-");
+
+  await switchTo(page, companyEmail);
+  await page.getByRole("link", { name: "Relatórios" }).click();
+  await expect(page.getByText("1 serviço confirmado e 0 cancelados.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Por empresa" })).toHaveCount(0);
+  await noOverflow(page);
+  expect((await page.request.get(`/exportar/extrato?visao=company&id=${oid}`)).status()).toBe(404);
+  expect((await page.request.get(`/exportar/extrato?visao=company&id=${cid}&formato=pdf`)).headers()["content-type"]).toBe("application/pdf");
+  await switchTo(page, ops);
+  expect((await page.request.get("/exportar/relatorio")).status()).toBe(404);
+  await page.context().clearCookies();
+  expect((await page.request.get("/exportar/relatorio")).url()).toContain("/login");
+});
+
+test("lê extratos de banco em OFX e CSV", () => {
+  const read = (t: string, enc: BufferEncoding = "utf8") => parseBankFile(Buffer.from(t, enc));
+  const brief = (r: ReturnType<typeof read>) => "lines" in r ? r.lines.map((l) => [l.date, l.cents, l.text]) : r.error;
+  expect(brief(read("<OFX><STMTTRN><DTPOSTED>20260105120000[-3:BRT]</DTPOSTED><TRNAMT>-1234.56</TRNAMT><FITID>9</FITID><MEMO>Transfer\u00eancia &amp; taxa</MEMO></STMTTRN></OFX>", "latin1"))).toEqual([["2026-01-05", -123456, "Transferência & taxa"]]);
+  expect(brief(read('Conta;1\nData;Histórico;Valor;Saldo\n05/01/2026;"Pix; recebido";1.500,00;1.500,00\n06/01/2026;SALDO DO DIA;;1.500,00\n07/01/2026;Tarifa;-12,90;1.487,10'))).toEqual([["2026-01-05", 150000, "Pix; recebido"], ["2026-01-07", -1290, "Tarifa"]]);
+  expect(brief(read("Data,Valor,Identificador,Descrição\n05/01/2026,-20.5,x,Pix"))).toEqual([["2026-01-05", -2050, "Pix"]]);
+  expect(brief(read("Data;Descrição;Crédito;Débito\n05/01/2026;A;10,00;\n05/01/2026;B;;7,00"))).toEqual([["2026-01-05", 1000, "A"], ["2026-01-05", -700, "B"]]);
+  expect(brief(read("Data;Descrição;Valor\n31/02/2026;A;10,00"))).toContain("linha 2");
+  expect(brief(read("Data;Descrição;Valor\n05/01/2026;A;abc"))).toContain("linha 2");
+  expect(brief(read("qualquer texto"))).toContain("Não encontrei");
+  const twice = read("Data;Descrição;Valor\n05/01/2026;A;10,00\n05/01/2026;A;10,00");
+  expect("lines" in twice && new Set(twice.lines.map((l) => l.id)).size).toBe(2);
 });
 
 test("empresa sem crédito não publica e cancelamento devolve a reserva", async ({ page }) => {
