@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-semi), var(--font-barlow), sans-serif;
+  --color-brand: #f47a20;
+  --color-brand-dark: #a84300;
+  --color-ink: #24282c;
+  --color-muted: #5a6066;
+  --color-soft: #f2f1ef;
+  --color-line: #d8d5d0;
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 font-semibold transition-colors;
+}
+
+@layer base {
+  html { color-scheme: light; scroll-padding-top: 5rem; }
+  body { @apply bg-white font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display font-bold; text-wrap: balance; line-height: 1.1; }
+  :focus-visible { outline: 3px solid var(--color-brand-dark); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn-main { @apply btn bg-brand text-ink hover:bg-[#ff9140]; }
+  .btn-dark { @apply btn bg-ink text-white hover:bg-black; }
+  .btn-line { @apply btn border-2 border-ink text-ink hover:bg-ink hover:text-white; }
+  .field { @apply min-h-12 w-full rounded-md border border-[#8a8f94] bg-white px-3 py-2 text-base; }
+  .label { @apply mb-1 block font-medium; }
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+}

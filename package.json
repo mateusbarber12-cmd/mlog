@@ -1,0 +1,38 @@
+{
+  "name": "mlog",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "db:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta",
+    "db:reset": "supabase db reset",
+    "test:db": "docker exec -i supabase_db_mlog psql -U postgres -At -q < supabase/tests/security.sql",
+    "test:e2e": "playwright test --trace off",
+    "admin:invite": "node --env-file=.env.local scripts/invite-staff.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "supabase": "^3.8.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

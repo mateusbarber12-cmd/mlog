@@ -1,0 +1,45 @@
+# MLOG – Soluções que Conectam
+
+Plataforma que conecta empresas com carga a motoristas e ajudantes. Next.js, Tailwind e Supabase.
+
+## O que já funciona
+- Site público com formulário de contato
+- Login, convite de equipe e recuperação de senha
+- Painel MLOG: dashboard e contatos do site
+- Banco completo, com isolamento por empresa, livro-razão imutável e auditoria
+
+Cadastros, publicação de cargas, financeiro, portal da empresa e aplicativo MotoristaLog vêm nas próximas entregas. O plano está em `docs/arquitetura.html`.
+
+## Rodar no computador
+Requer Node 22 e Docker.
+
+    npm install
+    npm run db:start
+    cp .env.example .env.local   # preencha com: npx supabase status
+    npm run admin:invite -- email@exemplo.com "Nome" admin
+    npm run dev
+
+O convite local aparece em http://127.0.0.1:54324.
+
+## Testes
+    npm run test:db                    # permissões e livro-razão
+    npm run build && npm run test:e2e  # telas, só no Supabase local
+
+## Organização
+- `src/app/(site)` site, `(auth)` acesso, `admin` painel
+- `src/lib/auth.ts` exige perfil em cada tela e ação
+- `src/lib/brand.ts` nome do aplicativo; `src/components/logo.tsx` logo provisória
+- `supabase/migrations` banco; `supabase/tests` testes de permissão
+
+## Regras
+- Permissão fica no banco (RLS). A tela só complementa.
+- Dinheiro em centavos inteiros.
+- Livro-razão não se edita: corrige-se com estorno.
+- Serviços e lançamentos não têm escrita direta. As funções entram nas entregas 4 e 5.
+- `SUPABASE_SECRET_KEY` só em scripts, nunca em telas.
+- Dados de teste nunca vão para produção.
+
+## Produção
+1. Crie o projeto no Supabase (São Paulo) e rode `npx supabase link` e `npx supabase db push`.
+2. Desative cadastro público no Auth, exija senha de 10 caracteres com letras e números, configure SMTP e copie os modelos de `supabase/templates`.
+3. Na Vercel, configure as variáveis públicas de `.env.example`.
