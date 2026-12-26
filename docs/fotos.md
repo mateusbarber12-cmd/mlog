@@ -8,8 +8,7 @@ Quando houver fotos próprias, com autorização por escrito das pessoas, troque
 |---|---|
 | equipe.jpg | Gerada por IA pelo dono do projeto; pessoas fictícias |
 | equipe-galpao.jpg | Gerada por IA pelo dono do projeto; pessoas fictícias; logo aplicada depois |
-| auxiliar-deposito, empilhadeira, conferente, auxiliar-servicos-gerais, motorista (.jpg) | Geradas por IA pelo dono do projeto; pessoas fictícias; logo aplicada depois |
-| controle-acesso.jpg | photo-1497366754035-f200968a6e72 |
+| auxiliar-deposito, empilhadeira, conferente, controle-acesso, auxiliar-servicos-gerais, motorista (.jpg) | Geradas por IA pelo dono do projeto; pessoas fictícias; logo aplicada depois |
 | carga.jpg | photo-1620455800201-7f00aeef12ed |
 | ajudante.jpg | photo-1580674285054-bed31e145f59 |
 

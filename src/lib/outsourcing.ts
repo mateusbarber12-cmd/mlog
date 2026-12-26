@@ -11,7 +11,7 @@ export const outsourcingServices: { name: string; tasks: string[]; photo: Static
   { name: "Auxiliar de depósito", tasks: ["Carga e descarga", "Separação de pedidos", "Organização do estoque"], photo: deposito, alt: "Auxiliar de depósito com uniforme da Mlog segurando uma caixa" },
   { name: "Operador de empilhadeira", tasks: ["Movimentação de paletes", "Abastecimento de prateleiras", "Carga e descarga de caminhões"], photo: empilhadeira, alt: "Operador com capacete da Mlog em uma empilhadeira" },
   { name: "Conferente", tasks: ["Conferência de entrada e saída", "Contagem de estoque", "Conferência de notas e volumes"], photo: conferente, alt: "Conferente com uniforme da Mlog, prancheta e leitor de código" },
-  { name: "Controlador de acesso", tasks: ["Recepção e identificação de visitantes", "Registro de entrada e saída", "Controle de veículos e entregas"], photo: acesso, alt: "Corredor de entrada de um escritório com portas de vidro" },
+  { name: "Controlador de acesso", tasks: ["Recepção e identificação de visitantes", "Registro de entrada e saída", "Controle de veículos e entregas"], photo: acesso, alt: "Controlador de acesso com uniforme da Mlog na recepção de uma empresa" },
   { name: "Auxiliar de serviços gerais", tasks: ["Limpeza e conservação", "Organização de áreas comuns", "Apoio na rotina"], photo: servicosGerais, alt: "Profissional de serviços gerais com uniforme da Mlog e carrinho de limpeza" },
   { name: "Motorista", tasks: ["Entregas e coletas", "Rotas fixas", "Condução do veículo da sua empresa"], photo: motorista, alt: "Motorista com uniforme da Mlog ao lado de um caminhão branco" },
 ];
