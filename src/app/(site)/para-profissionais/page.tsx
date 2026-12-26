@@ -1,47 +1,49 @@
+import { FileCheck, PackageCheck, Smartphone, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Faq, Steps } from "@/components/site-blocks";
+import { Checks, Closing, Faq, Phone, Steps } from "@/components/site-blocks";
 import { APP_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Para motoristas e ajudantes", description: "Veja ofertas na sua região e escolha os serviços que quer fazer." };
+export const metadata: Metadata = { title: "Trabalho para motorista e ajudante em Salvador", description: "Veja ofertas de diária, viagem e frete na sua região pelo celular e escolha os serviços que quer fazer." };
 
 export default function Page() {
   return (
     <>
-      <section className="bg-ink text-white"><div className="wrap py-16 md:py-24">
-        <h1 className="max-w-3xl text-4xl md:text-5xl">As ofertas da sua região no seu celular</h1>
-        <p className="mt-5 max-w-2xl text-lg">O {APP_NAME} é o aplicativo da MLOG para motoristas. Veja local, datas e valor antes de aceitar. Você escolhe os serviços e acompanha o que tem a receber.</p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/criar-conta?perfil=profissional" className="btn-main">Sou motorista</Link>
-          <Link href="/criar-conta?perfil=profissional" className="btn border-2 border-white hover:bg-white hover:text-ink">Sou ajudante</Link>
+      <section className="wrap grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2">
+        <div>
+          <h1>As ofertas da sua região no seu celular</h1>
+          <p className="lead">No {APP_NAME}, você vê o local, as datas e o valor antes de aceitar. E escolhe o que vale a pena.</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/criar-conta?perfil=profissional" className="btn-main">Sou motorista</Link>
+            <Link href="/criar-conta?perfil=profissional" className="btn-line">Sou ajudante</Link>
+          </div>
         </div>
-      </div></section>
-      <section className="wrap py-16 md:py-20">
-        <h2 className="text-3xl md:text-4xl">Como participar</h2>
+        <div className="flex justify-center rounded-[2.5rem] bg-peach px-4 py-10"><Phone /></div>
+      </section>
+      <section className="wrap band">
+        <h2>Como participar</h2>
         <Steps items={[
-          ["Contato", "Conte quem você é, onde atua e que veículos sabe conduzir."],
-          ["Cadastro", "Quando o cadastro abrir, envie seus documentos para análise."],
-          ["Ofertas", "Com o cadastro aprovado, veja as ofertas compatíveis e se candidate."],
-          ["Serviço", "Registre coleta e entrega pelo celular e acompanhe seu pagamento."],
+          [UserPlus, "Crie sua conta", "Informe seus dados e onde você atende."],
+          [FileCheck, "Envie os documentos", "A MLOG confere e aprova o cadastro."],
+          [Smartphone, "Escolha as ofertas", "Candidate-se às que combinam com você."],
+          [PackageCheck, "Faça o serviço", "Registre a entrega e acompanhe o que tem a receber."],
         ]} />
       </section>
-      <section className="bg-soft"><div className="wrap py-16 md:py-20">
-        <h2 className="text-3xl md:text-4xl">O que separar para o cadastro</h2>
-        <div className="mt-8 grid gap-8 md:grid-cols-2">
-          <div><h3 className="text-2xl">Motorista</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-lg"><li>CNH dentro da validade, com a categoria do veículo</li><li>CPF e comprovante de residência</li><li>CNPJ ou MEI, para emitir nota fiscal</li><li>CRLV, se for usar veículo próprio</li><li>RNTRC, quando exigido para o transporte</li></ul></div>
-          <div><h3 className="text-2xl">Ajudante</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-lg"><li>Documento com foto e CPF</li><li>Comprovante de residência</li><li>Certificados de cursos, se tiver</li></ul></div>
+      <section className="wrap">
+        <h2>O que separar para o cadastro</h2>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="rounded-3xl border border-[#e6e6e6] p-7 md:p-10"><h3 className="text-2xl!">Motorista</h3><Checks items={["CNH válida, na categoria do veículo", "CPF e comprovante de residência", "CNPJ ou MEI, para emitir nota fiscal", "CRLV, se for usar veículo próprio", "RNTRC, quando exigido para o transporte"]} /></div>
+          <div className="rounded-3xl border border-[#e6e6e6] p-7 md:p-10"><h3 className="text-2xl!">Ajudante</h3><Checks items={["Documento com foto e CPF", "Comprovante de residência", "CNPJ ou MEI, para emitir nota fiscal", "Certificados de cursos, se tiver"]} /></div>
         </div>
         <p className="mt-6 text-muted">Envie os documentos só pela sua área na plataforma, nunca pelo formulário de contato.</p>
-      </div></section>
-      <section className="wrap py-16 md:py-20">
-        <h2 className="text-3xl md:text-4xl">Dúvidas de profissionais</h2>
-        <Faq items={[
-          ["O motorista paga taxa?", "A taxa da MLOG é cobrada da empresa e somada ao valor do serviço. Ela não é descontada do valor do motorista."],
-          ["Sou obrigado a aceitar as ofertas?", "Não. Você escolhe os serviços que quer fazer."],
-          ["Preciso ter veículo próprio?", "Não para todos os serviços. Na diária e na viagem, a empresa fornece o veículo. No frete, o motorista usa o próprio."],
-          ["Preciso baixar um aplicativo?", `O ${APP_NAME} vai abrir pelo navegador do celular, sem ocupar espaço com download em loja. Ele está em desenvolvimento.`],
-        ]} />
       </section>
+      <Faq title="Dúvidas de profissionais" items={[
+        ["O motorista paga taxa?", "A taxa da MLOG é cobrada da empresa e somada ao valor do serviço. Ela não é descontada do valor do motorista."],
+        ["Sou obrigado a aceitar as ofertas?", "Não. Você escolhe os serviços que quer fazer."],
+        ["Preciso ter veículo próprio?", "Não para todos os serviços. Na diária e na viagem, a empresa fornece o veículo. No frete, o motorista usa o próprio."],
+        ["Preciso baixar um aplicativo?", `Não. O ${APP_NAME} abre pelo navegador do celular, sem passar por loja de aplicativos.`],
+      ]} />
+      <Closing title="Seu próximo serviço pode estar perto" href="/criar-conta?perfil=profissional" button="Quero trabalhar" />
     </>
   );
 }

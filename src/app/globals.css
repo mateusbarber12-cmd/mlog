@@ -9,6 +9,7 @@
   --color-muted: #5a6066;
   --color-soft: #f2f1ef;
   --color-line: #d8d5d0;
+  --color-peach: #fff4ea;
 }
 
 @utility btn {
@@ -30,3 +31,18 @@
   .label { @apply mb-1 block font-medium; }
   .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
 }
+
+/* Site público e telas de acesso: leve, branco, letra arredondada. O painel mantém a letra estreita, melhor para tabelas. */
+.site {
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  h1, h2, h3 { font-family: inherit; font-weight: 600; letter-spacing: -0.02em; line-height: 1.18; }
+  h1 { @apply text-[2.1rem] sm:text-5xl lg:text-[3.4rem]; line-height: 1.15; }
+  h2 { @apply text-[1.7rem] md:text-4xl; line-height: 1.2; }
+  h3 { @apply text-lg; letter-spacing: -0.01em; }
+  .lead { @apply mt-5 max-w-xl text-lg leading-relaxed text-muted; }
+  .btn-main, .btn-dark, .btn-line { @apply rounded-full px-7 font-medium; }
+  .btn-line { @apply border border-[#b9bdc1] hover:border-ink hover:bg-white hover:text-ink; }
+  .field { @apply rounded-xl px-4; }
+  .band { @apply py-16 md:py-24; }
+}
+.site.auth h1 { font-size: 1.9rem; }

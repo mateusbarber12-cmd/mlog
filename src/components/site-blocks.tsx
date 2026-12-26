@@ -1,59 +1,98 @@
 /** Blocos usados nas páginas públicas. */
-export function Steps({ items }: { items: [string, string][] }) {
+import { Check, ChevronDown, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { APP_NAME } from "@/lib/brand";
+
+export function Steps({ items }: { items: [LucideIcon, string, string][] }) {
   return (
-    <ol className="mt-10 grid gap-8 md:grid-cols-4 md:gap-0">
-      {items.map(([title, text], i) => (
-        <li key={title} className="relative pl-12 md:pl-0 md:pr-6 md:pt-12">
-          <span aria-hidden className={`absolute bg-ink ${i === items.length - 1 ? "hidden" : ""} left-[14px] top-4 h-[calc(100%+2rem)] w-1 md:left-4 md:top-[14px] md:h-1 md:w-full`} />
-          <span aria-hidden className="absolute left-0 top-0 size-8 rounded-full border-[6px] border-ink bg-white" />
-          <h3 className="text-xl">{title}</h3>
-          <p className="mt-2">{text}</p>
+    <ol className="mt-12 grid gap-9 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map(([Icon, title, text]) => (
+        <li key={title} className="max-lg:flex max-lg:gap-5">
+          <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-peach text-brand-dark"><Icon strokeWidth={1.6} /></span>
+          <div><h3 className="lg:mt-5">{title}</h3><p className="mt-1.5 leading-relaxed text-muted">{text}</p></div>
         </li>
       ))}
     </ol>
   );
 }
 
-export function Faq({ items }: { items: [string, string][] }) {
+export function Checks({ items }: { items: string[] }) {
+  return <ul className="mt-6 space-y-3">{items.map((x) => <li key={x} className="flex gap-3"><Check aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-dark" />{x}</li>)}</ul>;
+}
+
+export function Faq({ title, items }: { title: string; items: [string, string][] }) {
   return (
-    <div className="mt-6 max-w-3xl border-t border-line">
-      {items.map(([q, a]) => (
-        <details key={q} className="group border-b border-line">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
-            {q}<span aria-hidden className="text-2xl group-open:rotate-45">+</span>
-          </summary>
-          <p className="pb-5">{a}</p>
-        </details>
-      ))}
-    </div>
+    <section className="wrap band grid gap-8 lg:grid-cols-[1fr_1.7fr]">
+      <h2>{title}</h2>
+      <div>
+        {items.map(([q, a]) => (
+          <details key={q} className="group border-b border-[#e6e6e6]">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
+              {q}<ChevronDown aria-hidden className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="pb-6 pr-8 leading-relaxed text-muted">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }
 
-/** Caminhão em viagem, com a marca no baú. */
-export function TruckScene() {
+export function Closing({ title, href, button }: { title: string; href: string; button: string }) {
   return (
-    <svg viewBox="0 0 640 460" preserveAspectRatio="xMidYMax slice" className="block h-auto w-full lg:h-full" role="img" aria-label="Caminhão MLOG em uma estrada à beira-mar">
-      <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#5b7f8c" /><stop offset="1" stopColor="#3b5a66" /></linearGradient></defs>
-      <circle cx="505" cy="118" r="62" fill="#ffe0c2" />
-      <path d="M0 210q90-60 190-30t170-12 160 10 120-22v90H0z" fill="#d9641a" />
-      <path d="M0 236h640v80H0z" fill="url(#sea)" />
-      <path d="M40 262h120M250 280h150M470 258h110M90 296h90" stroke="#a9c3cc" strokeWidth="3" strokeLinecap="round" />
-      <path d="M0 312h640v148H0z" fill="#24282c" /><path d="M0 312h640v12H0z" fill="#e8e4de" />
-      <path d="M0 420h640" stroke="#fff" strokeWidth="7" strokeDasharray="54 34" />
-      <ellipse cx="312" cy="382" rx="262" ry="13" fill="#121416" />
-      <rect x="62" y="332" width="470" height="20" fill="#121416" />
-      <rect x="56" y="136" width="336" height="200" rx="8" fill="#fff" /><path d="M56 306h336v22a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8z" fill="#dcd8d2" />
-      <path d="M134 262v-74l45 42 45-42v74" fill="none" stroke="#f47a20" strokeWidth="19" strokeLinejoin="round" strokeLinecap="round" />
-      <g fill="#fff" stroke="#f47a20" strokeWidth="8"><circle cx="134" cy="262" r="14" /><circle cx="224" cy="262" r="14" /></g>
-      <text x="254" y="262" fontSize="56" fontWeight="700" fill="#24282c" style={{ fontFamily: "var(--font-display)" }}>MLOG</text>
-      <path d="M404 176h82c16 0 24 7 30 20l27 60c4 8 5 14 5 24v50a8 8 0 0 1-8 8H404z" fill="#24282c" />
-      <path d="M404 306h144v24a8 8 0 0 1-8 8H404z" fill="#121416" />
-      <path d="M440 194h44c9 0 13 4 17 12l21 46h-82z" fill="#b9d0d8" /><path d="M462 194h16l-18 58h-20v-10z" fill="#dfeaee" />
-      <path d="M428 200v104" stroke="#4a5157" strokeWidth="3" /><rect x="436" y="266" width="22" height="6" rx="3" fill="#8d9499" />
-      <rect x="532" y="284" width="16" height="16" rx="3" fill="#ffe0a8" />
+    <section className="wrap pb-16 md:pb-24">
+      <div className="flex flex-col items-start justify-between gap-7 rounded-3xl bg-peach p-8 md:flex-row md:items-center md:p-14">
+        <h2 className="max-w-xl">{title}</h2><Link href={href} className="btn-main shrink-0">{button}</Link>
+      </div>
+    </section>
+  );
+}
+
+/** Caminhão claro, com a marca no baú. */
+export function Truck({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="40 120 530 270" className={`block h-auto ${className}`} role="img" aria-label="Caminhão da MLOG">
+      <ellipse cx="308" cy="382" rx="256" ry="6" fill="#24282c" opacity=".1" />
+      <rect x="66" y="330" width="466" height="15" rx="4" fill="#5d656c" />
+      <rect x="56" y="136" width="336" height="198" rx="12" fill="#fff" /><path d="M56 312h336v10a12 12 0 0 1-12 12H68a12 12 0 0 1-12-12z" fill="#f47a20" />
+      <path d="M374 136h6a12 12 0 0 1 12 12v164h-18z" fill="#eceef0" />
+      <path d="M122 258v-62l38 35 38-35v62" fill="none" stroke="#f47a20" strokeWidth="16" strokeLinejoin="round" strokeLinecap="round" />
+      <g fill="#fff" stroke="#f47a20" strokeWidth="7"><circle cx="122" cy="258" r="12" /><circle cx="198" cy="258" r="12" /></g>
+      <text x="226" y="258" fontSize="54" fontWeight="700" fill="#24282c" style={{ fontFamily: "var(--font-barlow-semi)" }}>MLOG</text>
+      <path d="M402 176h80c18 0 27 7 33 21l27 59c4 9 6 15 6 25v43a10 10 0 0 1-10 10H402z" fill="#f47a20" />
+      <path d="M402 304h146v20a10 10 0 0 1-10 10H402z" fill="#d9640f" />
+      <path d="M440 194h42c10 0 15 4 18 12l20 46h-80z" fill="#dcebf1" /><path d="M464 194h16l-18 58h-20v-6z" fill="#f3fafc" />
+      <path d="M428 200v100" stroke="#d9640f" strokeWidth="2.5" /><rect x="437" y="266" width="22" height="5" rx="2.5" fill="#fff" opacity=".8" />
+      <rect x="533" y="280" width="15" height="15" rx="4" fill="#fff3d6" />
       {[128, 204, 478].map((x) => (
-        <g key={x}><circle cx={x} cy="348" r="35" fill="#121416" /><circle cx={x} cy="348" r="18" fill="#c9ccce" /><circle cx={x} cy="348" r="6" fill="#4a5157" /></g>
+        <g key={x}><circle cx={x} cy="348" r="34" fill="#353b41" /><circle cx={x} cy="348" r="18" fill="#e7eaec" /><circle cx={x} cy="348" r="6" fill="#8d959b" /></g>
       ))}
     </svg>
+  );
+}
+
+const offers = [
+  ["Motorista por diária", "Salvador", "5 dias, caminhão truck", "R$ 250,00 por dia"],
+  ["Motorista por viagem", "Salvador para Camaçari", "1 viagem, van", "R$ 320,00"],
+  ["Ajudante por diária", "Simões Filho", "2 dias, carga e descarga", "R$ 140,00 por dia"],
+];
+
+/** Tela do aplicativo com ofertas de exemplo. */
+export function Phone({ className = "", count = 3 }: { className?: string; count?: number }) {
+  return (
+    <div role="img" aria-label={`Exemplo da tela de ofertas do ${APP_NAME} no celular`} className={`w-[262px] rounded-[2.4rem] border border-[#dfe2e4] bg-white p-2.5 shadow-[0_24px_50px_-18px_rgb(36_40_44/0.28)] ${className}`}>
+      <div aria-hidden className="h-[484px] overflow-hidden rounded-[1.9rem] bg-[#f3f3f3] text-[13px] leading-snug">
+        <div className="bg-white px-4 pb-3 pt-4"><p className="text-muted">{APP_NAME} (exemplo)</p><p className="text-lg font-semibold tracking-tight">Ofertas para você</p></div>
+        <div className="grid gap-2.5 p-3">
+          {offers.slice(0, count).map(([kind, place, detail, price], i) => (
+            <div key={kind} className="rounded-2xl bg-white p-3.5">
+              <p className="font-medium">{kind}</p><p className="text-muted">{place}</p><p className="text-muted">{detail}</p>
+              <p className="mt-1.5 text-[15px] font-semibold">{price}</p>
+              {i === 0 && <p className="mt-2.5 rounded-full bg-brand py-2 text-center font-medium">Tenho interesse</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

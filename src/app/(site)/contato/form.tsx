@@ -10,7 +10,7 @@ export function ContactForm({ initialKind }: { initialKind: string }) {
   const [kind, setKind] = useState(initialKind);
   if (state.ok)
     return (
-      <div role="status" className="bg-soft p-8">
+      <div role="status" className="rounded-3xl bg-peach p-8">
         <h2 className="text-3xl">Recebemos seu contato</h2>
         <p className="mt-3 text-lg">A equipe da MLOG vai responder pelo telefone ou e-mail informado.</p>
         <Link href="/" className="btn-dark mt-6">Voltar ao início</Link>
@@ -30,7 +30,7 @@ export function ContactForm({ initialKind }: { initialKind: string }) {
         <legend className="label">Você é</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {kinds.map(([value, label]) => (
-            <label key={value} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-[#8a8f94] px-3 has-checked:border-ink has-checked:bg-soft has-checked:font-semibold">
+            <label key={value} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[#8a8f94] px-4 has-checked:border-ink has-checked:bg-peach has-checked:font-semibold">
               <input type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} className="size-5 accent-brand-dark" />{label}
             </label>
           ))}

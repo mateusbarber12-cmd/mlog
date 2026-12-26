@@ -6,29 +6,29 @@ import { Logo } from "./logo";
 
 const links = [
   ["/para-empresas", "Para empresas"],
-  ["/para-profissionais", "Para profissionais"],
+  ["/para-profissionais", "Para motoristas"],
   ["/sobre", "Sobre nós"],
   ["/contato", "Contato"],
-  ["/login", "Entrar"],
 ] as const;
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
   return (
-    <header className="sticky top-0 z-20 lg:top-3 lg:px-6" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
-      <div className="relative mx-auto flex min-h-18 w-full max-w-6xl items-center justify-between gap-6 bg-white px-4 shadow-[0_2px_10px_rgb(36_40_44/0.14)] sm:px-6 lg:rounded-2xl lg:px-7">
-        <Link href="/" onClick={() => setOpen(false)}><Logo /></Link>
-        <button type="button" className="grid size-12 place-items-center lg:hidden" aria-expanded={open} aria-controls="menu"
+    <header className="sticky top-0 z-20 border-b border-[#eeeeee] bg-white" onKeyDown={(e) => e.key === "Escape" && close()}>
+      <div className="wrap relative flex min-h-18 items-center justify-between gap-6">
+        <Link href="/" onClick={close}><Logo className="h-11" /></Link>
+        <button type="button" className="-mr-3 grid size-12 place-items-center lg:hidden" aria-expanded={open} aria-controls="menu"
           aria-label={open ? "Fechar menu" : "Abrir menu"} onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>
         <nav id="menu" aria-label="Principal"
-          className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col border-b border-line bg-white px-4 pb-4 lg:static lg:flex lg:flex-row lg:items-center lg:gap-5 lg:border-0 lg:p-0`}>
+          className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col border-b border-[#eeeeee] bg-white px-4 pb-6 sm:px-6 lg:static lg:flex lg:flex-row lg:items-center lg:gap-8 lg:border-0 lg:p-0`}>
           {links.map(([href, label]) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-12 items-center whitespace-nowrap font-medium hover:text-brand-dark">{label}</Link>
+            <Link key={href} href={href} onClick={close} className="flex min-h-12 items-center whitespace-nowrap text-[0.95rem] hover:text-brand-dark">{label}</Link>
           ))}
-          <Link href="/criar-conta?perfil=empresa" onClick={() => setOpen(false)} className="btn-line whitespace-nowrap max-lg:mt-2">Quero contratar</Link>
-          <Link href="/criar-conta?perfil=profissional" onClick={() => setOpen(false)} className="btn-main whitespace-nowrap max-lg:mt-3">Quero ser motorista</Link>
+          <Link href="/login" onClick={close} className="flex min-h-12 items-center text-[0.95rem] font-medium hover:text-brand-dark">Entrar</Link>
+          <Link href="/criar-conta" onClick={close} className="btn-main whitespace-nowrap max-lg:mt-3">Criar conta</Link>
         </nav>
       </div>
     </header>
