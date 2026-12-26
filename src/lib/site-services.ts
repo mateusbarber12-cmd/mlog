@@ -3,7 +3,7 @@ import ajudante from "@/assets/ajudante.jpg";
 import caminhao from "@/assets/caminhao.jpg";
 import carga from "@/assets/carga.jpg";
 import deposito from "@/assets/deposito.jpg";
-import profissional from "@/assets/profissional.jpg";
+import equipe from "@/assets/equipe.jpg";
 import servicosGerais from "@/assets/servicos-gerais.jpg";
 
 /** Páginas públicas de cada serviço, usadas também no rodapé e no sitemap. */
@@ -14,7 +14,7 @@ const onde: [string, string] = ["Em quais cidades posso contratar?", "Você pode
 
 export const siteServices: SiteService[] = [
   {
-    slug: "motorista-por-diaria", name: "Motorista por diária", title: "Motorista por diária na Bahia", photo: profissional, photoAlt: "Profissional sorrindo, com a polo azul-marinho da Mlog",
+    slug: "motorista-por-diaria", name: "Motorista por diária", title: "Motorista por diária na Bahia", photo: equipe, photoAlt: "Equipe de três profissionais com uniforme da Mlog em um galpão",
     description: "Contrate motorista por diária para dirigir o veículo da sua empresa em qualquer cidade da Bahia.",
     heading: "Motorista por diária para o seu veículo", lead: "Cubra faltas, férias e dias de mais movimento. Sua empresa fornece o veículo e o motorista dirige.",
     tasks: ["Entregas urbanas e rotas diárias", "Cobertura de férias e faltas", "Reforço em dias de pico", "De moto a carreta, conforme a CNH"],
