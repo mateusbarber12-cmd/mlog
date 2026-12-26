@@ -14,7 +14,7 @@ export default function OutsourcingLayout({ children }: { children: React.ReactN
       <main id="conteudo">{children}</main>
       <footer className="border-t border-[#eeeeee] py-10 pb-24">
         <div className="wrap flex flex-col justify-between gap-6 md:flex-row md:items-center">
-          <div><Logo className="h-12" /><p className="mt-3 text-sm text-muted">Terceirização de serviços na Bahia</p></div>
+          <Logo className="h-12" />
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-7 text-[0.95rem]">
             {[["/", "Diárias e viagens"], ["/contato?perfil=vaga", "Quero trabalhar"], ["/contato?perfil=empresa", "Contato"], ["/privacidade", "Privacidade"]].map(([h, l]) => (
               <Link key={h} href={h} className="flex min-h-11 items-center text-muted hover:text-ink">{l}</Link>
