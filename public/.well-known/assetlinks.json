@@ -1,0 +1,1 @@
+[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "android_app", "package_name": "br.com.mlogsolucoes.motoristalog", "sha256_cert_fingerprints": ["5F:24:82:C5:D9:B0:B4:3F:75:A4:EA:53:E4:64:C7:51:C9:8C:23:0D:0E:57:D4:CA:AA:A6:AC:B0:8E:C4:5A:2F"] } }]

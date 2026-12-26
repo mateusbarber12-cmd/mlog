@@ -448,6 +448,25 @@ test("depósito, serviço, bloqueio e estorno aparecem no extrato de cada um", a
   await expect(page).toHaveURL(/\/conta\/inicio$/);
 });
 
+test("profissional exclui a própria conta e os documentos", async ({ page }) => {
+  const email = await user(), pid = crypto.randomUUID(), path = `professional/${pid}/teste.pdf`;
+  sql(`insert into professionals (id, user_id, kinds, full_name, cpf, status) select '${pid}', id, '{helper}', 'Exclusão Teste', '${newCpf()}', 'pending' from auth.users where email = '${email}'`);
+  expect((await db.storage.from("documents").upload(path, Buffer.from("%PDF-1.4 teste"), { contentType: "application/pdf" })).error).toBeNull();
+  await switchTo(page, email);
+  await page.getByRole("link", { name: "Excluir minha conta" }).click();
+  await noOverflow(page);
+  await page.getByLabel("Sua senha").fill("senha-errada-1");
+  await page.getByLabel(/Entendi que a exclusão/).check();
+  await page.getByRole("button", { name: "Excluir conta definitivamente" }).click();
+  await expect(page.getByText("Senha incorreta.")).toBeVisible();
+  await page.getByLabel("Sua senha").fill(password);
+  await page.getByRole("button", { name: "Excluir conta definitivamente" }).click();
+  await expect(page.getByRole("heading", { name: "Sua conta foi excluída" })).toBeVisible();
+  expect(sql(`select (select count(*) from professionals where id = '${pid}') + (select count(*) from auth.users where email = '${email}') + (select count(*) from storage.objects where name = '${path}')`).trim()).toBe("0");
+  await page.goto("/conta");
+  await expect(page).toHaveURL(/login/);
+});
+
 test("operação não abre o financeiro", async ({ page }) => {
   await switchTo(page, await user("operations"));
   await expect(page.getByRole("link", { name: "Financeiro" })).toHaveCount(0);

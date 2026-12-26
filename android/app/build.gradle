@@ -1,0 +1,30 @@
+plugins { id "com.android.application" }
+
+// A chave de envio fica fora do repositório. Veja docs/play-store.md.
+def keyFile = System.getenv("MLOG_KEYSTORE")
+
+android {
+    namespace "br.com.mlogsolucoes.motoristalog"
+    compileSdk 36
+    defaultConfig {
+        applicationId "br.com.mlogsolucoes.motoristalog"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+    }
+    signingConfigs {
+        release {
+            if (keyFile) {
+                storeFile file(keyFile)
+                storePassword System.getenv("MLOG_KEYSTORE_PASSWORD")
+                keyAlias "upload"
+                keyPassword System.getenv("MLOG_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled true; shrinkResources true; if (keyFile) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.7.4" }

@@ -11,10 +11,10 @@ import { createClient } from "@/lib/supabase/server";
 export default async function Page({ searchParams }: { searchParams: Promise<{ perfil?: string }> }) {
   const account = await getAccount();
   if (!account) redirect("/login");
-  if (!account.active) return <><h1 className="text-4xl">Acesso suspenso</h1><p className="mt-4 text-lg">Fale com a MLOG para saber mais.</p></>;
+  if (!account.active) return <><h1 className="text-4xl">Acesso suspenso</h1><p className="mt-4 text-lg">Fale com a MLOG para saber mais.</p><DeleteLink /></>;
   if (account.roles.length) redirect("/admin");
-  if (account.companyId) return <CompanyArea id={account.companyId} />;
-  if (account.professionalId) return <ProfessionalArea id={account.professionalId} />;
+  if (account.companyId) return <><CompanyArea id={account.companyId} /><DeleteLink /></>;
+  if (account.professionalId) return <><ProfessionalArea id={account.professionalId} /><DeleteLink /></>;
   const kind = (await searchParams).perfil ?? account.wants;
   return (
     <>
@@ -25,9 +25,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       {kind === "empresa" ? <Card title="Dados da empresa"><CompanyForm button="Enviar para análise" /></Card>
         : kind === "profissional" ? <Card title="Seus dados" intro="Depois de salvar, você envia os documentos."><ProfessionalForm button="Salvar e continuar" /></Card>
         : <p className="mt-4 bg-white p-6">Escolha o tipo de cadastro para começar.</p>}
+      <DeleteLink />
     </>
   );
 }
+
+const DeleteLink = () => <p className="mt-8"><Link href="/conta/excluir" className="inline-flex min-h-11 items-center text-muted underline underline-offset-4">Excluir minha conta</Link></p>;
 
 function Header({ name, status, note, texts }: { name: string; status: Status; note: string | null; texts: Record<Status, string> }) {
   return (

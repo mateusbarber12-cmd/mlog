@@ -20,6 +20,8 @@ const messages: Record<string, string> = {
   own_access: "Você não pode mudar o próprio acesso.", has_profile: "Esta conta já é de uma empresa ou profissional. Use outro e-mail.",
   missing_account: "O profissional ainda não informou a conta para recebimento.", payout_changed: "A lista de valores mudou. Atualize a página e confira de novo.", missing_reference: "Informe a identificação do comprovante.",
   invalid_file: "O arquivo precisa ter de 1 a 5.000 movimentações.", nothing_new: "Todas as linhas deste arquivo já foram importadas.", match_changed: "Este registro não está mais disponível. Atualize a página.", reconciled: "Este lançamento já foi conciliado. Desfaça a conciliação antes de estornar.",
+  staff_account: "Contas da equipe são removidas pelo administrador.", open_services: "Você tem serviço em aberto. Conclua, desista ou cancele antes de excluir a conta.",
+  open_balance: "Há saldo na sua conta. Fale com a MLOG para acertar antes de excluir.", files_left: "Alguns documentos ainda não foram apagados. Tente de novo.",
   too_long: "Algum campo passou de 200 letras.",
 };
 

@@ -13,7 +13,8 @@ export default function Page() {
       <h2>Para que usamos</h2>
       <p>Para responder ao seu contato, chamar candidatos quando surgir uma vaga, analisar o cadastro, organizar os serviços e registrar pagamentos. Os documentos são vistos só pela equipe de operação e administração. Os dados da conta ficam cifrados e são abertos só pelo financeiro, com registro de quem abriu.</p>
       <h2>Seus direitos</h2>
-      <p>Você pode pedir acesso, correção ou exclusão dos seus dados pela <Link href="/contato?perfil=outro" className="underline">página de contato</Link>.</p>
+      <p>Você pode <Link href="/excluir-conta" className="underline">excluir sua conta</Link> quando quiser. Lá explicamos o que é apagado e o que a lei nos faz guardar.</p>
+      <p>Você também pode pedir acesso, correção ou exclusão dos seus dados pela <Link href="/contato?perfil=outro" className="underline">página de contato</Link>.</p>
     </article>
   );
 }
