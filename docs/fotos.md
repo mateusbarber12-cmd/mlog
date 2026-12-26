@@ -10,3 +10,8 @@ Quando houver fotos próprias, com autorização por escrito das pessoas, troque
 | caminhao.jpg | photo-1519003722824-194d4455a60c |
 | carga.jpg | photo-1620455800201-7f00aeef12ed |
 | deposito.jpg | photo-1553413077-190dd305871c |
+
+## Farda na foto principal
+
+Em `profissional.jpg`, a camisa virou uma polo azul-marinho, com friso e nome MLOG em laranja; o capacete recebeu o nome em azul-marinho. Rosto, corpo e fundo não foram alterados.
+É uma imagem ilustrativa: a pessoa é modelo e não trabalha na MLOG. Troque por foto própria assim que houver.
