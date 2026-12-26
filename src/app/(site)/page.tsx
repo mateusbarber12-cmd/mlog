@@ -9,7 +9,7 @@ export default function Home() {
       <section className="wrap grid items-center gap-12 py-12 md:py-16 lg:grid-cols-[1fr_1.05fr]">
         <div>
           <h1>Motoristas e ajudantes para a sua operação</h1>
-          <p className="lead">A MLOG conecta empresas a profissionais de transporte em Salvador e Região Metropolitana. Por diária ou por viagem.</p>
+          <p className="lead">A MLOG conecta empresas a profissionais de transporte em toda a Bahia. Por diária ou por viagem.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/criar-conta?perfil=empresa" className="btn-main">Quero contratar</Link>
             <Link href="/criar-conta?perfil=profissional" className="btn-line">Quero trabalhar</Link>
@@ -46,7 +46,7 @@ export default function Home() {
 
       <Faq title="Dúvidas comuns" items={[
         ["A plataforma já está funcionando?", "Estamos preparando a abertura. Você já pode criar sua conta e enviar o cadastro para análise."],
-        ["Onde a MLOG atende?", "Começamos por Salvador e Região Metropolitana. Depois vamos ampliar para outras cidades da Bahia."],
+        ["Onde a MLOG atende?", "Em toda a Bahia, na capital e no interior. A oferta de profissionais depende dos cadastros em cada cidade."],
         ["Quem define o valor do serviço?", "A empresa informa o valor ao publicar, respeitando o mínimo definido pela MLOG. O motorista vê esse valor antes de aceitar."],
         ["Como a MLOG é remunerada?", "Por uma taxa administrativa paga pela empresa, mostrada separada do valor do motorista."],
       ]} />

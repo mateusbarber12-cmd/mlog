@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Closing, Faq, Steps, Truck } from "@/components/site-blocks";
 
-export const metadata: Metadata = { title: "Contratar motorista e ajudante em Salvador", description: "Publique o serviço, por diária ou por viagem, e escolha motoristas e ajudantes em Salvador e Região Metropolitana." };
+export const metadata: Metadata = { title: "Contratar motorista e ajudante na Bahia", description: "Publique o serviço, por diária ou por viagem, e escolha motoristas e ajudantes em toda a Bahia." };
 
 export default function Page() {
   return (

@@ -274,7 +274,11 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
     await item.getByRole("button", { name: "Enviar", exact: true }).click();
     await expect(item.getByText("Em análise")).toBeVisible();
   }
-  await page.getByLabel("Salvador/BA").check();
+  await page.getByLabel("Ou busque por cidade").fill("vitoria da con");
+  await page.getByLabel("Vitória da Conquista/BA", { exact: true }).check();
+  await page.getByLabel("Ou busque por cidade").fill("salvador");
+  await page.getByLabel("Salvador/BA", { exact: true }).check();
+  await expect(page.getByText("2 cidades escolhidas")).toBeVisible();
   await page.getByRole("button", { name: "Salvar cidades" }).click();
   await expect(page.getByText("Cidades salvas.")).toBeVisible();
   await page.getByLabel("Nome do titular").fill(name);

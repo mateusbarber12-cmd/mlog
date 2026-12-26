@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(40);
+select plan(41);
 -- Ignora cadastros deixados por outros testes locais; o rollback do fim devolve tudo.
 set local session_replication_role = replica;
 truncate companies, professionals, audit_log cascade;
@@ -35,6 +35,7 @@ select throws_ok($$ insert into storage.objects (bucket_id, name) values ('docum
 select lives_ok($$ insert into storage.objects (bucket_id, name) select 'documents', 'professional/' || p.id || '/' || t.id || '.pdf' from professionals p, document_types t where t.required and 'driver' = any (t.kinds) $$, 'grava na própria pasta');
 select throws_ok($$ select add_document(id, 1, 'professional/' || id || '/1.pdf', current_date - 1) from professionals $$, 'P0001', 'invalid_expiry', 'documento vencido é recusado');
 select lives_ok($$ select add_document(p.id, t.id, 'professional/' || p.id || '/' || t.id || '.pdf', current_date + 30) from professionals p, document_types t where t.required and 'driver' = any (t.kinds) $$, 'envia documentos');
+select is((select count(*)::int from regions where state = 'BA' and active), 417, 'Bahia completa: 417 municípios');
 select lives_ok($$ select set_regions(id, '{1,2}') from professionals $$, 'escolhe cidades');
 select throws_ok($$ select save_payment_account('Outro', 'self', '11144477735', 'cpf', '11144477735') $$, 'P0001', 'holder_mismatch', 'conta própria exige o próprio documento');
 select lives_ok($$ select save_payment_account('Teste P', 'self', '52998224725', 'email', 'p@teste.local') $$, 'informa conta');

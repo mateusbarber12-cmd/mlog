@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Closing } from "@/components/site-blocks";
 
-export const metadata: Metadata = { title: "Sobre nós", description: "Conheça a MLOG, empresa de intermediação de serviços de transporte em Salvador e Região Metropolitana." };
+export const metadata: Metadata = { title: "Sobre nós", description: "Conheça a MLOG, empresa de intermediação de serviços de transporte em toda a Bahia." };
 
 export default function Page() {
   return (
@@ -14,7 +14,7 @@ export default function Page() {
         {[
           ["O que fazemos", "Analisamos cadastros, organizamos as ofertas, acompanhamos os serviços e mantemos o histórico financeiro."],
           ["Como ganhamos", "Com uma taxa administrativa paga pela empresa. Ela aparece separada do valor do profissional."],
-          ["Onde começamos", "Em Salvador e Região Metropolitana, com a intenção de crescer para o restante da Bahia."],
+          ["Onde atendemos", "Em toda a Bahia, da capital ao interior. Você escolhe as cidades em que quer contratar ou trabalhar."],
         ].map(([t, x]) => <div key={t} className="border-t-2 border-brand pt-5"><h2 className="text-xl!">{t}</h2><p className="mt-3 leading-relaxed text-muted">{x}</p></div>)}
       </section>
       <Closing title="Quer conversar com a equipe?" href="/contato" button="Falar com a MLOG" />

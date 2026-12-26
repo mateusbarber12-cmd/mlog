@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Checks, Closing, Faq, Phone, Steps } from "@/components/site-blocks";
 import { APP_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Trabalho para motorista e ajudante em Salvador", description: "Veja ofertas de diária, viagem e frete na sua região pelo celular e escolha os serviços que quer fazer." };
+export const metadata: Metadata = { title: "Trabalho para motorista e ajudante na Bahia", description: "Veja ofertas de diária, viagem e frete na sua região pelo celular e escolha os serviços que quer fazer." };
 
 export default function Page() {
   return (

@@ -1,7 +1,8 @@
 import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/action-form";
-import { addRegion, addVehicleType, toggle } from "../actions";
+import { addRegion, addVehicleType } from "../actions";
+import { List } from "./list";
 import { Card, Input, Select } from "@/components/fields";
 
 export default async function Page() {
@@ -23,18 +24,5 @@ export default async function Page() {
         <div className="mt-5"><ActionForm action={addRegion} button="Adicionar cidade" resetOnOk><Input name="city" label="Cidade" /><Input name="state" label="UF" maxLength={2} /><Input name="area" label="Região (opcional)" /></ActionForm></div>
       </Card>
     </>
-  );
-}
-
-function List({ table, rows }: { table: string; rows: { id: number; name: string; active: boolean; note?: string | null }[] }) {
-  return (
-    <ul className="grid gap-x-10 md:grid-cols-2">
-      {rows.map((x) => (
-        <li key={x.id} className="flex items-center justify-between gap-3 border-b border-line py-2">
-          <div><p className="font-medium">{x.name}</p><p className="text-sm text-muted">{x.active ? "Ativo" : "Inativo"}{x.note ? ` · ${x.note}` : ""}</p></div>
-          <ActionForm action={toggle} button={x.active ? "Desativar" : "Ativar"} className="hidden"><input type="hidden" name="table" value={table} /><input type="hidden" name="id" value={x.id} /><input type="hidden" name="active" value={String(!x.active)} /></ActionForm>
-        </li>
-      ))}
-    </ul>
   );
 }

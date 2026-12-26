@@ -73,8 +73,8 @@ export function Truck({ className = "" }: { className?: string }) {
 
 const offers = [
   ["Motorista por diária", "Salvador", "5 dias, caminhão truck", "R$ 250,00 por dia"],
-  ["Motorista por viagem", "Salvador para Camaçari", "1 viagem, van", "R$ 320,00"],
-  ["Ajudante por diária", "Simões Filho", "2 dias, carga e descarga", "R$ 140,00 por dia"],
+  ["Motorista por viagem", "Salvador para Ilhéus", "1 viagem, van", "R$ 320,00"],
+  ["Ajudante por diária", "Feira de Santana", "2 dias, carga e descarga", "R$ 140,00 por dia"],
 ];
 
 /** Tela do aplicativo com ofertas de exemplo. */

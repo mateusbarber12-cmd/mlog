@@ -3,6 +3,7 @@ import { day, cnpj, cpf, money, phone } from "@/lib/format";
 import { addVehicle, saveCompany, saveProfessional, saveRegions, toggleVehicle } from "@/lib/registration-actions";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
+import { CityPicker } from "./city-picker";
 import { Card, Input, Select } from "./fields";
 import { UploadForm } from "./upload-form";
 
@@ -152,9 +153,9 @@ export async function Regions({ professionalId }: { professionalId: string }) {
   const chosen = new Set(mine.data!.map((r) => r.region_id));
   return (
     <Card id="cidades" title="Cidades de atendimento" intro="As ofertas destas cidades aparecem para o profissional.">
-      <ActionForm action={saveRegions} button="Salvar cidades" className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ActionForm action={saveRegions} button="Salvar cidades" className="">
         <input type="hidden" name="id" value={professionalId} />
-        {all.data!.map((r) => <label key={r.id} className="flex min-h-11 items-center gap-3"><input type="checkbox" name="regions" value={r.id} defaultChecked={chosen.has(r.id)} className="size-5 accent-brand-dark" />{r.city}/{r.state}</label>)}
+        <CityPicker cities={all.data!.map((r) => ({ id: r.id, name: `${r.city}/${r.state}` }))} initial={[...chosen]} />
       </ActionForm>
     </Card>
   );
