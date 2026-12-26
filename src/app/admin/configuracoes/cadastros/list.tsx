@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { matches } from "@/lib/search";
 import { toggle } from "../actions";
 
-const LIMIT = 24;
+const LIMIT = 60;
 
 export function List({ table, rows }: { table: string; rows: { id: number; name: string; active: boolean; note?: string | null }[] }) {
   const [query, setQuery] = useState(""), long = rows.length > LIMIT;
