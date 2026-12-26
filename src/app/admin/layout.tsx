@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="min-h-dvh bg-soft md:grid md:grid-cols-[15rem_1fr]">
       <aside className="bg-ink p-4 text-white md:sticky md:top-0 md:flex md:h-dvh md:flex-col">
         <div className="mb-4 flex items-center justify-between md:mb-8">
-          <Logo dark className="h-11" />
+          <Logo dark className="h-12" />
           <form action={signOut} className="md:hidden"><button className="min-h-11 px-3 underline">Sair</button></form>
         </div>
         <AdminNav items={items} />

@@ -14,7 +14,7 @@ const onde: [string, string] = ["Em quais cidades posso contratar?", "Você pode
 
 export const siteServices: SiteService[] = [
   {
-    slug: "motorista-por-diaria", name: "Motorista por diária", title: "Motorista por diária na Bahia", photo: profissional, photoAlt: "Profissional de barba, com capacete e polo azul-marinho da MLOG",
+    slug: "motorista-por-diaria", name: "Motorista por diária", title: "Motorista por diária na Bahia", photo: profissional, photoAlt: "Profissional sorrindo, com a polo azul-marinho da Mlog",
     description: "Contrate motorista por diária para dirigir o veículo da sua empresa em qualquer cidade da Bahia.",
     heading: "Motorista por diária para o seu veículo", lead: "Cubra faltas, férias e dias de mais movimento. Sua empresa fornece o veículo e o motorista dirige.",
     tasks: ["Entregas urbanas e rotas diárias", "Cobertura de férias e faltas", "Reforço em dias de pico", "De moto a carreta, conforme a CNH"],
