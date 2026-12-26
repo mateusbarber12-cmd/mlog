@@ -39,7 +39,7 @@ export default function Page() {
         <ul className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {outsourcingServices.map((s) => (
             <li key={s.name}>
-              <Image src={s.photo} alt={s.alt} sizes="(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw" className="h-56 w-full rounded-3xl object-cover" />
+              <Image src={s.photo} alt={s.alt} sizes="(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw" className="h-60 w-full rounded-3xl object-cover object-top" />
               <h3 className="mt-5 text-xl!">{s.name}</h3><div className="[&_ul]:mt-4"><Checks items={s.tasks} /></div>
               <WhatsappLink text={`Olá! Vim pelo site da Mlog e quero uma cotação de terceirização: ${s.name}.`} className="mt-4 inline-flex min-h-11 items-center font-medium underline underline-offset-4">Cotar<span className="sr-only"> {s.name}</span> no WhatsApp</WhatsappLink>
             </li>

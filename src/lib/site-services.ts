@@ -1,10 +1,10 @@
 import type { StaticImageData } from "next/image";
 import ajudante from "@/assets/ajudante.jpg";
-import caminhao from "@/assets/caminhao.jpg";
+import motorista from "@/assets/motorista.jpg";
 import carga from "@/assets/carga.jpg";
-import deposito from "@/assets/deposito.jpg";
+import deposito from "@/assets/auxiliar-deposito.jpg";
 import equipe from "@/assets/equipe.jpg";
-import servicosGerais from "@/assets/servicos-gerais.jpg";
+import servicosGerais from "@/assets/auxiliar-servicos-gerais.jpg";
 
 /** Páginas públicas de cada serviço, usadas também no rodapé e no sitemap. */
 export type SiteService = { slug: string; name: string; title: string; description: string; heading: string; lead: string; photo: StaticImageData; photoAlt: string; tasks: string[]; inform: string[]; faq: [string, string][] };
@@ -22,7 +22,7 @@ export const siteServices: SiteService[] = [
     faq: [["O motorista tem a CNH certa?", "Só profissionais com a categoria exigida para o veículo podem se candidatar. A MLOG confere o documento no cadastro."], taxa, onde],
   },
   {
-    slug: "motorista-por-viagem", name: "Motorista por viagem", title: "Motorista por viagem na Bahia", photo: caminhao, photoAlt: "Caminhão branco em uma estrada com terra vermelha",
+    slug: "motorista-por-viagem", name: "Motorista por viagem", title: "Motorista por viagem na Bahia", photo: motorista, photoAlt: "Motorista com uniforme da Mlog ao lado de um caminhão branco",
     description: "Contrate motorista para uma viagem com o veículo da sua empresa, saindo de qualquer cidade da Bahia.",
     heading: "Motorista para a sua próxima viagem", lead: "Publique a origem, o destino e o prazo. O valor é combinado por viagem, com o veículo da sua empresa.",
     tasks: ["Viagens entre cidades", "Transferência entre filiais", "Entrega ou retirada de veículo", "Demandas fora da rotina"],
@@ -30,7 +30,7 @@ export const siteServices: SiteService[] = [
     faq: [["Como sei que a entrega foi feita?", "O motorista registra a entrega com comprovante, e sua empresa confere antes de confirmar o serviço."], taxa, onde],
   },
   {
-    slug: "auxiliar-de-logistica", name: "Auxiliar de logística", title: "Auxiliar de logística por diária na Bahia", photo: deposito, photoAlt: "Corredor de um depósito com mercadorias",
+    slug: "auxiliar-de-logistica", name: "Auxiliar de logística", title: "Auxiliar de logística por diária na Bahia", photo: deposito, photoAlt: "Auxiliar de depósito com uniforme da Mlog segurando uma caixa",
     description: "Contrate auxiliar de logística ou de depósito por diária para separar, conferir, carregar e descarregar mercadoria na Bahia.",
     heading: "Auxiliar de logística para o seu depósito", lead: "Quem recebe, separa, confere e movimenta a mercadoria. Também conhecido como auxiliar de depósito.",
     tasks: ["Separação e conferência de pedidos", "Carga e descarga", "Recebimento e organização do estoque", "Embalagem e expedição"],
@@ -38,7 +38,7 @@ export const siteServices: SiteService[] = [
     faq: [["É a mesma coisa que auxiliar de depósito?", "Na prática, sim. Usamos auxiliar de logística porque inclui o depósito e também a carga, a descarga e a expedição."], ["Inclui operar empilhadeira?", "Não. Operar empilhadeira exige treinamento e habilitação específicos."], taxa, onde],
   },
   {
-    slug: "auxiliar-de-servicos-gerais", name: "Auxiliar de serviços gerais", title: "Auxiliar de serviços gerais na Bahia", photo: servicosGerais, photoAlt: "Mão com luva segurando um borrifador de limpeza",
+    slug: "auxiliar-de-servicos-gerais", name: "Auxiliar de serviços gerais", title: "Auxiliar de serviços gerais na Bahia", photo: servicosGerais, photoAlt: "Profissional de serviços gerais com uniforme da Mlog e carrinho de limpeza",
     description: "Contrate auxiliar de serviços gerais por diária para limpeza, organização e apoio na sua empresa, em toda a Bahia.",
     heading: "Auxiliar de serviços gerais por diária", lead: "Apoio para manter o ambiente da sua empresa limpo, organizado e funcionando.",
     tasks: ["Limpeza de lojas, escritórios e galpões", "Organização de ambientes", "Apoio em eventos e mudanças", "Cobertura de faltas e férias"],
