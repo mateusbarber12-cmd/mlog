@@ -46,3 +46,17 @@
   .band { @apply py-16 md:py-24; }
 }
 .site.auth h1 { font-size: 1.9rem; }
+
+/* Aplicativo e portal: mesma letra do site, cartões arredondados. */
+.app {
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  h1, h2, h3 { font-family: inherit; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.25rem; }
+  main .bg-white:where(:not(a[aria-current], .btn-line, .field)) { border-radius: 1.25rem; }
+  main dl.bg-line { background: none; gap: 0.75rem; }
+  .btn-main, .btn-dark, .btn-line { @apply rounded-full px-6 font-medium; }
+  .btn-line { @apply border border-[#b9bdc1] bg-white hover:border-ink hover:bg-white hover:text-ink; }
+  .field { @apply rounded-xl; }
+  [aria-current="page"] { border-radius: 999px; }
+}

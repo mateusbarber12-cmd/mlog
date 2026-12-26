@@ -8,8 +8,8 @@ const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "MLOG | Motoristas e auxiliares na Bahia", template: "%s | MLOG" },
-  description: "Contrate motoristas, ajudantes, auxiliares de logística e de serviços gerais em toda a Bahia. Por diária ou por viagem.",
+  title: { default: "MLOG | Motoristas e ajudantes na Bahia", template: "%s | MLOG" },
+  description: "Contrate motoristas e ajudantes com MEI ou CNPJ em toda a Bahia, por diária ou por viagem.",
   verification: { google: "BHrPX4d0U1XNpIMMY78VwacathWnBsQFcOnmO8ZwDEI" },
   openGraph: { siteName: "MLOG – Soluções que Conectam", locale: "pt_BR", type: "website" },
 };

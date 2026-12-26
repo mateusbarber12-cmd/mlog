@@ -4,7 +4,7 @@ import Link from "next/link";
 import equipeGalpao from "@/assets/equipe-galpao.jpg";
 import { Closing, Faq, Photo, Steps } from "@/components/site-blocks";
 
-export const metadata: Metadata = { title: "Contratar motorista e auxiliar na Bahia", description: "Publique o serviço e escolha motoristas, ajudantes, auxiliares de logística e de serviços gerais em toda a Bahia." };
+export const metadata: Metadata = { title: "Contratar motorista e ajudante na Bahia", description: "Publique o serviço e escolha motoristas e ajudantes com MEI ou CNPJ em toda a Bahia." };
 
 export default function Page() {
   return (
@@ -12,7 +12,7 @@ export default function Page() {
       <section className="wrap grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2">
         <div>
           <h1>Sua operação não para por falta de gente</h1>
-          <p className="lead">Publique o serviço e escolha entre os interessados: motoristas, ajudantes, auxiliares de logística e de serviços gerais.</p>
+          <p className="lead">Publique o serviço e escolha entre motoristas e ajudantes interessados, todos com MEI ou CNPJ.</p>
           <Link href="/criar-conta?perfil=empresa" className="btn-main mt-8">Quero contratar</Link>
         </div>
         <Photo src={equipeGalpao} alt="Três profissionais com a polo da Mlog em um galpão" />
@@ -41,7 +41,8 @@ export default function Page() {
         </div>
       </section>
       <Faq title="Dúvidas de empresas" items={[
-        ["Que tipo de serviço posso pedir?", "Motorista por diária ou por viagem para dirigir o veículo da sua empresa, ajudante, auxiliar de logística e auxiliar de serviços gerais por diária, e frete com veículo do motorista. As modalidades disponíveis são confirmadas no cadastro."],
+        ["Que tipo de serviço posso pedir?", "Motorista por diária ou por viagem para dirigir o veículo da sua empresa, ajudante por diária, e frete com veículo do motorista. As modalidades disponíveis são confirmadas no cadastro."],
+        ["E se eu precisar de outra função ou de equipe fixa?", "Depósito, empilhadeira, conferência, controle de acesso e serviços gerais são atendidos pela terceirização da Mlog. Peça uma cotação na página Terceirização."],
         ["Outras empresas veem meus serviços e valores?", "Não. Cada empresa acessa só os próprios serviços. As ofertas abertas aparecem apenas para profissionais compatíveis."],
         ["Como os profissionais são avaliados?", "A MLOG confere os documentos no cadastro. Depois de cada serviço, a empresa pode avaliar o profissional."],
       ]} />

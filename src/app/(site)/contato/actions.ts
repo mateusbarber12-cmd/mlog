@@ -3,14 +3,16 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({
-  kind: z.enum(["company", "driver", "helper", "other"], { error: "Escolha seu perfil." }),
+  kind: z.enum(["company", "driver", "helper", "candidate", "other"], { error: "Escolha seu perfil." }),
   name: z.string().trim().min(2, "Informe seu nome.").max(120, "Use até 120 letras."),
   company: z.string().trim().max(160, "Use até 160 letras."),
   email: z.string().trim().max(200).pipe(z.email("Informe um e-mail válido.")),
   phone: z.string().transform((v) => v.replace(/\D/g, "")).refine((v) => /^\d{10,11}$/.test(v), "Informe o telefone com DDD."),
   city: z.string().trim().max(100, "Use até 100 letras."),
   message: z.string().trim().max(2000, "Use até 2.000 letras."),
-}).refine((d) => d.kind !== "company" || d.company.length > 1, { path: ["company"], error: "Informe o nome da empresa." });
+}).refine((d) => d.kind !== "company" || d.company.length > 1, { path: ["company"], error: "Informe o nome da empresa." })
+  .refine((d) => d.kind !== "candidate" || d.city.length > 1, { path: ["city"], error: "Informe a cidade onde você mora." })
+  .refine((d) => d.kind !== "candidate" || d.message.length > 2, { path: ["message"], error: "Informe qual função você faz." });
 
 export type ContactState = { ok?: boolean; error?: string; fields?: Record<string, string[] | undefined>; values?: Record<string, string> };
 

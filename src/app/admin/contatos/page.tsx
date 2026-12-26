@@ -4,8 +4,8 @@ import { dateTime, phone } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { updateContact } from "./actions";
 
-const kinds: Record<string, string> = { company: "Empresa", driver: "Motorista", helper: "Ajudante ou auxiliar", other: "Outro", outsourcing: "Cotação de terceirização" };
-const groups = { todos: ["Todos", []], cotacoes: ["Cotações", ["outsourcing"]], empresas: ["Empresas", ["company"]], profissionais: ["Profissionais", ["driver", "helper"]] } as const;
+const kinds: Record<string, string> = { company: "Empresa", driver: "Motorista", helper: "Ajudante", candidate: "Candidato a vaga", other: "Outro", outsourcing: "Cotação de terceirização" };
+const groups = { todos: ["Todos", []], cotacoes: ["Cotações", ["outsourcing"]], empresas: ["Empresas", ["company"]], vagas: ["Banco de talentos", ["candidate"]], profissionais: ["Motoristas e ajudantes", ["driver", "helper"]] } as const;
 const statuses = { new: "Novos", in_progress: "Em atendimento", closed: "Encerrados" } as const;
 type Status = keyof typeof statuses;
 const PAGE = 20;

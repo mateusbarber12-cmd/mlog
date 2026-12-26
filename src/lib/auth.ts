@@ -39,7 +39,7 @@ export const getAccount = cache(async () => {
 export async function requireStaff(...allowed: StaffRole[]) {
   const account = await getAccount();
   if (!account) redirect("/login");
-  if (!account.active || account.roles.length === 0) redirect("/conta");
+  if (!account.active || account.roles.length === 0) redirect(account.active && account.professionalId ? "/conta/inicio" : "/conta");
   if (!account.verified) redirect("/verificar");
   if (allowed.length && !allowed.some((r) => account.roles.includes(r))) redirect("/admin");
   return account;

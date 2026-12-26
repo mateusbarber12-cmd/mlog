@@ -1,0 +1,42 @@
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { OfferSummary, type ServiceCard, route, StatusBadge } from "@/components/service-parts";
+import { loadBalances } from "@/components/statement";
+import { dateTime, money } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+import { requireMember } from "../access";
+
+/** Tela inicial do aplicativo: o que tem a receber, o que fazer agora e as ofertas novas. */
+export default async function Page() {
+  const { professionalId } = await requireMember("professional");
+  const db = await createClient();
+  const [me, offers, services, balance] = await Promise.all([
+    db.from("professionals").select("full_name, status").eq("id", professionalId!).single(), db.rpc("my_offers"), db.rpc("list_services", { p_group: "open" }), loadBalances("professional", professionalId!)]);
+  for (const x of [me, offers, services]) if (x.error) throw x.error;
+  if (me.data!.status !== "approved") redirect("/conta");
+  const open = (services.data as ServiceCard[]).sort((a, b) => a.starts_at.localeCompare(b.starts_at)), invites = open.filter((s) => s.status === "professional_selected"), mine = open.filter((s) => s.status !== "professional_selected");
+  const list = (offers.data as ServiceCard[]).filter((o) => o.application !== "applied");
+  const released = balance.professional_payable ?? 0, held = balance.professional_held ?? 0;
+  return (
+    <>
+      <h1 className="text-3xl">Olá, {me.data!.full_name.split(" ")[0]}</h1>
+      <Link href="/conta/extrato" className="mt-5 block rounded-3xl bg-[#0c2a46] p-6 text-white">
+        <span className="flex items-center justify-between">A receber<ChevronRight aria-hidden className="size-5" /></span>
+        <span className="mt-1 block text-4xl font-semibold tabular-nums">{money(released + held)}</span>
+        <span className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm"><span><span className="block text-[#c9d5e0]">Liberado para repasse</span>{money(released)}</span><span><span className="block text-[#c9d5e0]">Aguardando prazo ou nota</span>{money(held)}</span></span>
+      </Link>
+      {invites.map((s) => <Link key={s.id} href={`/conta/servicos/${s.id}`} className="mt-4 block rounded-3xl bg-brand p-6"><span className="block text-xl font-semibold">Você foi escolhido</span><span className="mt-1 block">{s.modality}: {route(s)}, {dateTime(s.starts_at)}</span><span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-medium">Responder convite</span></Link>)}
+      <h2 className="mt-9 text-2xl">{mine.length > 1 ? "Seus serviços" : "Seu próximo serviço"}</h2>
+      {mine.length === 0 && <p className="mt-3 bg-white p-6 text-muted">Nada marcado ainda. Candidate-se a uma oferta para começar.</p>}
+      <ul className="mt-3 grid gap-3">
+        {mine.slice(0, 3).map((s) => (
+          <li key={s.id}><Link href={`/conta/servicos/${s.id}`} className="block bg-white p-5"><StatusBadge status={s.status} unit={s.unit} late={s.late} /><span className="mt-2 block text-lg font-semibold">{route(s)}</span><span className="block text-muted">{s.modality}, {dateTime(s.starts_at)}</span><span className="mt-2 flex items-center justify-between font-semibold tabular-nums">{money(s.value_cents)}<ChevronRight aria-hidden className="size-5 text-brand-dark" /></span></Link></li>
+        ))}
+      </ul>
+      <div className="mt-9 flex items-center justify-between gap-3"><h2 className="text-2xl">Para você</h2>{list.length > 0 && <Link href="/conta/ofertas" className="flex min-h-11 items-center font-medium text-brand-dark underline underline-offset-4">Ver todas ({list.length})</Link>}</div>
+      {list.length === 0 && <p className="mt-3 bg-white p-6 text-muted">Nenhuma novidade nas suas cidades agora. <Link href="/conta" className="underline">Atender mais cidades</Link></p>}
+      <ul className="mt-3 grid gap-3 md:grid-cols-2">{list.slice(0, 4).map((s) => <li key={s.id}><Link href={`/conta/ofertas#oferta-${s.code}`} className="block bg-white p-5"><OfferSummary service={s} /></Link></li>)}</ul>
+    </>
+  );
+}

@@ -72,7 +72,7 @@ async function register(page: Page, request: APIRequestContext, perfil: string) 
   return email;
 }
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-async function switchTo(page: Page, email: string) { await page.context().clearCookies(); await login(page, email); await expect(page).toHaveURL(/\/(admin|conta)$/); }
+async function switchTo(page: Page, email: string) { await page.context().clearCookies(); await login(page, email); await expect(page).toHaveURL(/\/(admin|conta|conta\/inicio)$/); }
 
 test("páginas públicas abrem sem erro, sem rolagem lateral e sem link quebrado", async ({ page, request }) => {
   const errors: string[] = [];
@@ -112,8 +112,28 @@ test("cotação de terceirização chega ao painel", async ({ page }) => {
   const card = page.getByRole("listitem").filter({ hasText: company });
   await expect(card).toContainText("Escala 12x36");
   await expect(card).toContainText("Operador de empilhadeira");
-  await page.getByRole("link", { name: "Profissionais", exact: true }).last().click();
+  await page.getByRole("link", { name: "Motoristas e ajudantes" }).click();
   await expect(card).toHaveCount(0);
+});
+
+test("candidato entra no banco de talentos", async ({ page }) => {
+  const name = `Candidato ${crypto.randomUUID().slice(0, 8)}`;
+  await page.goto("/servicos/carga-e-descarga");
+  await expect(page).toHaveURL(/\/terceirizacao$/);
+  await page.getByRole("link", { name: "Quero trabalhar" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill(name);
+  await page.getByLabel("Telefone com DDD").fill("71999990000");
+  await page.getByLabel("E-mail").fill(`${crypto.randomUUID()}@teste.local`);
+  await page.getByRole("button", { name: "Enviar contato" }).click();
+  await expect(page.getByText("Informe qual função você faz.")).toBeVisible();
+  await page.getByLabel("Cidade onde mora").fill("Camaçari");
+  await page.getByLabel(/Qual função você faz/).fill("Conferente, 3 anos");
+  await page.getByRole("button", { name: "Enviar contato" }).click();
+  await expect(page.getByText("Você está no banco de talentos")).toBeVisible();
+  await login(page, await user("operations"));
+  await page.getByRole("link", { name: /Contatos/ }).click();
+  await page.getByRole("link", { name: "Banco de talentos" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: name })).toContainText("Conferente, 3 anos");
 });
 
 test("contato do site chega ao painel e muda de situação", async ({ page }) => {
@@ -345,6 +365,9 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   await page.getByRole("button", { name: "Ver dados da conta" }).click();
   await expect(page.getByText(`Pix: ${cpf}`)).toBeVisible();
   await switchTo(page, email);
+  await expect(page.getByRole("heading", { name: "Olá, Motorista" })).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("link", { name: "Perfil" }).click();
   await expect(page.getByText("Seu cadastro está aprovado.")).toBeVisible();
 });
 
@@ -416,13 +439,13 @@ test("depósito, serviço, bloqueio e estorno aparecem no extrato de cada um", a
   await noOverflow(page);
 
   await switchTo(page, driverEmail);
-  await page.getByRole("link", { name: "Extrato" }).click();
+  await page.getByRole("link", { name: "Ganhos" }).click();
   await expect(page.getByText("Análise de avaria").filter({ visible: true })).toBeVisible();
   await expect(page.getByText("R$ 300,00").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/taxa MLOG/i)).toHaveCount(0);
   await noOverflow(page);
   await page.goto("/admin/financeiro");
-  await expect(page).toHaveURL(/\/conta$/);
+  await expect(page).toHaveURL(/\/conta\/inicio$/);
 });
 
 test("operação não abre o financeiro", async ({ page }) => {
@@ -476,20 +499,24 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   const offer = page.getByRole("listitem").filter({ hasText: place });
   await expect(offer).toContainText("R$ 500,00");
   await noOverflow(page);
-  await offer.getByRole("button", { name: "Quero este serviço" }).click();
+  await offer.getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await expect(offer.getByText("Você se candidatou")).toBeVisible();
+  await page.getByRole("link", { name: "Viagens" }).click();
+  await expect(offer).toHaveCount(0);
 
   await switchTo(page, companyEmail);
-  await expect(page.getByLabel("1 não lidos")).toBeVisible();
+  await expect(page.getByLabel("Avisos, 1 não lido")).toBeVisible();
   await page.goto(url);
   await expect(page.getByText("(71) 98888-7777")).toHaveCount(0);
   await page.getByRole("listitem").filter({ hasText: driver }).getByRole("button", { name: "Escolher" }).click();
   await expect(page.getByRole("heading", { name: "Aguardando resposta" })).toBeVisible();
 
   await switchTo(page, driverEmail);
+  await expect(page.getByRole("link", { name: /Você foi escolhido/ })).toBeVisible();
   await page.getByRole("link", { name: /Avisos/ }).click();
   await page.getByRole("link", { name: /Você foi escolhido/ }).click();
   await page.getByRole("button", { name: "Aceitar serviço" }).click();
+  await expect(page.getByRole("link", { name: "Rota até o local" })).toHaveAttribute("href", /google\.com\/maps.*Salvador/);
   await page.getByRole("button", { name: "Registrar início" }).click();
   await expect(page.getByRole("heading", { name: "Concluir serviço" })).toBeVisible();
   await expect(page.getByText("Taxa MLOG")).toHaveCount(0);
@@ -529,7 +556,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await expect(page.getByText("Valor liberado, aguardando repasse.")).toBeVisible();
   await noOverflow(page);
   await switchTo(page, driverEmail);
-  await page.getByRole("link", { name: "Extrato" }).click();
+  await page.getByRole("link", { name: "Ganhos" }).click();
   await expect(page.getByText("R$ 500,00").filter({ visible: true }).first()).toBeVisible();
   const mine = `/exportar/extrato?visao=professional&id=${pid}`;
   expect((await page.request.get(mine)).headers()["content-type"]).toContain("spreadsheetml");
@@ -609,20 +636,21 @@ test("lê extratos de banco em OFX e CSV", () => {
   expect("lines" in twice && new Set(twice.lines.map((l) => l.id)).size).toBe(2);
 });
 
-test("auxiliar se cadastra sem CNH e vê só as ofertas da função dele", async ({ page, request }) => {
-  const email = await register(page, request, "profissional"), name = `Auxiliar Teste ${crypto.randomUUID().slice(0, 8)}`, cid = crypto.randomUUID();
-  await page.locator("#kind-general_services").check();
+test("ajudante se cadastra sem CNH e vê só as ofertas da função dele", async ({ page, request }) => {
+  const email = await register(page, request, "profissional"), name = `Ajudante Teste ${crypto.randomUUID().slice(0, 8)}`, cid = crypto.randomUUID();
+  await expect(page.getByRole("checkbox", { name: /Auxiliar/ })).toHaveCount(0);
+  await page.locator("#kind-helper").check();
   for (const [k, v] of Object.entries({ "Nome completo": name, CPF: newCpf(), "CNPJ ou MEI": newCnpj(), "Telefone com DDD": "71999990000", "E-mail de contato": "a@teste.local", "Cidade onde mora": "Salvador" })) await page.getByLabel(k, { exact: true }).fill(v);
   await page.getByRole("button", { name: "Salvar e continuar" }).click();
   await expect(page.getByText("Documento com foto: falta enviar")).toBeVisible();
   await expect(page.getByText("CNH: falta enviar")).toHaveCount(0);
   await noOverflow(page);
-  const offer = (city: string, modality: string) => `insert into services (company_id, modality_id, origin, origin_region_id, starts_at, due_at, unit_price_cents, units, notes) select '${cid}', m.id, 'Rua ${modality} ${cid.slice(0, 8)}', r.id, now() + interval '2 days', now() + interval '3 days', 10000, 1, 'Teste' from service_modalities m, regions r where m.worker_kind = '${modality}' and r.city = '${city}';`;
+  const offer = (city: string, modality: string) => `insert into services (company_id, modality_id, origin, origin_region_id, starts_at, due_at, unit_price_cents, units, notes) select '${cid}', m.id, 'Rua ${modality} ${cid.slice(0, 8)}', r.id, now() + interval '2 days', now() + interval '3 days', 10000, 1, 'Teste' from service_modalities m, regions r where m.worker_kind = '${modality}' and m.unit = 'per_day' and r.city = '${city}';`;
   sql(`insert into companies (id, legal_name, cnpj, status) values ('${cid}', 'Empresa Auxiliar Teste', '${newCnpj()}', 'approved');
-    update professionals set status = 'approved' where full_name = '${name}'; insert into professional_regions select p.id, r.id from professionals p, regions r where p.full_name = '${name}' and r.city = 'Itacaré'; ${offer("Itacaré", "general_services")} ${offer("Itacaré", "logistics")}`);
+    update professionals set status = 'approved' where full_name = '${name}'; insert into professional_regions select p.id, r.id from professionals p, regions r where p.full_name = '${name}' and r.city = 'Itacaré'; ${offer("Itacaré", "helper")} ${offer("Itacaré", "driver")}`);
   await page.goto("/conta/ofertas");
-  await expect(page.getByText(`Rua general_services ${cid.slice(0, 8)}`)).toBeVisible();
-  await expect(page.getByText(`Rua logistics ${cid.slice(0, 8)}`)).toHaveCount(0);
+  await expect(page.getByText(`Rua helper ${cid.slice(0, 8)}`)).toBeVisible();
+  await expect(page.getByText(`Rua driver ${cid.slice(0, 8)}`)).toHaveCount(0);
   expect(email).toContain("profissional");
 });
 
@@ -632,7 +660,7 @@ test("empresa sem crédito não publica e cancelamento devolve a reserva", async
   const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
   await switchTo(page, email);
   await page.goto("/conta/servicos/novo");
-  await page.getByLabel("Modalidade").selectOption({ label: "Auxiliar de logística por diária" });
+  await page.getByLabel("Modalidade").selectOption({ label: "Ajudante por diária" });
   await expect(page.getByLabel("Tipo de veículo")).toHaveCount(0);
   await page.getByLabel("Local de trabalho").fill("Rua Teste, 10");
   await page.getByLabel("Cidade").selectOption({ label: "Salvador/BA" });

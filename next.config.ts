@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  // Funções que passaram para a terceirização. Os endereços antigos podem estar no Google.
+  async redirects() {
+    return ["auxiliar-de-logistica", "auxiliar-de-servicos-gerais", "carga-e-descarga"].map((s) => ({ source: `/servicos/${s}`, destination: "/terceirizacao", permanent: true }));
+  },
   async headers() {
     return [
       {

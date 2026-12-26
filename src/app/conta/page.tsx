@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { Card, Input, Select } from "@/components/fields";
 import { Badge, companyFacts, CompanyForm, Documents, Facts, pendingItems, professionalFacts, ProfessionalForm, Regions, Vehicles, statusLabels, type Company, type Professional, type Status } from "@/components/registration";
 import { getAccount } from "@/lib/auth";
+import { APP_NAME } from "@/lib/brand";
 import { savePaymentAccount } from "@/lib/registration-actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -80,6 +81,9 @@ async function ProfessionalArea({ id }: { id: string }) {
         </details>
       </Card>
       {p.kinds.includes("driver") && <Vehicles professionalId={id} />}
+      <Card title={`${APP_NAME} na tela do celular`} intro="Abra o aplicativo com um toque, sem digitar o endereço.">
+        <dl className="grid gap-4 sm:grid-cols-2"><div><dt className="font-semibold">Android, no Chrome</dt><dd>Toque nos três pontos e em Adicionar à tela inicial.</dd></div><div><dt className="font-semibold">iPhone, no Safari</dt><dd>Toque em Compartilhar e em Adicionar à Tela de Início.</dd></div></dl>
+      </Card>
     </>
   );
 }

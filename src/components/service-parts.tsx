@@ -6,6 +6,18 @@ import { createClient } from "@/lib/supabase/server";
 export type ServiceCard = { id: string; code: number; status: string; late: boolean; modality: string; kind: string; unit: "per_day" | "per_service"; company: string; origin: string; origin_city: string; destination: string | null; destination_city: string | null; starts_at: string; due_at: string; vehicle_type: string | null; cnh: string | null; weight_kg: number | null; volume_m3: number | null; unit_price_cents: number; units: number; value_cents: number; notes: string | null; professional?: string | null; application?: string | null };
 export const route = (s: Pick<ServiceCard, "origin_city" | "destination_city">) => (s.destination_city ? `${s.origin_city} para ${s.destination_city}` : s.origin_city);
 export const priceText = (s: Pick<ServiceCard, "unit" | "units" | "unit_price_cents">) => (s.unit === "per_day" ? `${s.units} ${s.units === 1 ? "diária" : "diárias"} de ${money(s.unit_price_cents)}` : "Valor da viagem");
+/** Resumo de uma oferta: função, trajeto e valor. */
+export function OfferSummary({ service: s, heading }: { service: ServiceCard; heading?: boolean }) {
+  const Title = heading ? "h2" : "span";
+  return <><span className="inline-block self-start rounded-full bg-peach px-3 py-1 text-sm font-medium text-brand-dark">{s.modality}</span><Title className="mt-3 block text-xl font-semibold">{route(s)}</Title><span className="mt-2 block text-2xl font-semibold tabular-nums">{money(s.value_cents)}</span><span className="block text-muted">{priceText(s)}{!heading && `, ${dateTime(s.starts_at)}`}</span></>;
+}
+const stages: [string, string, string][] = [["awaiting_pickup", "Aceito", "Aceito"], ["in_progress", "Em viagem", "Em serviço"], ["delivered", "Entregue", "Concluído"], ["awaiting_payment", "Confirmado", "Confirmado"], ["paid", "Pago", "Pago"]];
+/** Mostra em que etapa o serviço está, depois do aceite. */
+export function Progress({ status, unit }: { status: string; unit: string }) {
+  const at = stages.findIndex(([k]) => k === status);
+  if (at < 0) return null;
+  return <ol aria-label="Etapas do serviço" className="mt-5 grid grid-cols-5 gap-1">{stages.map(([k, trip, daily], i) => <li key={k} aria-current={i === at ? "step" : undefined} className={`border-t-4 pt-2 text-[0.68rem] sm:text-sm ${i <= at ? "border-brand" : "border-[#dcdcdc] text-muted"} ${i === at ? "font-semibold" : ""}`}>{unit === "per_day" ? daily : trip}</li>)}</ol>;
+}
 export function StatusBadge({ status, unit, late }: { status: string; unit?: string; late?: boolean }) {
   const tone = status === "cancelled" ? "bg-red-100 text-red-950" : ["awaiting_payment", "paid"].includes(status) ? "bg-green-100 text-green-950" : "bg-amber-100 text-amber-950";
   return <span className="inline-flex flex-wrap gap-2"><span className={`rounded px-2 py-0.5 text-sm font-semibold ${tone}`}>{statusLabel(status, unit)}</span>{late && <span className="rounded bg-red-800 px-2 py-0.5 text-sm font-semibold text-white">Em atraso</span>}</span>;
@@ -13,7 +25,7 @@ export function StatusBadge({ status, unit, late }: { status: string; unit?: str
 export type ListQuery = { grupo?: string; situacao?: string; busca?: string; cidade?: string; de?: string; ate?: string; atraso?: string; pagina?: string };
 const date = (v?: string) => (v && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) && new Date(v).toISOString().startsWith(v) ? v : null);
 
-export async function ServiceList({ base, query, showCompany, filters }: { base: string; query: ListQuery; showCompany?: boolean; filters?: boolean }) {
+export async function ServiceList({ base, query, showCompany, hideProfessional, filters }: { base: string; query: ListQuery; showCompany?: boolean; hideProfessional?: boolean; filters?: boolean }) {
   const db = await createClient(), page = Math.min(10000, Math.max(1, Math.trunc(Number(query.pagina)) || 1));
   const group = query.grupo === "encerrados" ? "done" : query.grupo === "todos" ? null : "open", status = query.situacao && query.situacao in serviceStatus ? query.situacao : null;
   const [list, regions] = await Promise.all([
@@ -47,7 +59,7 @@ export async function ServiceList({ base, query, showCompany, filters }: { base:
           <li key={s.id}><Link href={`${base}/${s.id}`} className="block bg-white p-5 hover:outline-2 hover:outline-ink">
             <span className="flex flex-wrap items-start justify-between gap-2"><span className="text-lg font-semibold">Nº {s.code}: {route(s)}</span><StatusBadge status={s.status} unit={s.unit} late={s.late} /></span>
             <span className="mt-1 block">{s.modality} · {dateTime(s.starts_at)}</span>
-            <span className="mt-1 block text-muted">{[showCompany && s.company, s.professional ?? "Sem profissional", money(s.value_cents)].filter(Boolean).join(" · ")}</span></Link></li>
+            <span className="mt-1 block text-muted">{[showCompany && s.company, !hideProfessional && (s.professional ?? "Sem profissional"), money(s.value_cents)].filter(Boolean).join(" · ")}</span></Link></li>
         ))}
       </ul>
       <div className="mt-5 flex justify-between">{page > 1 ? <Link className="btn-line" href={link({ pagina: String(page - 1) })}>Anterior</Link> : <span />}{rows.length > 20 && <Link className="btn-line" href={link({ pagina: String(page + 1) })}>Próxima</Link>}</div>

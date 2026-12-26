@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       ]}>
         <fieldset>
           <legend className="label">Quero me cadastrar como</legend>
-          {[["profissional", "Profissional (motorista, ajudante ou auxiliar)", !company], ["empresa", "Empresa contratante", company]].map(([v, label, on]) => (
+          {[["profissional", "Motorista ou ajudante, com CNPJ ou MEI", !company], ["empresa", "Empresa contratante", company]].map(([v, label, on]) => (
             <label key={String(v)} className="flex min-h-11 items-center gap-3"><input type="radio" name="perfil" value={String(v)} defaultChecked={Boolean(on)} className="size-5 accent-brand-dark" />{label}</label>
           ))}
         </fieldset>

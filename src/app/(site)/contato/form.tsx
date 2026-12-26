@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { sendContact, type ContactState } from "./actions";
 
-const kinds = [["company", "Empresa"], ["driver", "Motorista"], ["helper", "Ajudante ou auxiliar"], ["other", "Outro assunto"]] as const;
+const kinds = [["company", "Empresa"], ["driver", "Motorista"], ["helper", "Ajudante"], ["candidate", "Procuro vaga de emprego"], ["other", "Outro assunto"]] as const;
 
 export function ContactForm({ initialKind }: { initialKind: string }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContact, {});
@@ -11,8 +11,8 @@ export function ContactForm({ initialKind }: { initialKind: string }) {
   if (state.ok)
     return (
       <div role="status" className="rounded-3xl bg-peach p-8">
-        <h2 className="text-3xl">Recebemos seu contato</h2>
-        <p className="mt-3 text-lg">A equipe da MLOG vai responder pelo telefone ou e-mail informado.</p>
+        <h2 className="text-3xl">{kind === "candidate" ? "Você está no banco de talentos" : "Recebemos seu contato"}</h2>
+        <p className="mt-3 text-lg">{kind === "candidate" ? "Quando surgir uma vaga na sua função e cidade, a Mlog pode chamar você pelo telefone ou e-mail informado." : "A equipe da MLOG vai responder pelo telefone ou e-mail informado."}</p>
         <Link href="/" className="btn-dark mt-6">Voltar ao início</Link>
       </div>
     );
@@ -43,15 +43,16 @@ export function ContactForm({ initialKind }: { initialKind: string }) {
         {field("phone", "Telefone com DDD", { type: "tel", autoComplete: "tel-national", inputMode: "tel" })}
         {field("email", "E-mail", { type: "email", autoComplete: "email" })}
       </div>
-      {field("city", "Cidade (opcional)", { autoComplete: "address-level2" })}
+      {kind === "candidate" && <p className="text-muted">Funções da terceirização: auxiliar de depósito, operador de empilhadeira, conferente, controlador de acesso, serviços gerais e motorista. Não precisa de MEI. O cadastro é gratuito e não garante vaga.</p>}
+      {field("city", kind === "candidate" ? "Cidade onde mora" : "Cidade (opcional)", { autoComplete: "address-level2" })}
       <div>
-        <label className="label" htmlFor="message">Mensagem (opcional)</label>
+        <label className="label" htmlFor="message">{kind === "candidate" ? "Qual função você faz? Conte sua experiência" : "Mensagem (opcional)"}</label>
         <textarea id="message" name="message" rows={4} className="field" defaultValue={state.values?.message} />
         <FieldError name="message" errors={state.fields?.message} />
       </div>
       <div hidden><label>Não preencha<input name="site" tabIndex={-1} autoComplete="off" /></label></div>
       {state.error && <p role="alert" className="border-2 border-red-800 p-3 font-medium text-red-800">{state.error}</p>}
-      <p className="text-muted">Usamos esses dados só para responder ao seu contato. Veja o <Link href="/privacidade" className="underline">aviso de privacidade</Link>.</p>
+      <p className="text-muted">{kind === "candidate" ? "Usamos esses dados só para falar com você sobre vagas." : "Usamos esses dados só para responder ao seu contato."} Veja o <Link href="/privacidade" className="underline">aviso de privacidade</Link>.</p>
       <button className="btn-main disabled:opacity-60" disabled={pending}>{pending ? "Enviando…" : "Enviar contato"}</button>
     </form>
   );

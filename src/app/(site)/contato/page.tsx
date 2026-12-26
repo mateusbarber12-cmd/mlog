@@ -4,7 +4,7 @@ import { whatsappLabel } from "@/lib/brand";
 import { ContactForm } from "./form";
 
 export const metadata: Metadata = { title: "Contato", description: "Fale com a equipe da MLOG sobre contratação ou cadastro de profissionais." };
-const kinds: Record<string, string> = { empresa: "company", motorista: "driver", ajudante: "helper", auxiliar: "helper" };
+const kinds: Record<string, string> = { empresa: "company", motorista: "driver", ajudante: "helper", vaga: "candidate", auxiliar: "candidate" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ perfil?: string }> }) {
   const { perfil } = await searchParams;

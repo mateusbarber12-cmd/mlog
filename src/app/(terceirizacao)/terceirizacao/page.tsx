@@ -64,7 +64,7 @@ export default function Page() {
             <a href="#cotacao" className="btn-main mt-8">Pedir cotação</a>
           </div>
           <div className="rounded-3xl border border-[#e6e6e6] p-7 md:p-10">
-            <h3 className="text-2xl!">Diária ou viagem</h3><Checks items={["Para demanda pontual", "Você publica o serviço na plataforma", "Profissional autônomo, com CNPJ ou MEI", "Você informa o valor do serviço"]} />
+            <h3 className="text-2xl!">Diária ou viagem</h3><Checks items={["Para demanda pontual", "Você publica o serviço na plataforma", "Motorista ou ajudante autônomo, com MEI ou CNPJ", "Você informa o valor do serviço"]} />
             <Link href="/para-empresas" className="btn-line mt-8">Conhecer a plataforma</Link>
           </div>
         </div>
@@ -76,6 +76,7 @@ export default function Page() {
         ["Quem dá as orientações do dia a dia?", "A coordenação da Mlog. Sua empresa combina o serviço e as prioridades com ela."],
         ["O controlador de acesso faz vigilância?", "Não. Ele recebe, identifica e registra pessoas, veículos e entregas. Vigilância patrimonial é outra atividade, feita só por empresa autorizada pela Polícia Federal."],
         ["Materiais e equipamentos estão incluídos?", "Isso é combinado na proposta. O contrato diz o que cada parte fornece."],
+        ["Procuro emprego. Como participo?", "Escolha Quero trabalhar no fim da página e deixe seu contato no banco de talentos. É gratuito e não precisa de MEI."],
         ["Quais cidades são atendidas?", "Recebemos pedidos de toda a Bahia. A disponibilidade em cada cidade é confirmada na proposta."],
       ]} />
 

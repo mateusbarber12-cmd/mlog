@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { Purpose } from "@/components/purpose";
 import { Closing } from "@/components/site-blocks";
 
-export const metadata: Metadata = { title: "Sobre nós", description: "Conheça a MLOG, empresa de intermediação de serviços para transporte, logística e apoio em toda a Bahia." };
+export const metadata: Metadata = { title: "Sobre nós", description: "Conheça a MLOG, empresa de motoristas e ajudantes por diária e de terceirização de equipes na Bahia." };
 
 export default function Page() {
   return (
     <>
       <section className="wrap pt-14 md:pt-20">
         <h1 className="max-w-4xl">Entre quem precisa e quem faz</h1>
-        <p className="lead max-w-2xl!">Somos uma empresa de intermediação de serviços para transporte, logística e apoio. Ligamos empresas a motoristas, ajudantes e auxiliares e cuidamos do registro de cada etapa.</p>
+        <p className="lead max-w-2xl!">Ligamos empresas a motoristas e ajudantes autônomos, por diária ou viagem. Para necessidades fixas, montamos e coordenamos equipes terceirizadas.</p>
       </section>
       <section className="wrap band grid gap-10 md:grid-cols-3">
         {[

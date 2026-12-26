@@ -2,7 +2,6 @@
 import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { APP_NAME } from "@/lib/brand";
 
 export function Steps({ items }: { items: [LucideIcon, string, string][] }) {
   return (
@@ -54,28 +53,11 @@ export function Photo({ src, alt }: { src: StaticImageData; alt: string }) {
   return <Image src={src} alt={alt} preload sizes="(min-width: 1024px) 540px, 100vw" className="h-[300px] w-full rounded-[2.5rem] object-cover sm:h-[440px]" />;
 }
 
-const offers = [
-  ["Motorista por diária", "Salvador", "5 dias, caminhão truck", "R$ 250,00 por dia"],
-  ["Motorista por viagem", "Salvador para Ilhéus", "1 viagem, van", "R$ 320,00"],
-  ["Auxiliar de logística", "Feira de Santana", "2 dias, separação e carga", "R$ 140,00 por dia"],
-];
-
-/** Tela do aplicativo com ofertas de exemplo. */
-export function Phone({ className = "" }: { className?: string }) {
+/** Tela real do aplicativo, capturada com dados de exemplo. */
+export function AppScreen({ src, alt, preload, className = "w-[262px]" }: { src: StaticImageData; alt: string; preload?: boolean; className?: string }) {
   return (
-    <div role="img" aria-label={`Exemplo da tela de ofertas do ${APP_NAME} no celular`} className={`w-[262px] rounded-[2.4rem] border border-[#dfe2e4] bg-white p-2.5 shadow-[0_24px_50px_-18px_rgb(36_40_44/0.28)] ${className}`}>
-      <div aria-hidden className="h-[484px] overflow-hidden rounded-[1.9rem] bg-[#f3f3f3] text-[13px] leading-snug">
-        <div className="bg-white px-4 pb-3 pt-4"><p className="text-muted">{APP_NAME} (exemplo)</p><p className="text-lg font-semibold tracking-tight">Ofertas para você</p></div>
-        <div className="grid gap-2.5 p-3">
-          {offers.map(([kind, place, detail, price], i) => (
-            <div key={kind} className="rounded-2xl bg-white p-3.5">
-              <p className="font-medium">{kind}</p><p className="text-muted">{place}</p><p className="text-muted">{detail}</p>
-              <p className="mt-1.5 text-[15px] font-semibold">{price}</p>
-              {i === 0 && <p className="mt-2.5 rounded-full bg-brand py-2 text-center font-medium">Tenho interesse</p>}
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className={`shrink-0 rounded-[2.4rem] border border-[#dfe2e4] bg-white p-2.5 shadow-[0_24px_50px_-18px_rgb(36_40_44/0.28)] ${className}`}>
+      <Image src={src} alt={alt} preload={preload} sizes="262px" className="h-auto w-full rounded-[1.9rem]" />
     </div>
   );
 }

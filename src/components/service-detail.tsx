@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
 import { Card, Input, Select } from "./fields";
 import { Facts } from "./registration";
-import { priceText, route, StatusBadge, type ServiceCard } from "./service-parts";
+import { priceText, Progress, route, StatusBadge, type ServiceCard } from "./service-parts";
 import { UploadForm } from "./upload-form";
 
 type Detail = Omit<ServiceCard, "professional"> & {
@@ -18,6 +18,7 @@ type Detail = Omit<ServiceCard, "professional"> & {
 type Candidate = { id: string; name: string; city: string | null; cnh: string | null; applied: boolean; rating: number | null; done: number };
 export type Role = "company" | "professional" | "operations" | "finance" | "admin";
 const severities: Record<string, string> = { low: "Baixa", medium: "Média", high: "Alta" };
+const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.status === "in_progress" && s.destination ? `${s.destination}, ${s.destination_city}, BA` : `${s.origin}, ${s.origin_city}, BA`)}`;
 const tel = (p: string | null | undefined) => p && <a className="underline" href={`tel:+55${p}`}>{phone(p)}</a>;
 export const score = (c: { rating: number | null; done: number }) => (c.rating ? `nota ${Number(c.rating).toLocaleString("pt-BR")}, ` : "sem avaliação, ") + `${c.done} ${c.done === 1 ? "serviço concluído" : "serviços concluídos"}`;
 
@@ -35,6 +36,12 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
     <>
       <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl">Serviço nº {s.code}</h1><StatusBadge status={s.status} unit={s.unit} late={s.late} /></div>
       <p className="mt-1 text-lg">{s.modality}: {route(s)}</p>
+      <Progress status={s.status} unit={s.unit} />
+      {professional && (s.status === "awaiting_pickup" || s.status === "in_progress") && (
+        <div className="mt-5 flex flex-wrap gap-3">
+          <a className="btn-line" target="_blank" rel="noopener noreferrer" href={mapLink(s)}>{s.status === "in_progress" && s.destination ? "Rota até a entrega" : "Rota até o local"}</a>
+          {s.company_contact?.phone && <a className="btn-line" href={`tel:+55${s.company_contact.phone}`}>Ligar para a empresa</a>}
+        </div>)}
 
       {(company || ops) && open && <Candidates id={id} />}
       {(company || ops) && s.status === "professional_selected" && <Card title="Aguardando resposta" intro={`${s.professional!.name} recebeu o convite e precisa aceitar ou recusar.`}>{null}</Card>}

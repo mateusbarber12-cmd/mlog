@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import equipe from "@/assets/equipe.jpg";
 import { Checks, Closing, Faq, Steps } from "@/components/site-blocks";
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, HELPER_NAME } from "@/lib/brand";
 import { siteServices } from "@/lib/site-services";
 
 /** Ajuda o Google a mostrar o nome da empresa, e não só o endereço. */
@@ -20,7 +20,7 @@ export default function Home() {
       <section className="wrap grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
         <div>
           <h1>Gente certa para a sua <span className="text-[#c24e00]">empresa</span>.<br />Mais trabalho para o <span className="text-[#c24e00]">profissional</span>.</h1>
-          <p className="lead">A <strong className="font-semibold text-ink">MLOG</strong> conecta empresas a motoristas, ajudantes, auxiliares de logística e de serviços gerais em toda a Bahia.</p>
+          <p className="lead">A <strong className="font-semibold text-ink">MLOG</strong> conecta empresas a motoristas e ajudantes autônomos em toda a Bahia, por diária ou por viagem.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/criar-conta?perfil=empresa" className="btn-main">Quero contratar</Link>
             <Link href="/criar-conta?perfil=profissional" className="btn-line">Quero trabalhar</Link>
@@ -55,16 +55,23 @@ export default function Home() {
 
       <section className="wrap band pb-0!">
         <h2>O que você pode contratar</h2>
-        <ul className="mt-8 grid gap-x-10 md:grid-cols-2">
-          {siteServices.map((s) => (
-            <li key={s.slug} className="border-b border-[#e6e6e6]"><Link href={`/servicos/${s.slug}`} className="group flex min-h-20 items-center justify-between gap-4 py-4 text-lg font-medium hover:text-brand-dark">{s.name}<ArrowRight aria-hidden className="size-5 shrink-0 text-brand-dark" /></Link></li>
+        <div className="mt-8 grid gap-10 md:grid-cols-2">
+          {([[APP_NAME, "Motoristas com MEI ou CNPJ, para dirigir o veículo da sua empresa.", "motorista"], [HELPER_NAME, "Ajudantes com MEI ou CNPJ, para apoiar as entregas.", "ajudante"]] as const).map(([name, text, prefix]) => (
+            <div key={name}>
+              <h3 className="text-2xl!">{name}</h3><p className="mt-1.5 text-muted">{text}</p>
+              <ul className="mt-4 border-t border-[#e6e6e6]">
+                {siteServices.filter((x) => x.slug.startsWith(prefix)).map((x) => (
+                  <li key={x.slug} className="border-b border-[#e6e6e6]"><Link href={`/servicos/${x.slug}`} className="flex min-h-18 items-center justify-between gap-4 py-4 text-lg font-medium hover:text-brand-dark">{x.name}<ArrowRight aria-hidden className="size-5 shrink-0 text-brand-dark" /></Link></li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
 
       <section className="wrap pt-16 md:pt-24">
         <div className="flex flex-col items-start justify-between gap-7 rounded-3xl border border-[#e6e6e6] p-8 md:flex-row md:items-center md:p-14">
-          <div><h2>Precisa de uma equipe fixa?</h2><p className="lead mt-3!">Conheça a terceirização da Mlog e peça uma cotação.</p></div>
+          <div><h2>Precisa de uma equipe fixa?</h2><p className="lead mt-3!">Depósito, empilhadeira, conferência, controle de acesso e serviços gerais: peça uma cotação de terceirização.</p></div>
           <Link href="/terceirizacao" className="btn-line shrink-0">Ver terceirização</Link>
         </div>
       </section>

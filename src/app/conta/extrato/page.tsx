@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sta
   }
   return (
     <>
-      <h1 className="text-3xl">{view === "company" ? "Créditos e extrato" : "Meu extrato"}</h1>
+      <h1 className="text-3xl">{view === "company" ? "Créditos e extrato" : "Meus ganhos"}</h1>
       <p className="mt-2 text-lg">{view === "company" ? "Para adicionar crédito, fale com a MLOG. O valor aparece aqui depois que a equipe confere o depósito." : "O valor de cada serviço aparece aqui depois que a entrega é confirmada."}</p>
       <BalanceCards items={view === "company" ? companyBalances(b, limit) : professionalBalances(b)} />
       <Statement view={view} id={id} query={query} />

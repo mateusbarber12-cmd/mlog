@@ -38,12 +38,16 @@ export function CompanyForm({ company: c, button }: { company?: Company; button:
   );
 }
 
-export function ProfessionalForm({ professional: p, button }: { professional?: Professional; button: string }) {
+/** Oferece só as funções com modalidade ativa, mais as que a pessoa já tinha. */
+export async function ProfessionalForm({ professional: p, button }: { professional?: Professional; button: string }) {
+  const { data, error } = await (await createClient()).from("service_modalities").select("worker_kind").eq("active", true);
+  if (error) throw error;
+  const offered = new Set<string>([...data.map((m) => m.worker_kind), ...(p?.kinds ?? [])]);
   return (
     <ActionForm action={saveProfessional} button={button} className="group grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <input type="hidden" name="id" value={p?.id ?? ""} />
       <fieldset className="sm:col-span-2 lg:col-span-3"><legend className="label">O que você faz? Marque todas as opções que valem</legend>
-        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{Object.entries(kindLabels).map(([k, label]) => <label key={k} className="flex min-h-11 items-center gap-3"><input type="checkbox" id={`kind-${k}`} name="kinds" value={k} aria-describedby={`kind-${k}-hint`} defaultChecked={p?.kinds.includes(k)} className="size-5 shrink-0 accent-brand-dark" /><span><span className="block font-medium">{label}</span><span id={`kind-${k}-hint`} className="block text-sm text-muted">{kindHints[k]}</span></span></label>)}</div>
+        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{Object.entries(kindLabels).filter(([k]) => offered.has(k)).map(([k, label]) => <label key={k} className="flex min-h-11 items-center gap-3"><input type="checkbox" id={`kind-${k}`} name="kinds" value={k} aria-describedby={`kind-${k}-hint`} defaultChecked={p?.kinds.includes(k)} className="size-5 shrink-0 accent-brand-dark" /><span><span className="block font-medium">{label}</span><span id={`kind-${k}-hint`} className="block text-sm text-muted">{kindHints[k]}</span></span></label>)}</div>
       </fieldset>
       <Input name="full_name" label="Nome completo" required defaultValue={p?.full_name} />
       <Input name="cpf" label="CPF" inputMode="numeric" required maxLength={14} defaultValue={p && cpf(p.cpf)} />
