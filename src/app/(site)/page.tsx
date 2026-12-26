@@ -26,11 +26,8 @@ export default function Home() {
             <Link href="/criar-conta?perfil=profissional" className="btn-line">Quero trabalhar</Link>
           </div>
         </div>
-        <div className="relative max-sm:mb-10">
+        <div>
           <Image src={equipe} alt="Equipe de três profissionais com uniforme da Mlog em um galpão" preload sizes="(min-width: 1024px) 520px, 100vw" className="h-[420px] w-full rounded-[2.5rem] object-cover object-[50%_35%] sm:h-[540px]" />
-          <div aria-label="Exemplo de oferta" role="group" className="absolute -bottom-10 left-5 rounded-2xl bg-white p-4 text-sm shadow-[0_16px_36px_-14px_rgb(36_40_44/0.45)] sm:-left-8 sm:bottom-10 sm:p-5">
-            <p className="text-muted">Exemplo de oferta</p><p className="mt-1 font-medium">Auxiliar de logística</p><p className="text-muted">Feira de Santana, 5 dias</p><p className="mt-1.5 text-lg font-semibold">R$ 140,00 por dia</p>
-          </div>
         </div>
       </section>
 
