@@ -94,11 +94,12 @@ test("cotação de terceirização chega ao painel", async ({ page }) => {
   const company = `Cotação Teste ${crypto.randomUUID().slice(0, 8)}`;
   await page.goto("/terceirizacao");
   await noOverflow(page);
-  await page.getByLabel("Carga e descarga").check();
+  await expect(page.getByRole("link", { name: "Cotar Conferente no WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/5577999950981\?text=.*Conferente/);
+  await page.getByLabel("Operador de empilhadeira").check();
   await page.getByLabel("Quantas pessoas?").fill("8");
   await page.getByRole("button", { name: "Pedir cotação" }).click();
   await expect(page.getByText("Informe o nome da empresa.")).toBeVisible();
-  await expect(page.getByLabel("Carga e descarga")).toBeChecked();
+  await expect(page.getByLabel("Operador de empilhadeira")).toBeChecked();
   await expect(page.getByLabel("Quantas pessoas?")).toHaveValue("8");
   await page.getByLabel("Escala", { exact: true }).selectOption("Escala 12x36");
   await page.getByLabel("Quando começar?").selectOption("Em até 30 dias");
@@ -110,7 +111,7 @@ test("cotação de terceirização chega ao painel", async ({ page }) => {
   await page.getByRole("link", { name: "Cotações", exact: true }).click();
   const card = page.getByRole("listitem").filter({ hasText: company });
   await expect(card).toContainText("Escala 12x36");
-  await expect(card).toContainText("Carga e descarga");
+  await expect(card).toContainText("Operador de empilhadeira");
   await page.getByRole("link", { name: "Profissionais", exact: true }).last().click();
   await expect(card).toHaveCount(0);
 });
