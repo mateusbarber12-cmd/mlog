@@ -1,8 +1,9 @@
-import { ClipboardList, Eye, FileText, HeartHandshake, MessagesSquare, ShieldCheck, Target, UsersRound } from "lucide-react";
+import { ClipboardList, FileText, MessagesSquare, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import equipe from "@/assets/equipe.jpg";
+import { Purpose } from "@/components/purpose";
 import { Checks, Faq, Steps } from "@/components/site-blocks";
 import { WhatsappLink } from "@/components/whatsapp";
 import { whatsappLabel } from "@/lib/brand";
@@ -11,13 +12,6 @@ import { QuoteForm } from "./quote-form";
 
 const title = "Terceirização de serviços na Bahia", description = "Auxiliar de depósito, operador de empilhadeira, conferente, controlador de acesso, serviços gerais e motorista para empresas da Bahia. Peça uma cotação.";
 export const metadata: Metadata = { title, description, openGraph: { title: `${title} | MLOG`, description, url: "/terceirizacao", locale: "pt_BR", type: "website" } };
-
-const values = [
-  [HeartHandshake, "Respeito às pessoas", "Tratamos bem quem trabalha com a gente e quem nos contrata."],
-  [Eye, "Transparência", "Escopo, valor e responsabilidades por escrito, antes de começar."],
-  [ShieldCheck, "Segurança", "Cada função com a orientação e o equipamento de proteção que ela exige."],
-  [Target, "Compromisso", "O que foi combinado no contrato é o que orienta o trabalho."],
-] as const;
 
 export default function Page() {
   return (
@@ -60,18 +54,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section id="valores" className="wrap band">
-        <div className="grid gap-10 md:grid-cols-2">
-          <div><h2>Nossa missão</h2><p className="lead">Conectar empresas a boas equipes e gerar trabalho digno na Bahia.</p></div>
-          <div><h2>Nossa visão</h2><p className="lead">Ser a parceira de confiança das empresas baianas quando o assunto é gente.</p></div>
-        </div>
-        <h2 className="mt-16">Nossos valores</h2>
-        <ul className="mt-8 grid gap-9 sm:grid-cols-2 lg:grid-cols-4">
-          {values.map(([Icon, name, text]) => (
-            <li key={name}><span aria-hidden className="grid size-14 place-items-center rounded-full bg-peach text-brand-dark"><Icon strokeWidth={1.6} /></span><h3 className="mt-5">{name}</h3><p className="mt-1.5 leading-relaxed text-muted">{text}</p></li>
-          ))}
-        </ul>
-      </section>
+      <Purpose />
 
       <section className="wrap">
         <h2>Terceirização ou diária?</h2>
