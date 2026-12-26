@@ -1,7 +1,8 @@
 import { ClipboardList, PackageCheck, UserCheck, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Closing, Faq, Steps, Truck } from "@/components/site-blocks";
+import caminhao from "@/assets/caminhao.jpg";
+import { Closing, Faq, Photo, Steps } from "@/components/site-blocks";
 
 export const metadata: Metadata = { title: "Contratar motorista e ajudante na Bahia", description: "Publique o serviço, por diária ou por viagem, e escolha motoristas e ajudantes em toda a Bahia." };
 
@@ -14,7 +15,7 @@ export default function Page() {
           <p className="lead">Publique o serviço e escolha entre os motoristas e ajudantes interessados.</p>
           <Link href="/criar-conta?perfil=empresa" className="btn-main mt-8">Quero contratar</Link>
         </div>
-        <div className="rounded-[2.5rem] bg-peach px-5 py-16 sm:px-10 lg:py-24"><Truck className="w-full" /></div>
+        <Photo src={caminhao} alt="Caminhão em uma estrada" />
       </section>
       <section className="wrap band">
         <h2>Como sua empresa contrata</h2>
