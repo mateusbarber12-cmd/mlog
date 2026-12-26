@@ -7,7 +7,8 @@ Quando houver fotos próprias, com autorização por escrito das pessoas, troque
 | Arquivo | Código no Unsplash |
 |---|---|
 | equipe.jpg | Gerada por IA pelo dono do projeto; pessoas fictícias |
-| caminhao.jpg | photo-1519003722824-194d4455a60c |
+| caminhao.jpg | photo-1601584115197-04ecc0da31d7 (nome da transportadora e placa apagados) |
+| equipe-galpao.jpg | Gerada por IA pelo dono do projeto; pessoas fictícias; logo aplicada depois |
 | carga.jpg | photo-1620455800201-7f00aeef12ed |
 | ajudante.jpg | photo-1580674285054-bed31e145f59 |
 | servicos-gerais.jpg | photo-1628177142898-93e36e4e3a50 |
