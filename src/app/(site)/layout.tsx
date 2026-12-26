@@ -15,7 +15,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <div className="wrap flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div><Logo className="h-12" /><p className="mt-3 text-sm text-muted">Atendimento em toda a Bahia</p></div>
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-7 text-[0.95rem]">
-            {[["/para-empresas", "Para empresas"], ["/para-profissionais", "Para profissionais"], ["/sobre", "Sobre nós"], ["/contato", "Contato"], ["/privacidade", "Privacidade"]].map(([h, l]) => (
+            {[["/para-empresas", "Para empresas"], ["/para-profissionais", "Para profissionais"], ["/terceirizacao", "Terceirização"], ["/sobre", "Sobre nós"], ["/contato", "Contato"], ["/privacidade", "Privacidade"]].map(([h, l]) => (
               <Link key={h} href={h} className="flex min-h-11 items-center text-muted hover:text-ink">{l}</Link>
             ))}
           </nav>

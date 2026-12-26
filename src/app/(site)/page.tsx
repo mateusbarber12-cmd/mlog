@@ -62,6 +62,13 @@ export default function Home() {
         </ul>
       </section>
 
+      <section className="wrap pt-16 md:pt-24">
+        <div className="flex flex-col items-start justify-between gap-7 rounded-3xl border border-[#e6e6e6] p-8 md:flex-row md:items-center md:p-14">
+          <div><h2>Precisa de uma equipe fixa?</h2><p className="lead mt-3!">Conheça a terceirização da Mlog e peça uma cotação.</p></div>
+          <Link href="/terceirizacao" className="btn-line shrink-0">Ver terceirização</Link>
+        </div>
+      </section>
+
       <Faq title="Dúvidas comuns" items={[
         ["A plataforma já está funcionando?", "Estamos preparando a abertura. Você já pode criar sua conta e enviar o cadastro para análise."],
         ["Onde a MLOG atende?", "Em toda a Bahia, na capital e no interior. A oferta de profissionais depende dos cadastros em cada cidade."],

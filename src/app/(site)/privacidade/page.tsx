@@ -8,7 +8,7 @@ export default function Page() {
     <article className="wrap max-w-3xl py-12 leading-relaxed md:py-20 [&_h2]:mt-10 [&_h2]:text-2xl! [&_p]:mt-3 [&_p]:text-muted">
       <h1 className="text-4xl!">Aviso de privacidade</h1>
       <h2>O que coletamos</h2>
-      <p>No formulário de contato: perfil, nome, empresa, telefone, e-mail, cidade e mensagem. O site não usa cookies de publicidade nem de medição. Usamos só os cookies necessários para manter o acesso de quem entra na plataforma.</p>
+      <p>No formulário de contato: perfil, nome, empresa, telefone, e-mail, cidade e mensagem. No pedido de cotação, também os serviços, o tamanho da equipe, a escala e a previsão de início. O site não usa cookies de publicidade nem de medição. Usamos só os cookies necessários para manter o acesso de quem entra na plataforma.</p>
       <p>No cadastro de empresas: dados da empresa, endereço e responsável. No cadastro de profissionais: nome, CPF, contato, CNH, cidades de atendimento, veículos, documentos enviados e conta para recebimento.</p>
       <h2>Para que usamos</h2>
       <p>Para responder ao seu contato, analisar o cadastro, organizar os serviços e registrar pagamentos. Os documentos são vistos só pela equipe de operação e administração. Os dados da conta ficam cifrados e são abertos só pelo financeiro, com registro de quem abriu.</p>

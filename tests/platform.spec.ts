@@ -90,6 +90,31 @@ test("páginas públicas abrem sem erro, sem rolagem lateral e sem link quebrado
   expect(errors).toEqual([]);
 });
 
+test("cotação de terceirização chega ao painel", async ({ page }) => {
+  const company = `Cotação Teste ${crypto.randomUUID().slice(0, 8)}`;
+  await page.goto("/terceirizacao");
+  await noOverflow(page);
+  await page.getByLabel("Carga e descarga").check();
+  await page.getByLabel("Quantas pessoas?").fill("8");
+  await page.getByRole("button", { name: "Pedir cotação" }).click();
+  await expect(page.getByText("Informe o nome da empresa.")).toBeVisible();
+  await expect(page.getByLabel("Carga e descarga")).toBeChecked();
+  await expect(page.getByLabel("Quantas pessoas?")).toHaveValue("8");
+  await page.getByLabel("Escala", { exact: true }).selectOption("Escala 12x36");
+  await page.getByLabel("Quando começar?").selectOption("Em até 30 dias");
+  for (const [k, v] of Object.entries({ Empresa: company, "Cidade do serviço": "Camaçari", "Seu nome": "Pessoa de teste", "Telefone com DDD": "71999990000", "E-mail": `${crypto.randomUUID()}@teste.local` })) await page.getByLabel(k, { exact: true }).fill(v);
+  await page.getByRole("button", { name: "Pedir cotação" }).click();
+  await expect(page.getByText("Recebemos seu pedido de cotação")).toBeVisible();
+  await login(page, await user("operations"));
+  await page.getByRole("link", { name: /Contatos/ }).click();
+  await page.getByRole("link", { name: "Cotações", exact: true }).click();
+  const card = page.getByRole("listitem").filter({ hasText: company });
+  await expect(card).toContainText("Escala 12x36");
+  await expect(card).toContainText("Carga e descarga");
+  await page.getByRole("link", { name: "Profissionais", exact: true }).last().click();
+  await expect(card).toHaveCount(0);
+});
+
 test("contato do site chega ao painel e muda de situação", async ({ page }) => {
   const company = `Transporte Teste ${crypto.randomUUID().slice(0, 8)}`;
   await page.goto("/contato?perfil=empresa");

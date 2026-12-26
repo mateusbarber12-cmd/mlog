@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(100);
+select plan(103);
 -- Ignora o que outros testes locais deixaram; o rollback do fim devolve tudo.
 set local session_replication_role = replica;
 do $$ declare t text; begin
@@ -174,6 +174,9 @@ select is((select count(*)::int from staff_roles where user_id = '00000000-0000-
 reset role; set local role anon;
 select throws_ok('select * from companies', '42501', null, 'visitante não lê tabelas');
 select lives_ok($$ select submit_contact_request('company', 'Teste', 't@teste.local', '71999990000') $$, 'visitante envia contato');
+select lives_ok($$ select submit_quote_request('Teste', 'q@teste.local', '71999990000', 'Empresa', 'Salvador', '{Limpeza e serviços gerais}', 5, 'Segunda a sexta', 'O quanto antes') $$, 'visitante pede cotação');
+select throws_ok($$ select submit_quote_request('Teste', 'q@teste.local', '71999990000', 'Empresa', 'Salvador', '{}', 5, 'x', 'y') $$, '23514', null, 'cotação exige serviço');
+select throws_ok($$ select submit_quote_request('Teste', 'q@teste.local', '71999990000', '', 'Salvador', '{a}', 5, 'x', 'y') $$, '23514', null, 'cotação exige empresa');
 reset role;
 select * from finish();
 rollback;
