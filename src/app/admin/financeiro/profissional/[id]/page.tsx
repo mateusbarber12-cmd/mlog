@@ -18,7 +18,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const form = (block: boolean) => (
     <ActionForm action={moveBlock} button={block ? "Bloquear valor" : "Desbloquear valor"} resetOnOk className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="id" value={id} /><input type="hidden" name="key" value={crypto.randomUUID()} /><input type="hidden" name="block" value={String(block)} />
-      <Input id={`b-${block}-v`} name="amount" label="Valor (R$)" inputMode="decimal" required /><Input id={`b-${block}-r`} name="reason" label="Motivo (o motorista vai ver)" required maxLength={200} />
+      <Input id={`b-${block}-v`} name="amount" label="Valor (R$)" inputMode="decimal" required /><Input id={`b-${block}-r`} name="reason" label="Motivo (o profissional vai ver)" required maxLength={200} />
     </ActionForm>
   );
   return (

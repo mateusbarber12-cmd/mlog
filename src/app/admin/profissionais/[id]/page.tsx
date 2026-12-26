@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (error) throw error;
   return (
     <div className="mx-auto max-w-5xl">
-      <Link href="/admin/profissionais" className="inline-flex min-h-11 items-center underline">Motoristas e ajudantes</Link>
+      <Link href="/admin/profissionais" className="inline-flex min-h-11 items-center underline">Profissionais</Link>
       <StatusTitle name={p.full_name} status={p.status} />
       {p.review_note && <p className="mt-2">Observação da análise: {p.review_note}</p>}
       {pending.length > 0 && <Card title="Pendências" intro="A aprovação é liberada quando tudo estiver resolvido."><ul className="list-disc space-y-1 pl-5">{pending.map((x) => <li key={x}>{x}</li>)}</ul></Card>}

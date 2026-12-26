@@ -57,7 +57,7 @@ export function Photo({ src, alt }: { src: StaticImageData; alt: string }) {
 const offers = [
   ["Motorista por diária", "Salvador", "5 dias, caminhão truck", "R$ 250,00 por dia"],
   ["Motorista por viagem", "Salvador para Ilhéus", "1 viagem, van", "R$ 320,00"],
-  ["Ajudante por diária", "Feira de Santana", "2 dias, carga e descarga", "R$ 140,00 por dia"],
+  ["Auxiliar de logística", "Feira de Santana", "2 dias, separação e carga", "R$ 140,00 por dia"],
 ];
 
 /** Tela do aplicativo com ofertas de exemplo. */

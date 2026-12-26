@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { ContactForm } from "./form";
 
-export const metadata: Metadata = { title: "Contato", description: "Fale com a equipe da MLOG sobre contratação ou cadastro de motoristas e ajudantes." };
-const kinds: Record<string, string> = { empresa: "company", motorista: "driver", ajudante: "helper" };
+export const metadata: Metadata = { title: "Contato", description: "Fale com a equipe da MLOG sobre contratação ou cadastro de profissionais." };
+const kinds: Record<string, string> = { empresa: "company", motorista: "driver", ajudante: "helper", auxiliar: "helper" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ perfil?: string }> }) {
   const { perfil } = await searchParams;

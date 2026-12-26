@@ -57,7 +57,7 @@ export async function Statement({ view, id = null, query, links }: { view: View;
           </ul>
           <div className="mt-5 hidden overflow-x-auto lg:block">
             <table className="w-full text-sm [&_td]:px-2 [&_td]:py-3 [&_td]:align-top [&_th]:px-2 [&_th]:py-2 [&_th]:font-semibold">
-              <thead><tr className="border-b-2 border-ink text-left"><th>Data</th><th>Movimentação</th>{view !== "company" && <th>Empresa</th>}{view !== "professional" && <><th>Motorista</th><th className="text-right">Bruto</th><th className="text-right">Taxa MLOG</th></>}<th className="text-right">Prestador</th><th className="text-right">{inName}</th><th className="text-right">{outName}</th><th className="text-right">Saldo</th><th>Situação</th></tr></thead>
+              <thead><tr className="border-b-2 border-ink text-left"><th>Data</th><th>Movimentação</th>{view !== "company" && <th>Empresa</th>}{view !== "professional" && <><th>Profissional</th><th className="text-right">Bruto</th><th className="text-right">Taxa MLOG</th></>}<th className="text-right">Prestador</th><th className="text-right">{inName}</th><th className="text-right">{outName}</th><th className="text-right">Saldo</th><th>Situação</th></tr></thead>
               <tbody className="divide-y divide-line">
                 {d.rows.map((r) => (
                   <tr key={r.id}><td className="tabular-nums">{dateTime(r.created_at)}</td><td className="min-w-40 break-words">{title(r)}<br /><span className="text-muted">{kindNames[r.kind]}, nº {r.seq}</span></td>

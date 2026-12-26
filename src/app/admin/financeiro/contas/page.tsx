@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
     : [["Disponível", (b) => b.company_credit ?? 0], ["Reservado", (b) => b.company_reserved ?? 0]];
   return (
     <>
-      <h1 className="text-3xl">{pros ? "Saldos dos motoristas" : "Créditos das empresas"}</h1>
+      <h1 className="text-3xl">{pros ? "Saldos dos profissionais" : "Créditos das empresas"}</h1>
       <form className="mt-4 flex gap-2"><input type="hidden" name="lista" value={lista} /><input name="busca" aria-label="Buscar por nome" placeholder="Nome" defaultValue={search} className="field max-w-sm" /><button className="btn-line">Buscar</button></form>
       {rows.length === 0 && <p className="mt-4 bg-white p-10 text-center text-muted">Nenhum cadastro encontrado.</p>}
       <ul className="mt-4 divide-y divide-line bg-white">

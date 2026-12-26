@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { dateTime, money, percent, phone } from "@/lib/format";
 import { answerChoice, cancelService, chooseProfessional, confirmDelivery, leaveService, releasePayment, reportOccurrence, resolveOccurrence, setCiot, setInvoice, startService } from "@/lib/service-actions";
-import { serviceStatus } from "@/lib/service-status";
+import { statusLabel } from "@/lib/service-status";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
 import { Card, Input, Select } from "./fields";
@@ -33,7 +33,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
   const canCancel = (company && (open || s.status === "professional_selected" || s.status === "awaiting_pickup")) || (ops && (open || s.status === "professional_selected" || active));
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl">Serviço nº {s.code}</h1><StatusBadge status={s.status} late={s.late} /></div>
+      <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl">Serviço nº {s.code}</h1><StatusBadge status={s.status} unit={s.unit} late={s.late} /></div>
       <p className="mt-1 text-lg">{s.modality}: {route(s)}</p>
 
       {(company || ops) && open && <Candidates id={id} />}
@@ -45,7 +45,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           {!(s.requires_ciot && !s.ciot) && <ActionForm action={startService} button="Registrar início" className="hidden">{hid}</ActionForm>}
           <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center underline">Desistir do serviço</summary><ActionForm action={leaveService} button="Confirmar desistência" className="grid max-w-md gap-3">{hid}<Input id="leave" name="reason" label="Motivo (a empresa vai ver)" required minLength={5} maxLength={500} /></ActionForm></details>
         </Card>)}
-      {professional && (s.status === "in_progress" || s.status === "delivered") && <Card title={s.status === "in_progress" ? "Registrar entrega" : "Enviar outro comprovante"} intro={s.unit === "per_day" ? "Envie a folha de diárias assinada ou outro comprovante." : "Envie a foto do canhoto ou do documento assinado."}><UploadForm id="proof" target={{ serviceId: id }} label="Comprovante" receiver button={s.status === "in_progress" ? "Concluir serviço" : "Enviar comprovante"} /></Card>}
+      {professional && (s.status === "in_progress" || s.status === "delivered") && <Card title={s.status === "in_progress" ? s.unit === "per_day" ? "Concluir serviço" : "Registrar entrega" : "Enviar outro comprovante"} intro={s.unit === "per_day" ? "Envie a folha de diárias assinada ou outro comprovante." : "Envie a foto do canhoto ou do documento assinado."}><UploadForm id="proof" target={{ serviceId: id }} label="Comprovante" receiver button={s.status === "in_progress" ? "Concluir serviço" : "Enviar comprovante"} /></Card>}
       {(company || ops) && s.status === "delivered" && (
         <Card title="Confirmar serviço" intro={company ? "Confira o comprovante antes. A confirmação registra o valor do profissional e não pode ser desfeita." : "Use quando a empresa não responder. O motivo fica no histórico."}>
           <ActionForm action={confirmDelivery} button="Confirmar serviço" className="grid max-w-md gap-4">{hid}{company && <Select name="rating" label="Nota para o profissional" empty="Escolha" options={[5, 4, 3, 2, 1].map((v) => ({ value: v, label: `${v} ${["", "Muito ruim", "Ruim", "Regular", "Bom", "Muito bom"][v]}` }))} />}<Input name="comment" label={company ? "Comentário (opcional)" : "Motivo da confirmação pela MLOG"} required={!company} maxLength={500} /></ActionForm></Card>)}
@@ -76,7 +76,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           <ul className="divide-y divide-line">{s.occurrences.map((o) => <li key={o.id} className="py-3"><p><strong>Gravidade {severities[o.severity].toLowerCase()}</strong>, {dateTime(o.at)}</p><p className="break-words">{o.description}</p>{o.resolution ? <p>Solução: {o.resolution}</p> : ops ? <div className="mt-2"><ActionForm action={resolveOccurrence} button="Resolver" className="grid max-w-md gap-3"><input type="hidden" name="id" value={o.id} /><Input id={`res-${o.id}`} name="resolution" label="Solução" required minLength={5} maxLength={500} /></ActionForm></div> : <p className="text-muted">Em análise pela MLOG.</p>}</li>)}</ul>
           {(company || professional || ops) && (active || settled) && <details><summary className="flex min-h-11 cursor-pointer items-center underline">Registrar ocorrência</summary><ActionForm action={reportOccurrence} button="Registrar" resetOnOk className="grid max-w-md gap-3">{hid}<Select name="severity" label="Gravidade" defaultValue="medium" options={Object.entries(severities).map(([value, label]) => ({ value, label }))} /><Input name="description" label="O que aconteceu" required minLength={5} maxLength={500} /></ActionForm></details>}
         </Card>) : null}
-      <Card title="Histórico"><ol className="grid gap-2">{s.history.map((h, i) => <li key={i}><strong>{serviceStatus[h.to]}</strong>, {dateTime(h.at)}{h.reason && <span className="block break-words text-muted">{h.reason}</span>}</li>)}</ol></Card>
+      <Card title="Histórico"><ol className="grid gap-2">{s.history.map((h, i) => <li key={i}><strong>{statusLabel(h.to, s.unit)}</strong>, {dateTime(h.at)}{h.reason && <span className="block break-words text-muted">{h.reason}</span>}</li>)}</ol></Card>
       {canCancel && <Card title="Cancelar serviço" intro={s.late_cancel_bp ? `Depois do aceite, cancelar com menos de ${s.free_cancel_hours} horas para o início gera multa de ${percent(s.late_cancel_bp)} para a empresa. O restante volta para o crédito.` : "O valor reservado volta inteiro para o crédito da empresa."}><details><summary className="flex min-h-11 cursor-pointer items-center underline">Cancelar este serviço</summary><ActionForm action={cancelService} button="Confirmar cancelamento" className="grid max-w-md gap-3">{hid}<Input id="cancel" name="reason" label="Motivo" required minLength={5} maxLength={500} /></ActionForm></details></Card>}
     </>
   );

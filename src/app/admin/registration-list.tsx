@@ -26,7 +26,7 @@ export async function RegistrationList({ table, searchParams }: { table: "compan
   const link = (o: Record<string, string>) => `${base}?${new URLSearchParams(Object.entries({ status, busca: search, ...o }).filter(([, v]) => v))}`;
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl">{company ? "Empresas" : "Motoristas e ajudantes"}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl">{company ? "Empresas" : "Profissionais"}</h1>
         {account.roles.some((r) => r !== "finance") && <Link href={`${base}/${company ? "nova" : "novo"}`} className="btn-main">{company ? "Cadastrar empresa" : "Cadastrar profissional"}</Link>}</div>
       <nav aria-label="Situação" className="mt-5 flex gap-1 overflow-x-auto">
         {[["", "Todos"], ...Object.entries(statusLabels)].map(([v, label]) => <Link key={v} href={link({ status: v })} aria-current={v === status ? "page" : undefined} className="flex min-h-11 shrink-0 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
@@ -37,7 +37,7 @@ export async function RegistrationList({ table, searchParams }: { table: "compan
         {data.slice(0, PAGE).map((r) => (
           <li key={r.id}><Link href={`${base}/${r.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 hover:bg-soft">
             <span><span className="block text-lg font-semibold">{company ? r.trade_name || r.legal_name : r.full_name}</span>
-              <span className="text-muted">{[company ? cnpj(r.cnpj) : cpf(r.cpf), !company && r.kinds.map((k: string) => kindLabels[k]).join(" e "), r.city, `desde ${day(r.created_at)}`].filter(Boolean).join(" · ")}</span></span>
+              <span className="text-muted">{[company ? cnpj(r.cnpj) : cpf(r.cpf), !company && r.kinds.map((k: string) => kindLabels[k]).join(", "), r.city, `desde ${day(r.created_at)}`].filter(Boolean).join(" · ")}</span></span>
             <Badge status={r.status} label={statusLabels[r.status as Status]} /></Link></li>
         ))}
       </ul>

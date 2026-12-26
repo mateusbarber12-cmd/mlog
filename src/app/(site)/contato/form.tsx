@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { sendContact, type ContactState } from "./actions";
 
-const kinds = [["company", "Empresa com carga"], ["driver", "Motorista"], ["helper", "Ajudante"], ["other", "Outro assunto"]] as const;
+const kinds = [["company", "Empresa"], ["driver", "Motorista"], ["helper", "Ajudante ou auxiliar"], ["other", "Outro assunto"]] as const;
 
 export function ContactForm({ initialKind }: { initialKind: string }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContact, {});

@@ -10,7 +10,8 @@ import { UploadForm } from "./upload-form";
 export type Status = "pending" | "approved" | "rejected" | "suspended";
 export const statusLabels: Record<Status, string> = { pending: "Em análise", approved: "Aprovado", rejected: "Recusado", suspended: "Suspenso" };
 const reviewLabels: Record<string, string> = { pending: "Em análise", approved: "Aprovado", rejected: "Recusado" };
-export const kindLabels: Record<string, string> = { driver: "Motorista", helper: "Ajudante" };
+export const kindLabels: Record<string, string> = { driver: "Motorista", helper: "Ajudante de motorista", logistics: "Auxiliar de logística", general_services: "Auxiliar de serviços gerais" };
+const kindHints: Record<string, string> = { driver: "Dirige o veículo da empresa ou o próprio", helper: "Acompanha as entregas", logistics: "Separa, confere, carrega e descarrega mercadoria", general_services: "Limpeza, organização e apoio" };
 const tones: Record<string, string> = { pending: "bg-amber-100 text-amber-950", approved: "bg-green-100 text-green-950", rejected: "bg-red-100 text-red-950", suspended: "bg-red-100 text-red-950" };
 export const Badge = ({ status, label }: { status: string; label?: string }) => <span className={`inline-block rounded px-2 py-0.5 text-sm font-semibold ${tones[status]}`}>{label ?? reviewLabels[status] ?? statusLabels[status as Status]}</span>;
 
@@ -41,8 +42,8 @@ export function ProfessionalForm({ professional: p, button }: { professional?: P
   return (
     <ActionForm action={saveProfessional} button={button} className="group grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <input type="hidden" name="id" value={p?.id ?? ""} />
-      <fieldset className="sm:col-span-2 lg:col-span-3"><legend className="label">Atuação</legend>
-        <div className="flex gap-6">{Object.entries(kindLabels).map(([k, label]) => <label key={k} className="flex min-h-11 items-center gap-3"><input type="checkbox" id={`kind-${k}`} name="kinds" value={k} defaultChecked={p ? p.kinds.includes(k) : k === "driver"} className="size-5 accent-brand-dark" />{label}</label>)}</div>
+      <fieldset className="sm:col-span-2 lg:col-span-3"><legend className="label">O que você faz? Marque todas as opções que valem</legend>
+        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{Object.entries(kindLabels).map(([k, label]) => <label key={k} className="flex min-h-11 items-center gap-3"><input type="checkbox" id={`kind-${k}`} name="kinds" value={k} aria-describedby={`kind-${k}-hint`} defaultChecked={p?.kinds.includes(k)} className="size-5 shrink-0 accent-brand-dark" /><span><span className="block font-medium">{label}</span><span id={`kind-${k}-hint`} className="block text-sm text-muted">{kindHints[k]}</span></span></label>)}</div>
       </fieldset>
       <Input name="full_name" label="Nome completo" required defaultValue={p?.full_name} />
       <Input name="cpf" label="CPF" inputMode="numeric" required maxLength={14} defaultValue={p && cpf(p.cpf)} />
@@ -68,7 +69,7 @@ export const companyFacts = (c: Company): [string, React.ReactNode][] => [
   ["Endereço", [c.street && `${c.street}, ${c.street_number}`, c.address_extra, c.district, c.city && `${c.city}/${c.state}`, c.postal_code].filter(Boolean).join(", ")], ["Limite pós-pago", money(c.credit_limit_cents)],
 ];
 export const professionalFacts = (p: Professional): [string, React.ReactNode][] => [
-  ["Atuação", p.kinds.map((k) => kindLabels[k]).join(" e ")], ["CPF", cpf(p.cpf)], ["CNPJ ou MEI", p.business_cnpj && cnpj(p.business_cnpj)], ["Telefone", p.phone && phone(p.phone)], ["E-mail", p.email], ["Cidade", p.city && `${p.city}/${p.state}`],
+  ["Atuação", p.kinds.map((k) => kindLabels[k]).join(", ")], ["CPF", cpf(p.cpf)], ["CNPJ ou MEI", p.business_cnpj && cnpj(p.business_cnpj)], ["Telefone", p.phone && phone(p.phone)], ["E-mail", p.email], ["Cidade", p.city && `${p.city}/${p.state}`],
   ...(p.kinds.includes("driver") ? ([["CNH", p.cnh_number && `${p.cnh_number}, categoria ${p.cnh_category}`], ["Validade da CNH", p.cnh_expires_on && day(p.cnh_expires_on)], ["RNTRC", p.rntrc]] as [string, React.ReactNode][]) : []),
 ];
 

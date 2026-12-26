@@ -8,7 +8,7 @@ function Tabs() {
   const path = usePathname(), pros = useSearchParams().get("lista") === "profissionais";
   const extra = ["/repasses", "/conciliacao", "/relatorios"].findIndex((x) => path.endsWith(x));
   const tab = extra >= 0 ? extra + 3 : path.includes("/empresa/") || (path.endsWith("/contas") && !pros) ? 1 : path.includes("/profissional/") || path.endsWith("/contas") ? 2 : 0;
-  return [["/admin/financeiro", "Extrato geral"], ["/admin/financeiro/contas?lista=empresas", "Créditos das empresas"], ["/admin/financeiro/contas?lista=profissionais", "Saldos dos motoristas"], ["/admin/financeiro/repasses", "Repasses"], ["/admin/financeiro/conciliacao", "Conciliação"], ["/admin/financeiro/relatorios", "Relatórios"]]
+  return [["/admin/financeiro", "Extrato geral"], ["/admin/financeiro/contas?lista=empresas", "Créditos das empresas"], ["/admin/financeiro/contas?lista=profissionais", "Saldos dos profissionais"], ["/admin/financeiro/repasses", "Repasses"], ["/admin/financeiro/conciliacao", "Conciliação"], ["/admin/financeiro/relatorios", "Relatórios"]]
     .map(([href, label], i) => <Link key={href} href={href} aria-current={i === tab ? "page" : undefined} className={css}>{label}</Link>);
 }
 export const FinanceTabs = () => <nav aria-label="Financeiro" className="mb-5 flex gap-1 overflow-x-auto"><Suspense><Tabs /></Suspense></nav>;

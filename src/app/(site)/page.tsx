@@ -19,8 +19,8 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: about }} />
       <section className="wrap grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
         <div>
-          <h1>Gente certa para a sua <span className="text-[#c24e00]">empresa</span>.<br />Mais serviços para o <span className="text-[#c24e00]">motorista</span>.</h1>
-          <p className="lead">A <strong className="font-semibold text-ink">MLOG</strong> conecta empresas a motoristas e ajudantes em toda a Bahia. Por diária ou por viagem.</p>
+          <h1>Gente certa para a sua <span className="text-[#c24e00]">empresa</span>.<br />Mais trabalho para o <span className="text-[#c24e00]">profissional</span>.</h1>
+          <p className="lead">A <strong className="font-semibold text-ink">MLOG</strong> conecta empresas a motoristas, ajudantes, auxiliares de logística e de serviços gerais em toda a Bahia.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/criar-conta?perfil=empresa" className="btn-main">Quero contratar</Link>
             <Link href="/criar-conta?perfil=profissional" className="btn-line">Quero trabalhar</Link>
@@ -37,9 +37,9 @@ export default function Home() {
       <section className="wrap band">
         <h2>Como funciona</h2>
         <Steps items={[
-          [ClipboardList, "A empresa publica", "Informa o local, as datas, o veículo e o valor."],
-          [Smartphone, "O motorista vê", `A oferta chega ao ${APP_NAME}, no celular.`],
-          [Handshake, "Os dois combinam", "O motorista se candidata e a empresa escolhe."],
+          [ClipboardList, "A empresa publica", "Informa o local, as datas, a função e o valor."],
+          [Smartphone, "O profissional vê", `A oferta chega ao ${APP_NAME}, no celular.`],
+          [Handshake, "Os dois combinam", "O profissional se candidata e a empresa escolhe."],
           [PackageCheck, "O serviço é feito", "Tudo fica registrado, com comprovante."],
         ]} />
       </section>
@@ -47,7 +47,7 @@ export default function Home() {
       <section className="wrap grid gap-6 md:grid-cols-2">
         {([
           ["Para empresas", ["Profissionais com documentos analisados", "Taxa mostrada antes de contratar", "Extrato e comprovante de cada serviço"], "/para-empresas"],
-          ["Para motoristas e ajudantes", ["Local, datas e valor antes de aceitar", "Você escolhe o que quer fazer", "Seus ganhos sempre à vista"], "/para-profissionais"],
+          ["Para profissionais", ["Local, datas e valor antes de aceitar", "Você escolhe o que quer fazer", "Seus ganhos sempre à vista"], "/para-profissionais"],
         ] as const).map(([title, items, href]) => (
           <div key={href} className="flex flex-col items-start rounded-3xl border border-[#e6e6e6] p-7 md:p-10">
             <h2 className="md:text-3xl!">{title}</h2><Checks items={[...items]} />
@@ -68,8 +68,8 @@ export default function Home() {
       <Faq title="Dúvidas comuns" items={[
         ["A plataforma já está funcionando?", "Estamos preparando a abertura. Você já pode criar sua conta e enviar o cadastro para análise."],
         ["Onde a MLOG atende?", "Em toda a Bahia, na capital e no interior. A oferta de profissionais depende dos cadastros em cada cidade."],
-        ["Quem define o valor do serviço?", "A empresa informa o valor ao publicar, respeitando o mínimo definido pela MLOG. O motorista vê esse valor antes de aceitar."],
-        ["Como a MLOG é remunerada?", "Por uma taxa administrativa paga pela empresa, mostrada separada do valor do motorista."],
+        ["Quem define o valor do serviço?", "A empresa informa o valor ao publicar, respeitando o mínimo definido pela MLOG. O profissional vê esse valor antes de aceitar."],
+        ["Como a MLOG é remunerada?", "Por uma taxa administrativa paga pela empresa, mostrada separada do valor do profissional."],
       ]} />
       <Closing title="Comece pelo seu cadastro" href="/criar-conta" button="Criar conta" />
     </>

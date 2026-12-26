@@ -6,7 +6,7 @@ import { Logo } from "./logo";
 
 const links = [
   ["/para-empresas", "Para empresas"],
-  ["/para-profissionais", "Para motoristas"],
+  ["/para-profissionais", "Para profissionais"],
   ["/sobre", "Sobre nós"],
   ["/contato", "Contato"],
 ] as const;

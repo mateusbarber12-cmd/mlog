@@ -9,7 +9,7 @@ type Dashboard = {
   finance: null | { gross_cents: number; fee_cents: number; credit_cents: number; pending_cents: number; months: Month[] };
 };
 const statuses = [
-  ["available", "Disponível"], ["negotiating", "Em negociação"], ["professional_selected", "Motorista selecionado"],
+  ["available", "Disponível"], ["negotiating", "Em negociação"], ["professional_selected", "Profissional selecionado"],
   ["awaiting_pickup", "Aguardando coleta"], ["in_progress", "Em andamento"], ["delivered", "Entregue"],
   ["awaiting_payment", "Aguardando pagamento"], ["paid", "Pago"], ["cancelled", "Cancelado"],
 ] as const;

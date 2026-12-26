@@ -4,15 +4,15 @@ import Link from "next/link";
 import caminhao from "@/assets/caminhao.jpg";
 import { Closing, Faq, Photo, Steps } from "@/components/site-blocks";
 
-export const metadata: Metadata = { title: "Contratar motorista e ajudante na Bahia", description: "Publique o serviço, por diária ou por viagem, e escolha motoristas e ajudantes em toda a Bahia." };
+export const metadata: Metadata = { title: "Contratar motorista e auxiliar na Bahia", description: "Publique o serviço e escolha motoristas, ajudantes, auxiliares de logística e de serviços gerais em toda a Bahia." };
 
 export default function Page() {
   return (
     <>
       <section className="wrap grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2">
         <div>
-          <h1>Seu caminhão não para por falta de motorista</h1>
-          <p className="lead">Publique o serviço e escolha entre os motoristas e ajudantes interessados.</p>
+          <h1>Sua operação não para por falta de gente</h1>
+          <p className="lead">Publique o serviço e escolha entre os interessados: motoristas, ajudantes, auxiliares de logística e de serviços gerais.</p>
           <Link href="/criar-conta?perfil=empresa" className="btn-main mt-8">Quero contratar</Link>
         </div>
         <Photo src={caminhao} alt="Caminhão em uma estrada" />
@@ -21,7 +21,7 @@ export default function Page() {
         <h2>Como sua empresa contrata</h2>
         <Steps items={[
           [UserPlus, "Cadastro", "Envie os dados da empresa para análise."],
-          [ClipboardList, "Publicação", "Descreva o local, as datas, o veículo e o valor."],
+          [ClipboardList, "Publicação", "Descreva o local, as datas, a função e o valor."],
           [UserCheck, "Escolha", "Compare os interessados e selecione um."],
           [PackageCheck, "Conclusão", "Confira o comprovante, confirme e avalie."],
         ]} />
@@ -33,7 +33,7 @@ export default function Page() {
         </div>
         <div className="rounded-3xl border border-[#e6e6e6] p-7 md:p-9">
           <dl>
-            <div className="flex justify-between gap-4 py-3"><dt className="text-muted">Valor do motorista</dt><dd className="tabular-nums">R$ 500,00</dd></div>
+            <div className="flex justify-between gap-4 py-3"><dt className="text-muted">Valor do profissional</dt><dd className="tabular-nums">R$ 500,00</dd></div>
             <div className="flex justify-between gap-4 py-3"><dt className="text-muted">Taxa MLOG</dt><dd className="tabular-nums">R$ 50,00</dd></div>
             <div className="mt-2 flex justify-between gap-4 border-t border-[#e6e6e6] pt-5 text-2xl font-semibold"><dt>Total</dt><dd className="tabular-nums">R$ 550,00</dd></div>
           </dl>
@@ -41,9 +41,9 @@ export default function Page() {
         </div>
       </section>
       <Faq title="Dúvidas de empresas" items={[
-        ["Que tipo de serviço posso pedir?", "Motorista por diária ou por viagem para dirigir o veículo da sua empresa, ajudante por diária e frete com veículo do motorista. As modalidades disponíveis são confirmadas no cadastro."],
-        ["Outras empresas veem meus serviços e valores?", "Não. Cada empresa acessa só os próprios serviços. As ofertas abertas aparecem apenas para motoristas compatíveis."],
-        ["Como os motoristas são avaliados?", "A MLOG confere os documentos no cadastro. Depois de cada serviço, a empresa pode avaliar o motorista."],
+        ["Que tipo de serviço posso pedir?", "Motorista por diária ou por viagem para dirigir o veículo da sua empresa, ajudante, auxiliar de logística e auxiliar de serviços gerais por diária, e frete com veículo do motorista. As modalidades disponíveis são confirmadas no cadastro."],
+        ["Outras empresas veem meus serviços e valores?", "Não. Cada empresa acessa só os próprios serviços. As ofertas abertas aparecem apenas para profissionais compatíveis."],
+        ["Como os profissionais são avaliados?", "A MLOG confere os documentos no cadastro. Depois de cada serviço, a empresa pode avaliar o profissional."],
       ]} />
       <Closing title="Encontre quem vai fazer o seu próximo serviço" href="/criar-conta?perfil=empresa" button="Quero contratar" />
     </>

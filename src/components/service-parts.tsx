@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { dateTime, money } from "@/lib/format";
-import { serviceStatus } from "@/lib/service-status";
+import { serviceStatus, statusLabel } from "@/lib/service-status";
 import { createClient } from "@/lib/supabase/server";
 
 export type ServiceCard = { id: string; code: number; status: string; late: boolean; modality: string; kind: string; unit: "per_day" | "per_service"; company: string; origin: string; origin_city: string; destination: string | null; destination_city: string | null; starts_at: string; due_at: string; vehicle_type: string | null; cnh: string | null; weight_kg: number | null; volume_m3: number | null; unit_price_cents: number; units: number; value_cents: number; notes: string | null; professional?: string | null; application?: string | null };
 export const route = (s: Pick<ServiceCard, "origin_city" | "destination_city">) => (s.destination_city ? `${s.origin_city} para ${s.destination_city}` : s.origin_city);
 export const priceText = (s: Pick<ServiceCard, "unit" | "units" | "unit_price_cents">) => (s.unit === "per_day" ? `${s.units} ${s.units === 1 ? "diária" : "diárias"} de ${money(s.unit_price_cents)}` : "Valor da viagem");
-export function StatusBadge({ status, late }: { status: string; late?: boolean }) {
+export function StatusBadge({ status, unit, late }: { status: string; unit?: string; late?: boolean }) {
   const tone = status === "cancelled" ? "bg-red-100 text-red-950" : ["awaiting_payment", "paid"].includes(status) ? "bg-green-100 text-green-950" : "bg-amber-100 text-amber-950";
-  return <span className="inline-flex flex-wrap gap-2"><span className={`rounded px-2 py-0.5 text-sm font-semibold ${tone}`}>{serviceStatus[status]}</span>{late && <span className="rounded bg-red-800 px-2 py-0.5 text-sm font-semibold text-white">Em atraso</span>}</span>;
+  return <span className="inline-flex flex-wrap gap-2"><span className={`rounded px-2 py-0.5 text-sm font-semibold ${tone}`}>{statusLabel(status, unit)}</span>{late && <span className="rounded bg-red-800 px-2 py-0.5 text-sm font-semibold text-white">Em atraso</span>}</span>;
 }
 export type ListQuery = { grupo?: string; situacao?: string; busca?: string; cidade?: string; de?: string; ate?: string; atraso?: string; pagina?: string };
 const date = (v?: string) => (v && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) && new Date(v).toISOString().startsWith(v) ? v : null);
@@ -32,7 +32,7 @@ export async function ServiceList({ base, query, showCompany, filters }: { base:
       {filters && (
         <form className="mt-4 grid items-end gap-3 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
           <input type="hidden" name="grupo" value={query.grupo ?? ""} />
-          <div><label className="label" htmlFor="busca">Empresa, motorista ou número</label><input id="busca" name="busca" defaultValue={query.busca} className="field" /></div>
+          <div><label className="label" htmlFor="busca">Empresa, profissional ou número</label><input id="busca" name="busca" defaultValue={query.busca} className="field" /></div>
           <div><label className="label" htmlFor="cidade">Cidade</label><select id="cidade" name="cidade" defaultValue={query.cidade} className="field"><option value="">Todas</option>{regions.data!.map((r) => <option key={r.id} value={r.id}>{r.city}</option>)}</select></div>
           <div><label className="label" htmlFor="situacao">Situação</label><select id="situacao" name="situacao" defaultValue={status ?? ""} className="field"><option value="">Todas do grupo</option>{Object.entries(serviceStatus).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
           <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="atraso" value="1" defaultChecked={query.atraso === "1"} className="size-5 accent-brand-dark" />Só em atraso</label>
@@ -45,7 +45,7 @@ export async function ServiceList({ base, query, showCompany, filters }: { base:
       <ul className="mt-4 grid gap-3">
         {rows.slice(0, 20).map((s) => (
           <li key={s.id}><Link href={`${base}/${s.id}`} className="block bg-white p-5 hover:outline-2 hover:outline-ink">
-            <span className="flex flex-wrap items-start justify-between gap-2"><span className="text-lg font-semibold">Nº {s.code}: {route(s)}</span><StatusBadge status={s.status} late={s.late} /></span>
+            <span className="flex flex-wrap items-start justify-between gap-2"><span className="text-lg font-semibold">Nº {s.code}: {route(s)}</span><StatusBadge status={s.status} unit={s.unit} late={s.late} /></span>
             <span className="mt-1 block">{s.modality} · {dateTime(s.starts_at)}</span>
             <span className="mt-1 block text-muted">{[showCompany && s.company, s.professional ?? "Sem profissional", money(s.value_cents)].filter(Boolean).join(" · ")}</span></Link></li>
         ))}

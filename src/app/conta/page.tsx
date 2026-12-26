@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     <>
       <h1 className="text-3xl">Complete seu cadastro</h1>
       <nav aria-label="Tipo de cadastro" className="mt-5 flex gap-1">
-        {[["empresa", "Empresa"], ["profissional", "Motorista ou ajudante"]].map(([v, label]) => <Link key={v} href={`?perfil=${v}`} aria-current={kind === v ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
+        {[["empresa", "Empresa"], ["profissional", "Profissional"]].map(([v, label]) => <Link key={v} href={`?perfil=${v}`} aria-current={kind === v ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
       </nav>
       {kind === "empresa" ? <Card title="Dados da empresa"><CompanyForm button="Enviar para análise" /></Card>
         : kind === "profissional" ? <Card title="Seus dados" intro="Depois de salvar, você envia os documentos."><ProfessionalForm button="Salvar e continuar" /></Card>

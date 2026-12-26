@@ -27,7 +27,7 @@ export function PublishForm({ companyId, companies, modalities, vehicleTypes, re
       {!daily && <><Input name="weight" label="Peso em kg (opcional)" inputMode="decimal" /><Input name="volume" label="Volume em m³ (opcional)" inputMode="decimal" /></>}
       {daily && <Input name="units" label="Quantidade de diárias" inputMode="numeric" defaultValue="1" required />}
       <Input name="price" label={daily ? "Valor de cada diária (R$)" : "Valor para o profissional (R$)"} inputMode="decimal" required hint="A taxa da MLOG é somada a este valor." />
-      <div className="sm:col-span-2 lg:col-span-3"><label className="label" htmlFor="notes">Observações (opcional)</label><textarea id="notes" name="notes" rows={3} maxLength={1000} className="field" /></div>
+      <div className="sm:col-span-2 lg:col-span-3"><label className="label" htmlFor="notes">{helper ? "O que será feito" : "Observações (opcional)"}</label><textarea id="notes" name="notes" required={helper} rows={3} maxLength={1000} className="field" /></div>
     </ActionForm>
   );
 }

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(107);
+select plan(112);
 grant usage on schema extensions to authenticated;
 set local session_replication_role = replica;
 delete from reconciliation_items; delete from reconciliations; delete from payments; delete from payout_services; delete from ledger_entries; delete from ledger_transactions; delete from ledger_accounts where company_id is not null or professional_id is not null;
@@ -174,5 +174,16 @@ select is((report(current_date - 5, current_date + 5, 'a0000000-0000-0000-0000-0
 select throws_ok($$ select report(current_date, current_date) $$, '42501', null, 'empresa não vê o geral');
 select throws_ok($$ select report(current_date, current_date, 'b0000000-0000-0000-0000-000000000000') $$, '42501', null, 'nem o de outra');
 select is((select count(*)::int from payments) + (select count(*)::int from reconciliation_items) + (select count(*)::int from payout_services), 0, 'empresa não lê a conciliação');
+reset role;
+insert into professionals (id, kinds, full_name, cpf, status) values ('e0000000-0000-0000-0000-000000000000', '{logistics}', 'Auxiliar', '15350946056', 'approved');
+insert into professional_regions select 'e0000000-0000-0000-0000-000000000000', reg from ref;
+create function pg_temp.why(k public.professional_kind) returns text language sql as $$
+  select private.eligibility(s, p) from professionals p, service_modalities m, (select * from services limit 1) s0, lateral (select (jsonb_populate_record(s0::public.services, jsonb_build_object('modality_id', m.id, 'origin_region_id', (select reg from ref), 'vehicle_type_id', null, 'professional_id', null))).*) s
+  where p.id = 'e0000000-0000-0000-0000-000000000000' and m.worker_kind = k and m.unit = 'per_day' $$;
+select is(pg_temp.why('logistics'), null, 'auxiliar de logística atende, sem CNH');
+select is(pg_temp.why('general_services'), 'wrong_kind', 'mas não serviços gerais');
+select is(pg_temp.why('driver'), 'wrong_kind', 'nem motorista');
+select throws_ok($$ insert into service_modalities (name, kind, worker_kind, unit, requires_rntrc, requires_ciot) values ('x', 'driver_daily', 'logistics', 'per_day', false, false) $$, '23514', null, 'dirigir exige motorista');
+select is((select count(*)::int from document_types where required and kinds @> '{logistics,general_services}'), 3, 'documentos dos auxiliares');
 select * from finish();
 rollback;

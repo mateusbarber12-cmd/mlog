@@ -1,8 +1,10 @@
 import type { StaticImageData } from "next/image";
+import ajudante from "@/assets/ajudante.jpg";
 import caminhao from "@/assets/caminhao.jpg";
 import carga from "@/assets/carga.jpg";
 import deposito from "@/assets/deposito.jpg";
 import profissional from "@/assets/profissional.jpg";
+import servicosGerais from "@/assets/servicos-gerais.jpg";
 
 /** Páginas públicas de cada serviço, usadas também no rodapé e no sitemap. */
 export type SiteService = { slug: string; name: string; title: string; description: string; heading: string; lead: string; photo: StaticImageData; photoAlt: string; tasks: string[]; inform: string[]; faq: [string, string][] };
@@ -28,10 +30,26 @@ export const siteServices: SiteService[] = [
     faq: [["Como sei que a entrega foi feita?", "O motorista registra a entrega com comprovante, e sua empresa confere antes de confirmar o serviço."], taxa, onde],
   },
   {
-    slug: "ajudante-por-diaria", name: "Ajudante por diária", title: "Ajudante por diária na Bahia", photo: deposito, photoAlt: "Corredor de um depósito com mercadorias",
+    slug: "auxiliar-de-logistica", name: "Auxiliar de logística", title: "Auxiliar de logística por diária na Bahia", photo: deposito, photoAlt: "Corredor de um depósito com mercadorias",
+    description: "Contrate auxiliar de logística ou de depósito por diária para separar, conferir, carregar e descarregar mercadoria na Bahia.",
+    heading: "Auxiliar de logística para o seu depósito", lead: "Quem recebe, separa, confere e movimenta a mercadoria. Também conhecido como auxiliar de depósito.",
+    tasks: ["Separação e conferência de pedidos", "Carga e descarga", "Recebimento e organização do estoque", "Embalagem e expedição"],
+    inform: ["Cidade e endereço", "Quantidade de dias e horário", "O que será feito e o peso dos volumes", "Valor da diária"],
+    faq: [["É a mesma coisa que auxiliar de depósito?", "Na prática, sim. Usamos auxiliar de logística porque inclui o depósito e também a carga, a descarga e a expedição."], ["Inclui operar empilhadeira?", "Não. Operar empilhadeira exige treinamento e habilitação específicos."], taxa, onde],
+  },
+  {
+    slug: "auxiliar-de-servicos-gerais", name: "Auxiliar de serviços gerais", title: "Auxiliar de serviços gerais na Bahia", photo: servicosGerais, photoAlt: "Mão com luva segurando um borrifador de limpeza",
+    description: "Contrate auxiliar de serviços gerais por diária para limpeza, organização e apoio na sua empresa, em toda a Bahia.",
+    heading: "Auxiliar de serviços gerais por diária", lead: "Apoio para manter o ambiente da sua empresa limpo, organizado e funcionando.",
+    tasks: ["Limpeza de lojas, escritórios e galpões", "Organização de ambientes", "Apoio em eventos e mudanças", "Cobertura de faltas e férias"],
+    inform: ["Cidade e endereço", "Quantidade de dias e horário", "O que será feito em cada dia", "Valor da diária"],
+    faq: [["Quem fornece os produtos e equipamentos?", "Sua empresa. Informe na publicação o que estará disponível no local."], ["Inclui elétrica ou trabalho em altura?", "Não. Essas atividades exigem treinamento e habilitação específicos."], taxa, onde],
+  },
+  {
+    slug: "ajudante-por-diaria", name: "Ajudante por diária", title: "Ajudante por diária na Bahia", photo: ajudante, photoAlt: "Caixas de vários tamanhos dentro de uma van de entregas",
     description: "Contrate ajudantes por diária para apoiar entregas e operações em qualquer cidade da Bahia.",
     heading: "Ajudante por diária quando você precisar", lead: "Reforce a equipe pelo número de dias que a operação pedir, sem complicar o seu planejamento.",
-    tasks: ["Apoio ao motorista nas entregas", "Separação e organização de mercadorias", "Reforço em dias de pico", "Apoio em mudanças e eventos"],
+    tasks: ["Apoio ao motorista nas entregas", "Carga e descarga nos clientes", "Reforço em dias de pico", "Apoio em mudanças e eventos"],
     inform: ["Cidade e endereço", "Quantidade de dias e horário", "O que será feito", "Valor da diária"],
     faq: [["Preciso de mais de um ajudante. Como faço?", "Publique um serviço para cada ajudante. Assim cada um tem o próprio registro e valor."], taxa, onde],
   },

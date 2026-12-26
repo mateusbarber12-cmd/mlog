@@ -96,7 +96,7 @@ test("contato do site chega ao painel e muda de situação", async ({ page }) =>
   await page.getByRole("button", { name: "Enviar contato" }).click();
   await expect(page.getByText("Informe seu nome.")).toBeVisible();
   await page.getByLabel("Nome", { exact: true }).fill("Pessoa de teste");
-  await page.getByLabel("Empresa", { exact: true }).fill(company);
+  await page.getByRole("textbox", { name: "Empresa", exact: true }).fill(company);
   await page.getByLabel("Telefone com DDD").fill("(71) 99999-0000");
   await page.getByLabel("E-mail").fill(`${crypto.randomUUID()}@teste.local`);
   await page.getByRole("button", { name: "Enviar contato" }).click();
@@ -262,6 +262,8 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   test.setTimeout(60_000);
   const email = await register(page, request, "profissional");
   const name = `Motorista Teste ${crypto.randomUUID().slice(0, 8)}`, cpf = newCpf();
+  await expect(page.getByLabel("Número da CNH")).toBeHidden();
+  await page.locator("#kind-driver").check();
   for (const [k, v] of Object.entries({ "Nome completo": name, CPF: cpf, "CNPJ ou MEI": newCnpj(), "Telefone com DDD": "71999990000", "E-mail de contato": "m@teste.local", "Cidade onde mora": "Salvador", "Número da CNH": "12345678900", "Validade da CNH": "2099-12-31" })) await page.getByLabel(k, { exact: true }).fill(v);
   await page.getByLabel("Categoria").selectOption("E");
   await page.getByRole("button", { name: "Salvar e continuar" }).click();
@@ -463,7 +465,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await page.getByRole("link", { name: /Você foi escolhido/ }).click();
   await page.getByRole("button", { name: "Aceitar serviço" }).click();
   await page.getByRole("button", { name: "Registrar início" }).click();
-  await expect(page.getByRole("heading", { name: "Registrar entrega" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Concluir serviço" })).toBeVisible();
   await expect(page.getByText("Taxa MLOG")).toHaveCount(0);
   await page.getByLabel(/Comprovante \(PDF/).setInputFiles({ name: "p.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 comprovante") });
   await page.getByLabel("Quem recebeu ou acompanhou").fill("Fulano de Teste");
@@ -489,7 +491,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await page.getByRole("link", { name: "Serviços", exact: true }).click();
   await page.getByRole("link", { name: "Encerrados" }).click();
   await expect(page.getByRole("link", { name: "Encerrados" })).toHaveAttribute("aria-current", "page");
-  await page.getByLabel("Empresa, motorista ou número").fill(driver);
+  await page.getByLabel("Empresa, profissional ou número").fill(driver);
   await page.getByRole("button", { name: "Filtrar" }).click();
   await page.getByRole("link", { name: new RegExp(driver) }).click();
   await expect(page.getByRole("button", { name: "Liberar valor" })).toHaveCount(0);
@@ -581,19 +583,37 @@ test("lê extratos de banco em OFX e CSV", () => {
   expect("lines" in twice && new Set(twice.lines.map((l) => l.id)).size).toBe(2);
 });
 
+test("auxiliar se cadastra sem CNH e vê só as ofertas da função dele", async ({ page, request }) => {
+  const email = await register(page, request, "profissional"), name = `Auxiliar Teste ${crypto.randomUUID().slice(0, 8)}`, cid = crypto.randomUUID();
+  await page.locator("#kind-general_services").check();
+  for (const [k, v] of Object.entries({ "Nome completo": name, CPF: newCpf(), "CNPJ ou MEI": newCnpj(), "Telefone com DDD": "71999990000", "E-mail de contato": "a@teste.local", "Cidade onde mora": "Salvador" })) await page.getByLabel(k, { exact: true }).fill(v);
+  await page.getByRole("button", { name: "Salvar e continuar" }).click();
+  await expect(page.getByText("Documento com foto: falta enviar")).toBeVisible();
+  await expect(page.getByText("CNH: falta enviar")).toHaveCount(0);
+  await noOverflow(page);
+  const offer = (city: string, modality: string) => `insert into services (company_id, modality_id, origin, origin_region_id, starts_at, due_at, unit_price_cents, units, notes) select '${cid}', m.id, 'Rua ${modality} ${cid.slice(0, 8)}', r.id, now() + interval '2 days', now() + interval '3 days', 10000, 1, 'Teste' from service_modalities m, regions r where m.worker_kind = '${modality}' and r.city = '${city}';`;
+  sql(`insert into companies (id, legal_name, cnpj, status) values ('${cid}', 'Empresa Auxiliar Teste', '${newCnpj()}', 'approved');
+    update professionals set status = 'approved' where full_name = '${name}'; insert into professional_regions select p.id, r.id from professionals p, regions r where p.full_name = '${name}' and r.city = 'Itacaré'; ${offer("Itacaré", "general_services")} ${offer("Itacaré", "logistics")}`);
+  await page.goto("/conta/ofertas");
+  await expect(page.getByText(`Rua general_services ${cid.slice(0, 8)}`)).toBeVisible();
+  await expect(page.getByText(`Rua logistics ${cid.slice(0, 8)}`)).toHaveCount(0);
+  expect(email).toContain("profissional");
+});
+
 test("empresa sem crédito não publica e cancelamento devolve a reserva", async ({ page }) => {
   const email = await user(), cid = crypto.randomUUID();
   sql(`insert into companies (id, legal_name, cnpj, status) values ('${cid}', 'Sem Crédito Teste', '${newCnpj()}', 'approved'); insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${email}';`);
   const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
   await switchTo(page, email);
   await page.goto("/conta/servicos/novo");
-  await page.getByLabel("Modalidade").selectOption({ label: "Ajudante por diária" });
+  await page.getByLabel("Modalidade").selectOption({ label: "Auxiliar de logística por diária" });
   await expect(page.getByLabel("Tipo de veículo")).toHaveCount(0);
   await page.getByLabel("Local de trabalho").fill("Rua Teste, 10");
   await page.getByLabel("Cidade").selectOption({ label: "Salvador/BA" });
   await page.getByLabel("Início").fill(local(30));
   await page.getByLabel("Término previsto").fill(local(38));
   await page.getByLabel(/Valor de cada diária/).fill("100");
+  await page.getByLabel("O que será feito").fill("Separar e conferir pedidos");
   await page.getByRole("button", { name: "Publicar serviço" }).click();
   await expect(page.getByText("Saldo insuficiente")).toBeVisible();
   sql(`update companies set credit_limit_cents = 20000 where id = '${cid}'`);

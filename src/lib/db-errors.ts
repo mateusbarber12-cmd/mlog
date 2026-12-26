@@ -1,6 +1,6 @@
 import type { FormState } from "./parse";
 
-const fields: Record<string, string> = { legal_name: "a razão social", contact_name: "o responsável", phone: "o telefone", email: "o e-mail", postal_code: "o CEP", street: "a rua", street_number: "o número", district: "o bairro", city: "a cidade", state: "a UF", full_name: "o nome", kinds: "se você é motorista, ajudante ou os dois", holder: "o nome do titular", file: "o arquivo", reason: "o texto, com 5 a 500 letras", origin: "o local de início", destination: "o destino e a cidade", receiver: "quem recebeu ou acompanhou o serviço", rating: "a nota, de 1 a 5", invoice_number: "o número da nota fiscal" };
+const fields: Record<string, string> = { legal_name: "a razão social", contact_name: "o responsável", phone: "o telefone", email: "o e-mail", postal_code: "o CEP", street: "a rua", street_number: "o número", district: "o bairro", city: "a cidade", state: "a UF", full_name: "o nome", kinds: "o que você faz", holder: "o nome do titular", file: "o arquivo", reason: "o texto, com 5 a 500 letras", origin: "o local de início", destination: "o destino e a cidade", receiver: "quem recebeu ou acompanhou o serviço", rating: "a nota, de 1 a 5", invoice_number: "o número da nota fiscal" };
 const messages: Record<string, string> = {
   invalid_cnpj: "CNPJ inválido. Confira os caracteres.", cnpj_taken: "Este CNPJ já está cadastrado. Fale com a MLOG para receber acesso.",
   invalid_cpf: "CPF inválido. Confira os números.", cpf_taken: "Este CPF já está cadastrado. Fale com a MLOG para receber acesso.",
@@ -18,7 +18,7 @@ const messages: Record<string, string> = {
   offer_declined: "Esta pessoa já recusou o serviço.", offer_expired: "O horário de início já passou.", too_early_start: "O início só pode ser registrado a partir de 12 horas antes do horário combinado.", missing_ciot: "A MLOG precisa registrar o CIOT antes do início.",
   invalid_ciot: "Informe o CIOT só com números, de 12 a 16 dígitos.", too_early: "O prazo de liberação ainda não terminou.", missing_invoice: "Falta a nota fiscal do profissional.",
   own_access: "Você não pode mudar o próprio acesso.", has_profile: "Esta conta já é de uma empresa ou profissional. Use outro e-mail.",
-  missing_account: "O motorista ainda não informou a conta para recebimento.", payout_changed: "A lista de valores mudou. Atualize a página e confira de novo.", missing_reference: "Informe a identificação do comprovante.",
+  missing_account: "O profissional ainda não informou a conta para recebimento.", payout_changed: "A lista de valores mudou. Atualize a página e confira de novo.", missing_reference: "Informe a identificação do comprovante.",
   invalid_file: "O arquivo precisa ter de 1 a 5.000 movimentações.", nothing_new: "Todas as linhas deste arquivo já foram importadas.", match_changed: "Este registro não está mais disponível. Atualize a página.", reconciled: "Este lançamento já foi conciliado. Desfaça a conciliação antes de estornar.",
   too_long: "Algum campo passou de 200 letras.",
 };

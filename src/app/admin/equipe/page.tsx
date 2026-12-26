@@ -17,7 +17,7 @@ export default async function Page() {
       <h1 className="text-3xl">Equipe</h1>
       <Card title="Dar acesso" intro="A pessoa precisa antes criar uma conta no site e confirmar o e-mail. Se ela já for da equipe, o papel é trocado.">
         <ActionForm action={setRole} button="Salvar acesso" resetOnOk className="grid gap-4 sm:grid-cols-2"><Input name="email" label="E-mail da conta" type="email" required /><Select name="role" label="Papel" empty="Escolha" required options={roles} /></ActionForm>
-        <ul className="mt-5 list-disc space-y-1 pl-5 text-muted"><li>Administrador: vê e altera tudo, menos a chave Pix dos motoristas.</li><li>Operação: cadastros, serviços e contatos. Não vê taxas nem caixa.</li><li>Financeiro: créditos, repasses, conciliação e relatórios. Vê a chave Pix.</li></ul>
+        <ul className="mt-5 list-disc space-y-1 pl-5 text-muted"><li>Administrador: vê e altera tudo, menos a chave Pix dos profissionais.</li><li>Operação: cadastros, serviços e contatos. Não vê taxas nem caixa.</li><li>Financeiro: créditos, repasses, conciliação e relatórios. Vê a chave Pix.</li></ul>
       </Card>
       <Card title="Quem tem acesso">
         <ul className="divide-y divide-line">{(data as Member[]).map((m) => (

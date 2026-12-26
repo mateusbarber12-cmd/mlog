@@ -27,7 +27,7 @@ export default async function Page() {
           <section key={p.id} aria-label={p.name} className="mt-4 bg-white p-5 sm:p-6">
             <h2 className="text-2xl"><Link href={`/admin/financeiro/profissional/${p.id}`} className="underline">{p.name}</Link></h2>
             <p className="mt-1">Liberado: <strong>{money(p.balances.professional_payable ?? 0)}</strong>{blocked > 0 && `. Bloqueado: ${money(blocked)}`}</p>
-            {p.masked ? <p className="mt-1">Conta de {p.holder}: Pix {p.masked}</p> : <p className="mt-1 font-medium text-red-800">O motorista ainda não informou a conta para recebimento.</p>}
+            {p.masked ? <p className="mt-1">Conta de {p.holder}: Pix {p.masked}</p> : <p className="mt-1 font-medium text-red-800">O profissional ainda não informou a conta para recebimento.</p>}
             {p.masked && roles.includes("finance") && <ActionForm action={revealAccount} button="Ver chave Pix" className="hidden"><input type="hidden" name="id" value={p.id} /></ActionForm>}
             {p.masked && (
               <ActionForm action={recordPayout} button="Registrar repasse" className="mt-4 grid gap-4 sm:grid-cols-2">

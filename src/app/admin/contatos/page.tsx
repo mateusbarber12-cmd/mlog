@@ -4,7 +4,7 @@ import { dateTime, phone } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { updateContact } from "./actions";
 
-const kinds: Record<string, string> = { company: "Empresa", driver: "Motorista", helper: "Ajudante", other: "Outro" };
+const kinds: Record<string, string> = { company: "Empresa", driver: "Motorista", helper: "Ajudante ou auxiliar", other: "Outro" };
 const statuses = { new: "Novos", in_progress: "Em atendimento", closed: "Encerrados" } as const;
 type Status = keyof typeof statuses;
 const PAGE = 20;
