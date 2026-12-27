@@ -9,6 +9,9 @@ import { Card, Input, Select } from "./fields";
 import { Facts } from "./registration";
 import { priceText, Progress, route, StatusBadge, stopsText, type ServiceCard } from "./service-parts";
 import { UploadForm } from "./upload-form";
+import { OperationTag, Reveal, Simulator, Tag } from "./wallet";
+import { openDispute, resolveDispute, retryOperation } from "@/lib/wallet-actions";
+import { moneyStages, type ServiceMoney } from "@/lib/wallet";
 
 type Detail = Omit<ServiceCard, "professional"> & {
   company_id: string; professional_id: string | null; invoice: string | null; fee_cents: number | null; total_cents: number | null; free_cancel_hours: number; late_cancel_bp: number | null; release_days: number; requires_invoice: boolean;
@@ -25,10 +28,11 @@ export const score = (c: { rating: number | null; done: number }) => (c.rating ?
 export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }) {
   if (!z.uuid().safeParse(id).success) notFound();
   const db = await createClient();
-  const { data, error } = await db.rpc("service_view", { p_id: id });
+  const [{ data, error }, cash] = await Promise.all([db.rpc("service_view", { p_id: id }), db.rpc("service_money", { p_id: id })]);
   if (error) throw error;
+  if (cash.error) throw cash.error;
   if (!data) notFound();
-  const s = data as Detail, company = roles.includes("company"), professional = roles.includes("professional"), ops = roles.includes("operations") || roles.includes("admin"), finance = roles.includes("finance") || roles.includes("admin");
+  const m = cash.data as ServiceMoney, disputed = !!m.dispute && !m.dispute.resolution, s = data as Detail, company = roles.includes("company"), professional = roles.includes("professional"), ops = roles.includes("operations") || roles.includes("admin"), finance = roles.includes("finance") || roles.includes("admin");
   const hid = <input type="hidden" name="id" value={id} />;
   const open = s.status === "available" || s.status === "negotiating", active = ["awaiting_pickup", "in_progress", "delivered"].includes(s.status), settled = s.status === "awaiting_payment" || s.status === "paid";
   const canCancel = (company && (open || s.status === "professional_selected" || s.status === "awaiting_pickup")) || (ops && (open || s.status === "professional_selected" || active));
@@ -53,9 +57,12 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center underline">Desistir do serviço</summary><ActionForm action={leaveService} button="Confirmar desistência" className="grid max-w-md gap-3">{hid}<Input id="leave" name="reason" label="Motivo (a empresa vai ver)" required minLength={5} maxLength={500} /></ActionForm></details>
         </Card>)}
       {professional && (s.status === "in_progress" || s.status === "delivered") && <Card title={s.status === "in_progress" ? s.unit === "per_day" ? "Concluir serviço" : "Registrar entrega" : "Enviar outro comprovante"} intro={s.unit === "per_day" ? "Envie a folha de diárias assinada ou outro comprovante." : "Envie a foto do canhoto ou do documento assinado."}><UploadForm id="proof" target={{ serviceId: id }} label="Comprovante" receiver button={s.status === "in_progress" ? "Concluir serviço" : "Enviar comprovante"} /></Card>}
-      {(company || ops) && s.status === "delivered" && (
-        <Card title="Confirmar serviço" intro={company ? "Confira o comprovante antes. A confirmação registra o valor do profissional e não pode ser desfeita." : "Use quando a empresa não responder. O motivo fica no histórico."}>
-          <ActionForm action={confirmDelivery} button="Confirmar serviço" className="grid max-w-md gap-4">{hid}{company && <Select name="rating" label="Nota para o profissional" empty="Escolha" options={[5, 4, 3, 2, 1].map((v) => ({ value: v, label: `${v} ${["", "Muito ruim", "Ruim", "Regular", "Bom", "Muito bom"][v]}` }))} />}<Input name="comment" label={company ? "Comentário (opcional)" : "Motivo da confirmação pela MLOG"} required={!company} maxLength={500} /></ActionForm></Card>)}
+      {disputed && <Card title="Serviço em contestação" intro={`Aberta em ${dateTime(m.dispute!.at)}. O pagamento espera a decisão da Mlog.`}><p className="break-words">{m.dispute!.reason}</p>
+        {ops && <ActionForm action={resolveDispute} button="Resolver contestação" className="mt-4 grid max-w-md gap-4">{hid}<Select name="outcome" label="Decisão" empty="Escolha" required options={[{ value: "paid", label: "Confirmar o serviço e pagar o profissional" }, { value: "cancelled", label: "Cancelar e devolver o valor à empresa" }]} /><Input id="dispute-note" name="note" label="Explicação para as partes" required minLength={5} maxLength={500} /></ActionForm>}</Card>}
+      {(company || (ops && !disputed)) && s.status === "delivered" && (
+        <Card title="Confirmar serviço" intro={company ? `Confira o comprovante antes. A confirmação não pode ser desfeita.${m.confirm_by && !disputed ? ` Sem confirmação nem contestação, o serviço será confirmado em ${dateTime(m.confirm_by)}.` : ""}` : "Use quando a empresa não responder. O motivo fica no histórico."}>
+          <ActionForm action={confirmDelivery} button="Confirmar serviço" className="grid max-w-md gap-4">{hid}{company && <Select name="rating" label="Nota para o profissional" empty="Escolha" options={[5, 4, 3, 2, 1].map((v) => ({ value: v, label: `${v} ${["", "Muito ruim", "Ruim", "Regular", "Bom", "Muito bom"][v]}` }))} />}<Input name="comment" label={company ? "Comentário (opcional)" : "Motivo da confirmação pela MLOG"} required={!company} maxLength={500} /></ActionForm>
+          {company && !disputed && <Reveal label="Algo deu errado? Contestar"><ActionForm action={openDispute} button="Abrir contestação" tone="btn-line" className="grid max-w-md gap-3">{hid}<Input id="dispute" name="reason" label="O que aconteceu (o profissional vai ver)" required minLength={5} maxLength={500} /></ActionForm></Reveal>}</Card>)}
       {(professional || ops) && (s.status === "delivered" || s.status === "awaiting_payment") && !s.released && s.requires_invoice && <Card title="Nota fiscal" intro={s.invoice ? `Informada: ${s.invoice}` : "Necessária para liberar o valor."}><ActionForm action={setInvoice} button={s.invoice ? "Corrigir número" : "Salvar nota fiscal"} className="grid max-w-md gap-3">{hid}<Input name="number" label="Número da nota fiscal" required maxLength={60} /></ActionForm></Card>}
       {finance && s.status === "awaiting_payment" && !s.released && <Card title="Liberar valor" intro={`${s.requires_invoice ? (s.invoice ? `Confira a nota fiscal ${s.invoice}. ` : "Falta a nota fiscal do profissional. ") : ""}${s.release_days ? `Prazo de ${s.release_days} dias após a confirmação.` : "Sem prazo de espera."}`}>{(!s.requires_invoice || s.invoice) && <ActionForm action={releasePayment} button="Liberar valor" className="hidden">{hid}</ActionForm>}</Card>}
 
@@ -69,11 +76,13 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
         ]} />
       </Card>
       <Card title="Valores">
+        <p className="mb-4 flex flex-wrap items-center gap-2"><Tag of={moneyStages[m.stage]} />{m.test && <span className="text-muted">Conta de teste, sem dinheiro real</span>}</p>
         <dl className="max-w-md">
           <Line label={s.unit === "per_day" ? priceText(s) : "Valor do profissional"} value={money(s.value_cents)} />
           {s.fee_cents !== null && <><Line label="Taxa MLOG" value={money(s.fee_cents)} /><Line label="Total para a empresa" value={money(s.total_cents!)} strong /></>}
         </dl>
-        {settled && <p className="mt-3">{s.payment === "paid" ? "Repasse registrado." : s.released ? "Valor liberado, aguardando repasse." : "Valor confirmado, aguardando liberação."}</p>}
+        {settled && <p className="mt-3">{s.payment === "paid" ? "Pagamento concluído." : s.released ? "Valor liberado, aguardando pagamento." : "Valor confirmado, aguardando liberação."}</p>}
+        {m.operation?.finance && <div className="mt-4"><p className="flex flex-wrap items-center gap-2">Pagamento ao profissional <OperationTag status={m.operation.status} /></p>{m.operation.error && <p className="mt-1">{m.operation.error}</p>}{m.operation.status === "failed" && <ActionForm action={retryOperation} button="Tentar pagar de novo" className="hidden"><input type="hidden" name="id" value={m.operation.id} /></ActionForm>}<Simulator staff op={{ ...m.operation, environment: m.operation.environment as "simulation", kind: "payout" }} /></div>}
         {s.rating && <p className="mt-3">Avaliação da empresa: {s.rating} de 5{s.rating_comment && `. ${s.rating_comment}`}</p>}
       </Card>
       {s.proofs.length > 0 && <Card title="Comprovantes"><ul className="divide-y divide-line">{s.proofs.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-x-4 py-1"><a href={`/documentos/${p.id}`} target="_blank" className="inline-flex min-h-11 items-center underline">Abrir comprovante</a><span>{p.receiver}, {dateTime(p.at)}</span></li>)}</ul></Card>}
@@ -84,7 +93,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           {(company || professional || ops) && (active || settled) && <details><summary className="flex min-h-11 cursor-pointer items-center underline">Registrar ocorrência</summary><ActionForm action={reportOccurrence} button="Registrar" resetOnOk className="grid max-w-md gap-3">{hid}<Select name="severity" label="Gravidade" defaultValue="medium" options={Object.entries(severities).map(([value, label]) => ({ value, label }))} /><Input name="description" label="O que aconteceu" required minLength={5} maxLength={500} /></ActionForm></details>}
         </Card>) : null}
       <Card title="Histórico"><ol className="grid gap-2">{s.history.map((h, i) => <li key={i}><strong>{statusLabel(h.to, s.unit)}</strong>, {dateTime(h.at)}{h.reason && <span className="block break-words text-muted">{h.reason}</span>}</li>)}</ol></Card>
-      {canCancel && <Card title="Cancelar serviço" intro={s.late_cancel_bp ? `Depois do aceite, cancelar com menos de ${s.free_cancel_hours} horas para o início gera multa de ${percent(s.late_cancel_bp)} para a empresa. O restante volta para o crédito.` : "O valor reservado volta inteiro para o crédito da empresa."}><details><summary className="flex min-h-11 cursor-pointer items-center underline">Cancelar este serviço</summary><ActionForm action={cancelService} button="Confirmar cancelamento" className="grid max-w-md gap-3">{hid}<Input id="cancel" name="reason" label="Motivo" required minLength={5} maxLength={500} /></ActionForm></details></Card>}
+      {canCancel && <Card title="Cancelar serviço" intro={s.late_cancel_bp ? `Depois do aceite, cancelar com menos de ${s.free_cancel_hours} horas para o início gera multa de ${percent(s.late_cancel_bp)} para a empresa. O restante volta para o saldo.` : "Se houver valor reservado, ele volta inteiro para o saldo da empresa."}><details><summary className="flex min-h-11 cursor-pointer items-center underline">Cancelar este serviço</summary><ActionForm action={cancelService} button="Confirmar cancelamento" className="grid max-w-md gap-3">{hid}<Input id="cancel" name="reason" label="Motivo" required minLength={5} maxLength={500} /></ActionForm></details></Card>}
     </>
   );
 }
@@ -100,7 +109,7 @@ async function Candidates({ id }: { id: string }) {
   const applied = all.filter((c) => c.applied), others = all.filter((c) => !c.applied);
   return (
     <>
-      <Card title="Candidatos" intro={applied.length ? "Quem você escolher ainda precisa aceitar." : "Ninguém se candidatou ainda. Você também pode convidar alguém da lista abaixo."}>{list(applied, "Escolher")}</Card>
+      <Card title="Candidatos" intro={applied.length ? "Ao escolher, o valor total é reservado do saldo. A pessoa ainda precisa aceitar." : "Ninguém se candidatou ainda. Você também pode convidar alguém da lista abaixo."}>{list(applied, "Escolher")}</Card>
       <Card title="Profissionais disponíveis" intro={others.length ? "Aprovados, da região e com a habilitação pedida. Até 50 nomes." : "Nenhum outro profissional aprovado atende a este serviço agora."}>{list(others, "Convidar")}</Card>
     </>
   );

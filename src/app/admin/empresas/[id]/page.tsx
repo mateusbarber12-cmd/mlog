@@ -1,13 +1,12 @@
 import Link from "next/link";
+import { TestAccount } from "@/components/test-account";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { ActionForm } from "@/components/action-form";
-import { Card, Input } from "@/components/fields";
+import { Card } from "@/components/fields";
 import { companyFacts, CompanyForm, Facts, Vehicles, type Company } from "@/components/registration";
 import { requireStaff } from "@/lib/auth";
 import { phone } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { setLimit } from "../../review-actions";
 import { DocumentReview, LinkAccount, RegistrationReview, ServiceHistory, StatusTitle } from "../../review-blocks";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -31,9 +30,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {ops && <RegistrationReview id={id} table="company" status={c.status} />}
       <Card title="Dados da empresa"><Facts items={companyFacts(c)} />
         {ops && <details className="mt-4"><summary className="flex min-h-11 cursor-pointer items-center underline">Editar dados</summary><CompanyForm company={c} button="Salvar dados" /></details>}</Card>
-      {roles.some((r) => r !== "operations") && <Card title="Condições comerciais" intro="O limite permite publicar além do crédito depositado. Taxas e prazos ficam em Regras.">
-        <ActionForm action={setLimit} button="Salvar limite"><input type="hidden" name="id" value={id} /><Input name="limit" label="Limite pós-pago (R$)" inputMode="decimal" defaultValue={(c.credit_limit_cents / 100).toFixed(2).replace(".", ",")} /></ActionForm>
-        <Link href={`/admin/financeiro/empresa/${id}`} className="mt-3 inline-flex min-h-11 items-center underline">Ver créditos e extrato</Link></Card>}
+      {roles.some((r) => r !== "operations") && <Card title="Carteira" intro="Taxas e prazos ficam em Regras."><Link href={`/admin/financeiro/empresa/${id}`} className="inline-flex min-h-11 items-center underline">Ver saldo e extrato</Link></Card>}
+      {roles.includes("admin") && <TestAccount company={id} />}
       <Card title="Pessoas com acesso">{people.length ? <ul className="mb-4">{people.map((m) => <li key={m.user_id}>{m.profiles?.full_name || "Sem nome"}{m.profiles?.phone && <span className="text-muted">, {m.profiles.job_title} em {m.profiles.work_area}, {phone(m.profiles.phone)}{m.profiles.whatsapp_ok ? " (aceita WhatsApp)" : " (não autorizou WhatsApp)"}</span>}</li>)}</ul> : <p className="mb-4 text-muted">Ninguém tem acesso ainda.</p>}{ops && <LinkAccount companyId={id} />}</Card>
       {ops && <Vehicles companyId={id} Review={DocumentReview} />}
       <ServiceHistory rows={services.data!} />

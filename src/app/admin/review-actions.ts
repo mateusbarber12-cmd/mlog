@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { dbError } from "@/lib/db-errors";
 import { cnpj, cpf } from "@/lib/format";
-import { toCents, type FormState } from "@/lib/parse";
+import { type FormState } from "@/lib/parse";
 import { createClient } from "@/lib/supabase/server";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -22,12 +22,6 @@ export async function reviewDocument(_: FormState, form: FormData): Promise<Form
 export async function linkAccount(_: FormState, form: FormData): Promise<FormState> {
   await requireStaff("admin", "operations");
   return finish(await (await createClient()).rpc("link_account", { p_email: text(form, "email"), p_company: text(form, "company_id") || null, p_professional: text(form, "professional_id") || null }), "Acesso liberado.");
-}
-export async function setLimit(_: FormState, form: FormData): Promise<FormState> {
-  await requireStaff("admin", "finance");
-  const cents = toCents(text(form, "limit"));
-  if (cents === null || cents > 1e11) return { error: "Informe um valor válido." };
-  return finish(await (await createClient()).rpc("set_credit_limit", { p_company: text(form, "id"), p_cents: cents }), "Limite salvo.");
 }
 export async function revealAccount(_: FormState, form: FormData): Promise<FormState> {
   await requireStaff("finance");

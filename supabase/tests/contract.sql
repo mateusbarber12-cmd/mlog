@@ -5,6 +5,7 @@ select plan(31);
 set local session_replication_role = replica;
 truncate companies, professionals, contract_versions, contract_acceptances cascade;
 set local session_replication_role = origin;
+update payment_settings set partner_name = 'Parceiro Teste', manual_enabled = true, provider = null; -- registro manual ligado
 grant usage on schema extensions to authenticated;
 grant execute on function private.contract_pending(text, uuid) to authenticated;
 insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'c' || i || '@teste.local', now() from generate_series(1, 6) i;

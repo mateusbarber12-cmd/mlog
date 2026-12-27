@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TestAccount } from "@/components/test-account";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ActionForm } from "@/components/action-form";
@@ -32,6 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {ops && <><Documents professional={p} Review={DocumentReview} /><Regions professionalId={id} />{drives(p.kinds) && <Vehicles professionalId={id} Review={DocumentReview} />}</>}
       {roles.includes("finance") && <Card title="Conta para recebimento" intro="Cada abertura fica registrada na auditoria."><ActionForm action={revealAccount} button="Ver dados da conta" className="hidden"><input type="hidden" name="id" value={id} /></ActionForm></Card>}
       {roles.some((r) => r !== "operations") && <Link href={`/admin/financeiro/profissional/${id}`} className="mt-4 inline-flex min-h-11 items-center underline">Ver saldo e extrato</Link>}
+      {roles.includes("admin") && <TestAccount professional={id} />}
       {ops && !p.user_id && <Card title="Acesso à plataforma"><LinkAccount professionalId={id} /></Card>}
       <Card title="Desempenho"><Facts items={[["Serviços concluídos", total.done], ["Nota média", total.rating ? `${Number(total.rating).toLocaleString("pt-BR")} em ${total.reviews} avaliações` : "Sem avaliação"], ["Desistências após aceitar", total.left]]} /></Card>
       <ServiceHistory rows={services.data!} />

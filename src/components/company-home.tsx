@@ -11,12 +11,12 @@ type Home = { open: number; running: number; late: number; done_month: number; o
 const weekday = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Bahia", weekday: "long", day: "2-digit", month: "2-digit" }).replace("-feira", "");
 
 /** Tela inicial da empresa: o que depende dela, o saldo e os próximos 14 dias. */
-export async function CompanyHome({ companyId, name, email, limit, contact }: { companyId: string; name: string; email: string; limit: number; contact: Contact & { contact_confirmed_at: string | null } }) {
+export async function CompanyHome({ companyId, name, email, contact }: { companyId: string; name: string; email: string; contact: Contact & { contact_confirmed_at: string | null } }) {
   const db = await createClient();
   const [home, b, contract, accepted] = await Promise.all([db.rpc("company_home"), loadBalances("company", companyId), db.from("contract_versions").select("id").eq("audience", "company").not("published_at", "is", null).order("number", { ascending: false }).limit(1).maybeSingle(), db.from("contract_acceptances").select("version_id").eq("company_id", companyId)]);
   for (const x of [home, contract, accepted]) if (x.error) throw x.error;
   const unsigned = !!contract.data && !accepted.data!.some((a) => a.version_id === contract.data!.id);
-  const h = home.data as Home, free = (b.company_credit ?? 0) + limit;
+  const h = home.data as Home;
   const days = Map.groupBy(h.next, (s) => weekday(s.starts_at));
   return (
     <>
@@ -25,9 +25,9 @@ export async function CompanyHome({ companyId, name, email, limit, contact }: { 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
         <section aria-label="Saldo" className="rounded-3xl bg-[#0c2a46] p-6 text-white sm:p-7">
           <h2 className="text-base! font-normal!">Disponível para contratar</h2>
-          <p className="mt-1 text-4xl font-semibold tabular-nums">{money(free)}</p>
-          <p className="mt-2 text-sm text-[#c9d5e0]">Reservado em serviços publicados: <span className="tabular-nums">{money(b.company_reserved ?? 0)}</span></p>
-          <div className="mt-6 flex flex-wrap gap-3"><Link href="/conta/extrato/saldo?adicionar=1" className="btn-main">Adicionar saldo</Link><Link href="/conta/extrato" className="btn rounded-full border border-white/50 px-6 font-medium hover:bg-white/10">Ver extrato</Link></div>
+          <p className="mt-1 text-4xl font-semibold tabular-nums">{money(b.company_credit ?? 0)}</p>
+          <p className="mt-2 text-sm text-[#c9d5e0]">Reservado em serviços contratados: <span className="tabular-nums">{money(b.company_reserved ?? 0)}</span></p>
+          <div className="mt-6 flex flex-wrap gap-3"><Link href="/conta/extrato/saldo?adicionar=1" className="btn-main">Adicionar saldo</Link><Link href="/conta/extrato" className="btn rounded-full border border-white/50 px-6 font-medium hover:bg-white/10">Minha Carteira</Link></div>
         </section>
         <dl className="grid grid-cols-2 gap-4">
           {([[ClipboardList, "Serviços abertos", h.open, "/conta/servicos", "bg-[#ffe6d3] text-[#a84300]"], [Truck, "Em andamento", h.running, "/conta/servicos?situacao=in_progress", "bg-[#dfeaf5] text-[#17466f]"], [Clock, "Em atraso", h.late, "/conta/servicos?atraso=1", h.late ? "bg-red-100 text-red-900" : "bg-[#fcedc2] text-[#735000]"], [CheckCircle2, "Concluídos no mês", h.done_month, "/conta/servicos?grupo=encerrados", "bg-[#d9f0ea] text-[#0b6455]"]] as const).map(([Icon, label, n, href, tone]) => (

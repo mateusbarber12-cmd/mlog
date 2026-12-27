@@ -64,7 +64,7 @@ export async function simulate(_: FormState, form: FormData): Promise<FormState>
 export async function saveConditions(_: FormState, form: FormData): Promise<FormState> {
   const db = await admin();
   const p = z.object({
-    company_id: optionalId, free_cancel_hours: wholeNumber(0, 720, "Prazo sem multa"), late_cancel_bp: percentField,
+    company_id: optionalId, free_cancel_hours: wholeNumber(0, 720, "Prazo sem multa"), late_cancel_bp: percentField, confirm_hours: wholeNumber(24, 720, "Prazo de confirmação"),
     late_cancel_professional_bp: percentField, release_days: wholeNumber(0, 90, "Prazo de liberação"),
     requires_invoice: z.string().optional().transform((v) => v === "on"),
   }).safeParse(Object.fromEntries(form));

@@ -8,6 +8,7 @@ set local session_replication_role = replica;
 truncate companies, professionals, contact_requests, notifications, private.email_items, private.email_batches cascade;
 delete from staff_roles;
 set local session_replication_role = origin;
+update payment_settings set partner_name = 'Parceiro Teste', manual_enabled = true, provider = null; -- registro manual ligado
 delete from vault.secrets where name = 'resend_api_key';
 grant usage on schema extensions to authenticated, anon;
 insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'a' || i || '@teste.local', now() from generate_series(1, 5) i;

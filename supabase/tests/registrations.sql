@@ -6,6 +6,7 @@ select plan(41);
 set local session_replication_role = replica;
 truncate companies, professionals, audit_log cascade;
 set local session_replication_role = origin;
+update payment_settings set partner_name = 'Parceiro Teste', manual_enabled = true, provider = null; -- registro manual ligado
 grant usage on schema extensions to authenticated;
 insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'u' || i || '@teste.local', now() from generate_series(1, 6) i;
 insert into staff_roles values ('00000000-0000-0000-0000-000000000001', 'admin'), ('00000000-0000-0000-0000-000000000002', 'operations'), ('00000000-0000-0000-0000-000000000003', 'finance');
@@ -24,7 +25,7 @@ select lives_ok($$ select save_company(null, pg_temp.co('11222333000181') || '{"
 select results_eq('select status::text, credit_limit_cents from companies', $$ values ('pending', 0::bigint) $$, 'nasce pendente e sem limite');
 select throws_ok($$ select save_professional(null, pg_temp.pr('52998224725')) $$, 'P0001', 'already_registered', 'um perfil por conta');
 select throws_ok($$ select review_company(id, 'approved', '') from companies $$, '42501', null, 'empresa não se aprova');
-select throws_ok($$ select set_credit_limit(id, 1) from companies $$, '42501', null, 'empresa não define limite');
+select throws_ok($$ select set_test_account(id, null, true) from companies $$, '42501', null, 'empresa não vira conta de teste sozinha');
 select lives_ok($$ select add_vehicle(null, id, 'ABC1D23', 1, 1000) from companies $$, 'empresa cadastra veículo');
 select pg_temp.login(5);
 select throws_ok($$ select save_company(null, pg_temp.co('11222333000181')) $$, 'P0001', 'cnpj_taken', 'CNPJ repetido');
@@ -49,7 +50,7 @@ select lives_ok($$ select review_document(id, true, '') from professional_docume
 select lives_ok($$ select review_professional(id, 'approved', '') from professionals $$, 'operação aprova cadastro');
 select lives_ok($$ select review_company(id, 'approved', '') from companies $$, 'operação aprova empresa');
 select throws_ok($$ select reveal_payment_account(id) from professionals $$, '42501', null, 'operação não abre dados bancários');
-select throws_ok($$ select set_credit_limit(id, 1) from companies $$, '42501', null, 'operação não define limite');
+select throws_ok($$ select set_payment_settings('Banco', true) $$, '42501', null, 'operação não liga o registro manual');
 select lives_ok($$ select open_document(id) from professional_documents limit 1 $$, 'operação abre documento');
 select lives_ok($$ select save_company(null, pg_temp.co('12ABC34501DE35')) $$, 'operação cadastra empresa');
 select lives_ok($$ select link_account('U6@teste.local', id, null) from companies where cnpj = '12ABC34501DE35' $$, 'vincula acesso');
@@ -60,7 +61,7 @@ select pg_temp.login(5);
 select throws_ok($$ select save_professional(id, pg_temp.pr('52998224725')) from professionals $$, 'P0001', 'locked', 'aprovado não altera dados sozinho');
 select pg_temp.login(3);
 select is(reveal_payment_account(id) ->> 'pix_key', 'p@teste.local', 'financeiro abre a conta') from professionals;
-select lives_ok($$ select set_credit_limit(id, 5000) from companies where cnpj = '11222333000181' $$, 'financeiro define limite');
+select throws_ok($$ select set_payment_settings('Banco', true) $$, '42501', null, 'financeiro também não liga');
 select pg_temp.login(1);
 select is((select count(*)::int from audit_log where action = 'view'), 2, 'consultas sensíveis ficam registradas');
 select is((select count(*)::int from audit_log where new_data ? 'details_encrypted'), 0, 'auditoria sem dados bancários');

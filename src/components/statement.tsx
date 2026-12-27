@@ -5,14 +5,16 @@ import { createClient } from "@/lib/supabase/server";
 export type View = "mlog" | "company" | "professional";
 export type StatementQuery = { de?: string; ate?: string; tipo?: string; pagina?: string };
 export const kindNames: Record<string, string> = {
-  deposit: "Depósito", company_refund: "Devolução à empresa", reserve: "Reserva", cancellation: "Cancelamento", service_confirmed: "Serviço confirmado",
-  release: "Liberação", block: "Bloqueio", unblock: "Desbloqueio", payout: "Repasse", reversal: "Estorno",
+  deposit: "Depósito", company_refund: "Reembolso pago", reserve: "Reserva", reserve_release: "Reserva liberada", refund_hold: "Reembolso pedido", refund_return: "Reembolso não concluído", cancellation: "Cancelamento", service_confirmed: "Serviço confirmado",
+  release: "Liberação", block: "Bloqueio", unblock: "Desbloqueio", payout: "Pagamento ao profissional", reversal: "Estorno",
 };
-export const statusNames: Record<string, string> = { recorded: "Registrado", reversed: "Estornado", reversal: "Estorno", reserved: "Reservado", held: "Retido", released: "Liberado", paid: "Pago", cancelled: "Cancelado" };
+export const statusNames: Record<string, string> = { recorded: "Registrado", reversed: "Estornado", reversal: "Estorno", reserved: "Reservado", unreserved: "Liberada", held: "Retido", released: "Liberado", paid: "Pago", cancelled: "Cancelado" };
 export const kindsByView: Record<View, string[]> = {
-  mlog: Object.keys(kindNames), company: ["deposit", "company_refund", "reserve", "service_confirmed", "cancellation", "reversal"],
+  mlog: Object.keys(kindNames), company: ["deposit", "reserve", "reserve_release", "service_confirmed", "cancellation", "refund_hold", "refund_return", "company_refund", "reversal"],
   professional: ["service_confirmed", "release", "block", "unblock", "payout", "cancellation", "reversal"],
 };
+/** Históricos da carteira: cada um reúne os lançamentos do mesmo assunto. */
+export const walletGroups: Record<string, [string, string]> = { depositos: ["Depósitos", "deposit"], reservas: ["Reservas", "reserve,reserve_release,cancellation"], pagamentos: ["Pagamentos", "service_confirmed"], reembolsos: ["Reembolsos", "refund_hold,refund_return,company_refund"] };
 export type Row = { id: string; seq: number; kind: string; description: string; created_at: string; service_code: string | null; company: string | null; professional: string | null; gross_cents: number | null; fee_cents: number | null; net_cents: number | null; credit_cents: number; debit_cents: number; balance_cents: number; status: string };
 export type Data = { opening_cents: number; closing_cents: number; credit_cents: number; debit_cents: number; count: number; page_size: number; rows: Row[] };
 
@@ -20,9 +22,9 @@ export type Data = { opening_cents: number; closing_cents: number; credit_cents:
 /** Extrato com período, saldo corrido e detalhe por lançamento. O banco decide o que cada perfil pode ver. */
 export async function Statement({ view, id = null, query, links }: { view: View; id?: string | null; query: StatementQuery; links?: boolean }) {
   const { from, to } = period(query, 30);
-  const kind = kindsByView[view].includes(query.tipo ?? "") ? query.tipo! : "";
+  const group = view === "company" ? walletGroups[query.tipo ?? ""] : undefined, kind = group || kindsByView[view].includes(query.tipo ?? "") ? query.tipo! : "";
   const page = Math.min(10000, Math.max(1, Math.trunc(Number(query.pagina)) || 1));
-  const { data, error } = await (await createClient()).rpc("statement", { p_view: view, p_id: id, p_from: from, p_to: to, p_kind: kind || null, p_page: page });
+  const { data, error } = await (await createClient()).rpc("statement", { p_view: view, p_id: id, p_from: from, p_to: to, p_kind: group ? group[1] : kind || null, p_page: page });
   if (error) throw error;
   const d = data as Data, link = (n: number) => `?${new URLSearchParams({ de: from, ate: to, tipo: kind, pagina: String(n) })}`;
   const cash = view === "mlog", inName = cash ? "Entradas" : "Créditos", outName = cash ? "Saídas" : "Débitos";
@@ -32,10 +34,11 @@ export async function Statement({ view, id = null, query, links }: { view: View;
     <section id="extrato" className="mt-4 bg-white p-5 sm:p-6">
       <h2 className="text-2xl">Extrato</h2>
       <nav aria-label="Período rápido" className="mt-4 flex flex-wrap gap-2">{[7, 30, 90].map((n) => { const start = new Date(Date.parse(today()) - n * 864e5).toISOString().slice(0, 10); return <Link key={n} scroll={false} href={`?${new URLSearchParams({ de: start, ate: today(), tipo: kind })}`} aria-current={from === start && to === today() ? "true" : undefined} className="flex min-h-11 items-center rounded-full border border-[#cfd3d6] px-4 text-[0.95rem] aria-[current=true]:border-brand-dark aria-[current=true]:bg-peach aria-[current=true]:font-semibold">Últimos {n} dias</Link>; })}</nav>
+      {view === "company" && <nav aria-label="Histórico" className="mt-3 flex flex-wrap gap-2">{[["", "Todas"], ...Object.entries(walletGroups).map(([k, [l]]) => [k, l])].map(([k, l]) => <Link key={k} scroll={false} href={`?${new URLSearchParams({ de: from, ate: to, tipo: k })}`} aria-current={kind === k ? "true" : undefined} className="flex min-h-11 items-center rounded-full border border-[#cfd3d6] px-4 text-[0.95rem] aria-[current=true]:border-brand-dark aria-[current=true]:bg-peach aria-[current=true]:font-semibold">{l}</Link>)}</nav>}
       <form className="mt-4 flex flex-wrap items-end gap-3">
         <div><label className="label" htmlFor="de">De</label><input id="de" name="de" type="date" defaultValue={from} className="field" /></div>
         <div><label className="label" htmlFor="ate">Até</label><input id="ate" name="ate" type="date" defaultValue={to} className="field" /></div>
-        <div><label className="label" htmlFor="tipo">Movimentação</label><select id="tipo" name="tipo" defaultValue={kind} className="field"><option value="">Todas</option>{kindsByView[view].map((k) => <option key={k} value={k}>{kindNames[k]}</option>)}</select></div>
+        <div><label className="label" htmlFor="tipo">Movimentação</label><select id="tipo" name="tipo" defaultValue={kind} className="field"><option value="">Todas</option>{group && <option value={kind}>{group[0]}</option>}{kindsByView[view].map((k) => <option key={k} value={k}>{kindNames[k]}</option>)}</select></div>
         <button className="btn-line">Filtrar</button>
       </form>
       <ExportLinks href={`/exportar/extrato?${new URLSearchParams({ visao: view, id: id ?? "", de: from, ate: to, tipo: kind })}`} />
@@ -78,7 +81,7 @@ export async function Statement({ view, id = null, query, links }: { view: View;
 export const ExportLinks = ({ href }: { href: string }) => <p className="mt-3 flex flex-wrap gap-x-6">{[["xlsx", "Baixar Excel"], ["pdf", "Baixar PDF"]].map(([f, label]) => <a key={f} href={`${href}&formato=${f}`} className="inline-flex min-h-11 items-center underline">{label}</a>)}</p>;
 const Money = ({ children, strong }: { children: React.ReactNode; strong?: boolean }) => <td className={`whitespace-nowrap text-right tabular-nums ${strong ? "font-semibold" : ""}`}>{children}</td>;
 
-export type Balances = Partial<Record<"mlog_bank" | "company_credit" | "company_reserved" | "professional_held" | "professional_payable" | "professional_blocked" | "mlog_fee_revenue", number>>;
+export type Balances = Partial<Record<"mlog_bank" | "company_credit" | "company_reserved" | "company_refunding" | "professional_held" | "professional_payable" | "professional_blocked" | "mlog_fee_revenue", number>>;
 export async function loadBalances(view: View, id: string | null = null) {
   const { data, error } = await (await createClient()).rpc("finance_balances", { p_view: view, p_id: id });
   if (error) throw error;
@@ -87,7 +90,7 @@ export async function loadBalances(view: View, id: string | null = null) {
 export function BalanceCards({ items }: { items: [string, number, string?][] }) {
   return <dl className="mt-5 grid grid-cols-1 gap-px bg-line min-[420px]:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">{items.map(([k, v, note]) => <div key={k} className="bg-white p-5"><dt className="text-muted">{k}</dt><dd className="text-2xl font-semibold tabular-nums">{money(v)}</dd>{note && <dd className="text-sm text-muted">{note}</dd>}</div>)}</dl>;
 }
-export const companyBalances = (b: Balances, limit: number): [string, number, string?][] => [
-  ["Crédito disponível", b.company_credit ?? 0, limit ? `Mais ${money(limit)} de limite pós-pago` : undefined], ["Reservado", b.company_reserved ?? 0, "Em serviços publicados"]];
+export const companyBalances = (b: Balances): [string, number, string?][] => [
+  ["Saldo disponível", b.company_credit ?? 0], ["Reservado", b.company_reserved ?? 0, "Em serviços contratados"], ["Em reembolso", b.company_refunding ?? 0, "Pedido e ainda não pago"]];
 export const professionalBalances = (b: Balances): [string, number, string?][] => [
-  ["Liberado", b.professional_payable ?? 0, "Aguardando repasse"], ["Retido", b.professional_held ?? 0, "Aguardando prazo ou nota fiscal"], ["Bloqueado", b.professional_blocked ?? 0, "Em análise pela MLOG"]];
+  ["Liberado", b.professional_payable ?? 0, "Aguardando pagamento"], ["Retido", b.professional_held ?? 0, "Aguardando prazo ou nota fiscal"], ["Bloqueado", b.professional_blocked ?? 0, "Em análise pela MLOG"]];

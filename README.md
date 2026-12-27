@@ -16,7 +16,7 @@ Plataforma que conecta empresas com carga a motoristas e ajudantes. Next.js, Tai
 - Base financeira no modelo de créditos: depósito, reserva, confirmação, liberação, bloqueio, cancelamento e estorno (`20261224000400_finance.sql`)
 - Banco completo, com isolamento por empresa, livro-razão imutável e auditoria
 
-Cadastros, publicação de cargas, financeiro, portal da empresa e aplicativo MotoristaLog vêm nas próximas entregas. O plano está em `docs/arquitetura.html`.
+- Carteira pré-paga, simulador e como ligar o parceiro financeiro: [docs/carteira.md](docs/carteira.md)
 
 ## Rodar no computador
 Requer Node 22 e Docker.

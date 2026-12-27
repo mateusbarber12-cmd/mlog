@@ -287,7 +287,7 @@ test("empresa se cadastra, corrige após recusa e é aprovada", async ({ page, r
   await page.getByLabel(/Motivo/).fill("Endereço incompleto");
   await page.getByRole("button", { name: "Confirmar: recusar cadastro" }).click();
   await expect(page.getByText("Recusado", { exact: true })).toBeVisible();
-  await expect(page.getByLabel(/Limite pós-pago/)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Conta real" })).toHaveCount(0);
 
   await switchTo(page, email);
   await expect(page.getByText("Motivo: Endereço incompleto")).toBeVisible();
@@ -297,10 +297,6 @@ test("empresa se cadastra, corrige após recusa e é aprovada", async ({ page, r
   await open(ops);
   await page.getByRole("button", { name: "Aprovar cadastro" }).click();
   await expect(page.getByText("Aprovado", { exact: true })).toBeVisible();
-  await open(await user("finance"));
-  await page.getByLabel(/Limite pós-pago/).fill("1.500,00");
-  await page.getByRole("button", { name: "Salvar limite" }).click();
-  await expect(page.getByText("R$ 1.500,00")).toBeVisible();
   await switchTo(page, email);
   await page.goto("/conta");
   await expect(page.getByText("Seu cadastro está aprovado.")).toBeVisible();
@@ -395,6 +391,9 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
 /** Executa etapas que ainda não têm tela (reserva, confirmação e liberação) no banco local. */
 const sql = (q: string) => execFileSync("docker", ["exec", "-i", "supabase_db_mlog", "psql", "-U", "postgres", "-At", "-v", "ON_ERROR_STOP=1"], { input: q }).toString();
 
+// Os fluxos reais são testados com o registro manual ligado. O bloqueio sem parceiro é testado no banco.
+test.beforeAll(() => { sql("update payment_settings set partner_name = 'Parceiro Teste', manual_enabled = true"); });
+
 test("depósito, serviço, bloqueio e estorno aparecem no extrato de cada um", async ({ page }) => {
   test.setTimeout(60_000);
   const tag = crypto.randomUUID().slice(0, 8), company = `Crédito Teste ${tag}`, driver = `Saldo Teste ${tag}`;
@@ -406,7 +405,7 @@ test("depósito, serviço, bloqueio e estorno aparecem no extrato de cada um", a
 
   await switchTo(page, finance);
   await page.getByRole("link", { name: "Financeiro" }).click();
-  await page.getByRole("link", { name: "Créditos das empresas" }).click();
+  await page.getByRole("link", { name: "Saldos das empresas" }).click();
   await page.getByLabel("Buscar por nome").fill(company);
   await page.getByRole("button", { name: "Buscar" }).click();
   await page.getByRole("link", { name: new RegExp(company) }).click();
@@ -430,14 +429,6 @@ test("depósito, serviço, bloqueio e estorno aparecem no extrato de cada um", a
   await page.getByRole("button", { name: "Confirmar estorno" }).click();
   await expect(page.getByText("Estorna o")).toBeVisible();
   await noOverflow(page);
-  await page.goto(`/admin/financeiro/empresa/${cid}`);
-  const refund = page.locator("section").filter({ has: page.getByRole("heading", { name: "Registrar devolução" }) });
-  await refund.getByText("Abrir formulário").click();
-  await refund.getByLabel("Valor (R$)").fill("1000,01");
-  await refund.getByLabel("Identificação do comprovante").fill("Pix volta");
-  await refund.getByRole("button", { name: "Registrar devolução" }).click();
-  await expect(refund.getByText("Saldo insuficiente")).toBeVisible();
-
   sql(`insert into services (id, company_id, modality_id, origin, origin_region_id, starts_at, unit_price_cents, professional_id, professional_invoice)
     select '${sid}', '${cid}', m.id, 'Teste', r.id, now(), 50000, '${pid}', '1' from service_modalities m, regions r where m.kind = 'driver_trip' and r.city = 'Salvador';
     select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${finance}'), 'role', 'authenticated', 'aal', 'aal2')::text, false);
@@ -452,11 +443,11 @@ test("depósito, serviço, bloqueio e estorno aparecem no extrato de cada um", a
   await noOverflow(page);
 
   await switchTo(page, companyEmail);
-  await page.getByRole("link", { name: "Finanças" }).click();
+  await page.getByRole("link", { name: "Carteira", exact: true }).click();
   await expect(page.getByText("R$ 450,00").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText("Valor digitado errado").filter({ visible: true })).toBeVisible();
   await expect(page.getByText(/R\$\s50,00/).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByText("Crédito disponível")).toBeVisible();
+  await expect(page.getByText("Saldo disponível")).toBeVisible();
   await noOverflow(page);
 
   await switchTo(page, driverEmail);
@@ -679,7 +670,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await switchTo(page, finance);
   await page.goto(`/admin/servicos/${id}`);
   await page.getByRole("button", { name: "Liberar valor" }).click();
-  await expect(page.getByText("Valor liberado, aguardando repasse.")).toBeVisible();
+  await expect(page.getByText("Valor liberado, aguardando pagamento.")).toBeVisible();
   await noOverflow(page);
   await switchTo(page, driverEmail);
   await page.getByRole("link", { name: "Ganhos" }).click();
@@ -695,21 +686,21 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await page.goto("/admin/financeiro/repasses");
   const payee = page.getByRole("region", { name: driver });
   await expect(payee.getByText("ainda não informou a conta")).toBeVisible();
-  await expect(payee.getByRole("button", { name: "Registrar repasse" })).toHaveCount(0);
+  await expect(payee.getByRole("button", { name: "Registrar pagamento" })).toHaveCount(0);
   sql(`select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${driverEmail}'), 'role', 'authenticated', 'aal', 'aal2')::text, false);
     select save_payment_account('${driver}', 'self', (select cpf from professionals where id = '${pid}'), 'cpf', (select cpf from professionals where id = '${pid}'));`);
   await page.reload();
   await payee.getByRole("checkbox").uncheck();
   await expect(payee.getByText("Total do Pix").locator("..")).toContainText("R$ 0,00");
   await payee.getByLabel("Identificação do comprovante").fill(`Pix ${tag}`);
-  await payee.getByRole("button", { name: "Registrar repasse" }).click();
+  await payee.getByRole("button", { name: "Registrar pagamento" }).click();
   await expect(payee.getByText("Marque pelo menos um serviço.")).toBeVisible();
   await payee.getByRole("checkbox").check();
   await noOverflow(page);
-  await payee.getByRole("button", { name: "Registrar repasse" }).click();
+  await payee.getByRole("button", { name: "Registrar pagamento" }).click();
   await expect(payee).toHaveCount(0);
   await page.goto(`/admin/servicos/${id}`);
-  await expect(page.getByText("Repasse registrado.")).toBeVisible();
+  await expect(page.getByText("Pagamento concluído.")).toBeVisible();
 
   const stamp = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10).replaceAll("-", "");
   const ofx = `OFXHEADER:100\n<OFX><BANKACCTFROM><ACCTID>${tag}</BANKACCTFROM><STMTTRN><TRNTYPE>DEBIT<DTPOSTED>${stamp}<TRNAMT>-500.00<FITID>r1<MEMO>PIX ${tag}</STMTTRN><STMTTRN><TRNTYPE>DEBIT<DTPOSTED>${stamp}<TRNAMT>-3.50<FITID>r2<MEMO>TARIFA ${tag}</STMTTRN></OFX>`;
@@ -780,9 +771,11 @@ test("ajudante se cadastra sem CNH e vê só as ofertas da função dele", async
   expect(email).toContain("profissional");
 });
 
-test("empresa sem crédito não publica e cancelamento devolve a reserva", async ({ page }) => {
-  const email = await user(), cid = crypto.randomUUID();
-  sql(`insert into companies (id, legal_name, cnpj, status) values ('${cid}', 'Sem Crédito Teste', '${newCnpj()}', 'approved'); insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${email}';`);
+test("empresa sem saldo publica, só contrata com saldo, contesta e pede reembolso", async ({ page }) => {
+  test.setTimeout(120_000);
+  const email = await user(), cid = crypto.randomUUID(), pid = crypto.randomUUID(), taxId = newCnpj(), company = `Carteira ${cid.slice(0, 8)}`, helper = `Ajudante ${cid.slice(0, 8)}`;
+  sql(`insert into companies (id, legal_name, cnpj, status, is_test) values ('${cid}', '${company}', '${taxId}', 'approved', true); insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${email}';
+    insert into professionals (id, kinds, full_name, cpf, status, is_test) values ('${pid}', '{helper}', '${helper}', '${newCpf()}', 'approved', true); insert into professional_regions select '${pid}', id from regions where city = 'Salvador';`);
   const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
   await switchTo(page, email);
   await page.goto("/conta/servicos/novo");
@@ -795,15 +788,76 @@ test("empresa sem crédito não publica e cancelamento devolve a reserva", async
   await page.getByLabel(/Valor de cada diária/).fill("100");
   await page.getByLabel("O que será feito").fill("Separar e conferir pedidos");
   await page.getByRole("button", { name: "Publicar serviço" }).click();
-  await expect(page.getByText("Saldo insuficiente")).toBeVisible();
-  sql(`update companies set credit_limit_cents = 20000 where id = '${cid}'`);
-  await page.getByRole("button", { name: "Publicar serviço" }).click();
-  await page.getByText("Cancelar este serviço").click();
-  await page.getByLabel("Motivo").fill("Não preciso mais");
-  await page.getByRole("button", { name: "Confirmar cancelamento" }).click();
-  await expect(page.getByText("Cancelado", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Aguardando contratação")).toBeVisible();
+  await page.getByRole("listitem").filter({ hasText: helper }).getByRole("button", { name: "Convidar" }).click();
+  await expect(page.getByText("Saldo insuficiente para contratar.")).toBeVisible();
+  const service = page.url(), id = service.split("/").pop()!;
+
+  await page.goto("/conta/extrato/saldo?adicionar=1");
+  const add = page.getByRole("dialog", { name: "Adicionar saldo" });
+  await add.getByLabel("Valor do depósito (R$)").fill("300,00");
+  await add.getByRole("button", { name: "Criar depósito de teste" }).click();
+  await page.getByRole("button", { name: "Simular depósito recebido" }).click();
+  await expect(page.getByText("Depósito confirmado")).toBeVisible();
+  await expect(page.getByText("Saldo disponível", { exact: true }).locator("..")).toContainText("300,00");
+  await noOverflow(page);
+  await page.goto(service);
+  await page.getByRole("listitem").filter({ hasText: helper }).getByRole("button", { name: "Convidar" }).click();
+  await expect(page.getByText("Valor reservado")).toBeVisible();
   await page.goto("/conta/extrato");
-  await expect(page.getByText("Reservado", { exact: true }).locator("..")).toContainText("R$ 0,00");
+  await expect(page.getByText("Reservado em serviços", { exact: true }).locator("..")).toContainText("110,00");
+  await page.getByRole("navigation", { name: "Histórico" }).getByRole("link", { name: "Reservas" }).click();
+  await expect(page.getByText(/^Reserva do serviço/).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/^Depósito SIMULADO/).filter({ visible: true })).toHaveCount(0);
+  await noOverflow(page);
+
+  // Entrega registrada, empresa contesta e a operação decide
+  sql(`update services set status = 'delivered', confirm_by = now() + interval '72 hours' where id = '${id}'; insert into service_proofs (service_id, storage_path, receiver_name) values ('${id}', 'service/${id}/x.pdf', 'Fulano');`);
+  await page.goto(service);
+  await expect(page.getByText(/será confirmado em/)).toBeVisible();
+  await page.getByText("Algo deu errado? Contestar").click();
+  await page.getByLabel(/O que aconteceu \(o profissional/).fill("Faltou metade dos pedidos");
+  await page.getByRole("button", { name: "Abrir contestação" }).click();
+  await expect(page.getByText("Operação em contestação")).toBeVisible();
+  await noOverflow(page);
+  await switchTo(page, await user("operations"));
+  await page.goto(`/admin/servicos/${id}`);
+  await page.getByLabel("Decisão").selectOption({ label: "Cancelar e devolver o valor à empresa" });
+  await page.getByLabel("Explicação para as partes").fill("Serviço não foi concluído");
+  await page.getByRole("button", { name: "Resolver contestação" }).click();
+  await expect(page.getByText("Reserva liberada")).toBeVisible();
+
+  // Reembolso com conta de destino conferida
+  await switchTo(page, email);
+  await page.goto("/conta/extrato/reembolsos");
+  await page.getByLabel("Tipo da chave Pix").selectOption("cnpj");
+  await page.getByLabel("Chave Pix", { exact: true }).fill(taxId);
+  await page.getByRole("button", { name: "Salvar conta" }).click();
+  await page.getByLabel("Valor (R$)").fill("300,01");
+  await page.getByRole("button", { name: "Pedir reembolso" }).click();
+  await expect(page.getByText(/maior que o saldo disponível/)).toBeVisible();
+  await page.getByLabel("Valor (R$)").fill("100,00");
+  await page.getByRole("button", { name: "Pedir reembolso" }).click();
+  await expect(page.getByText("Solicitado", { exact: true }).first()).toBeVisible();
+  await noOverflow(page);
+  await switchTo(page, await user("finance"));
+  await page.goto("/admin/financeiro/reembolsos");
+  const row = page.getByRole("listitem").filter({ hasText: company });
+  await row.getByRole("button", { name: "Aprovar conta de destino" }).click();
+  await row.getByRole("button", { name: "Aprovar reembolso" }).click();
+  await row.getByRole("button", { name: "Enviar para pagamento" }).click();
+  await noOverflow(page);
+  await row.getByRole("button", { name: "Simular pagamento concluído" }).click();
+  await expect(row).toHaveCount(0);
+  await page.goto(`/admin/financeiro/carteira?teste=1&empresa=${encodeURIComponent(company)}`);
+  await expect(page.getByRole("link", { name: /Reembolso nº \d+ pago/ })).toBeVisible();
+  await noOverflow(page);
+  await page.goto(`/admin/financeiro/carteira?empresa=${encodeURIComponent(company)}`);
+  await expect(page.getByText("Nenhuma movimentação com estes filtros.")).toBeVisible();
+  await page.goto("/admin/financeiro/parceiro?teste=1");
+  await expect(page.getByText("nenhuma operação daqui movimenta dinheiro real")).toBeVisible();
+  await noOverflow(page);
+  expect((await page.request.post("/api/parceiro/webhook", { data: {} })).status()).toBe(503);
 });
 
 test("empresa completa o contato, pede crédito e recebe a liberação", async ({ page }) => {
@@ -822,7 +876,7 @@ test("empresa completa o contato, pede crédito e recebe a liberação", async (
   await noOverflow(page);
   await page.getByRole("link", { name: "Adicionar saldo" }).click();
   const add = page.getByRole("dialog", { name: "Adicionar saldo" });
-  await add.getByLabel("Valor em créditos (R$)").fill("3.000,00");
+  await add.getByLabel("Valor do depósito (R$)").fill("3.000,00");
   await expect(add.getByText(/R\$\s3\.000,00/).last()).toBeVisible();
   await add.getByRole("button", { name: "Pedir dados de pagamento" }).click();
   await expect(page.getByText("Aguardando dados de pagamento")).toBeVisible();
@@ -849,12 +903,12 @@ test("empresa completa o contato, pede crédito e recebe a liberação", async (
   await switchTo(page, finance);
   await page.goto("/admin/financeiro/pedidos");
   await row.getByLabel("Identificação do comprovante").fill("E2E123");
-  await row.getByRole("button", { name: "Confirmar e liberar crédito" }).click();
+  await row.getByRole("button", { name: "Confirmar e liberar saldo" }).click();
   await expect(row).toHaveCount(0);
   await switchTo(page, email);
   await page.goto("/conta/extrato/saldo");
-  await expect(page.getByText("Crédito liberado")).toBeVisible();
-  await expect(page.getByText("Crédito disponível").locator("..")).toContainText("3.000,00");
+  await expect(page.getByText("Depósito confirmado")).toBeVisible();
+  await expect(page.getByText("Saldo disponível").locator("..")).toContainText("3.000,00");
   await page.getByRole("button", { name: "Esconder valores" }).click();
   await expect(page.locator("dd.tabular-nums").first()).toHaveCSS("filter", /blur/);
 });

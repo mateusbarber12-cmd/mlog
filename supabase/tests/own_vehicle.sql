@@ -5,6 +5,7 @@ select plan(27);
 grant usage on schema extensions to authenticated;
 set local session_replication_role = replica;
 truncate companies, professionals, services, vehicles, contract_versions, minimum_rates cascade;
+update payment_settings set partner_name = 'Parceiro Teste', manual_enabled = true;
 delete from fee_rules where company_id is not null or modality_id is not null or vehicle_type_id is not null;
 insert into fee_rules (percent_bp, valid_from) select 1000, current_date - 1 where not exists (select 1 from fee_rules);
 insert into commercial_rules (company_id) select null where not exists (select 1 from commercial_rules);

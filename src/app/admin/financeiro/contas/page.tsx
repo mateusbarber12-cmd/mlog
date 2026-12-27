@@ -17,10 +17,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
   const link = (n: number) => `?${new URLSearchParams({ lista, busca: search, pagina: String(n) })}`;
   const cols: [string, (b: Balances) => number][] = pros
     ? [["Liberado", (b) => b.professional_payable ?? 0], ["Retido", (b) => b.professional_held ?? 0], ["Bloqueado", (b) => b.professional_blocked ?? 0]]
-    : [["Disponível", (b) => b.company_credit ?? 0], ["Reservado", (b) => b.company_reserved ?? 0]];
+    : [["Disponível", (b) => b.company_credit ?? 0], ["Reservado", (b) => b.company_reserved ?? 0], ["Em reembolso", (b) => b.company_refunding ?? 0]];
   return (
     <>
-      <h1 className="text-3xl">{pros ? "Saldos dos profissionais" : "Créditos das empresas"}</h1>
+      <h1 className="text-3xl">{pros ? "Saldos dos profissionais" : "Saldos das empresas"}</h1>
       <form className="mt-4 flex gap-2"><input type="hidden" name="lista" value={lista} /><input name="busca" aria-label="Buscar por nome" placeholder="Nome" defaultValue={search} className="field max-w-sm" /><button className="btn-line">Buscar</button></form>
       {rows.length === 0 && <p className="mt-4 bg-white p-10 text-center text-muted">Nenhum cadastro encontrado.</p>}
       <ul className="mt-4 divide-y divide-line bg-white">

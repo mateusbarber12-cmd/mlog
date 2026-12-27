@@ -15,6 +15,7 @@ end $$;
 delete from ledger_accounts where company_id is not null or professional_id is not null;
 delete from fee_rules where company_id is not null or modality_id is not null or vehicle_type_id is not null;
 set local session_replication_role = origin;
+update payment_settings set partner_name = 'Parceiro Teste', manual_enabled = true, provider = null; -- registro manual ligado
 -- Usuários: 1 admin, 2 operação, 3 financeiro, 4 empresa A, 5 empresa B, 6 profissional
 insert into auth.users (id, email) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'u' || i || '@teste.local'
 from generate_series(1, 6) i;
@@ -56,26 +57,25 @@ select lives_ok($$ select private.release_service('d0000000-0000-0000-0000-00000
 select lives_ok($$ select set_balance_block('c0000000-0000-0000-0000-000000000000', 20000, true, 'Análise de avaria', gen_random_uuid()) $$, 'bloqueia parte do saldo');
 select results_eq($$ select pg_temp.bal('professional_payable'), pg_temp.bal('professional_blocked') $$, $$ values (30000::bigint, 20000::bigint) $$, 'saldo livre e bloqueado');
 select throws_ok($$ select set_balance_block('c0000000-0000-0000-0000-000000000000', 30001, true, 'Análise', gen_random_uuid()) $$, 'P0001', 'insufficient_balance', 'não bloqueia além do saldo');
-select throws_ok($$ select refund_company('a0000000-0000-0000-0000-000000000000', 45001, current_date, 'x', gen_random_uuid()) $$, 'P0001', 'insufficient_balance', 'não devolve além do crédito');
+select hasnt_function('public', 'refund_company', 'devolução só por pedido de reembolso');
 select throws_ok($$ select reverse_transaction(id, 'Engano no valor') from ledger_transactions where kind = 'deposit' $$, 'P0001', 'insufficient_balance', 'não estorna depósito já usado');
 select throws_ok($$ select reverse_transaction(id, 'Engano') from ledger_transactions where kind = 'reserve' $$, 'P0001', 'not_reversible', 'lançamento de serviço não tem estorno avulso');
 select lives_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', 700, current_date, 'errado', 'f2000000-0000-0000-0000-000000000000') $$, 'depósito a corrigir');
 select lives_ok($$ select reverse_transaction(id, 'Valor digitado errado') from ledger_transactions where request_key = 'f2000000-0000-0000-0000-000000000000' $$, 'estorno');
 select throws_ok($$ select reverse_transaction(id, 'De novo') from ledger_transactions where request_key = 'f2000000-0000-0000-0000-000000000000' $$, '23505', null, 'não estorna duas vezes');
 select is(pg_temp.bal('company_credit'), 45000::bigint, 'estorno devolve o saldo anterior');
--- Cancelamento tardio com multa de 20%, sendo 75% do profissional, usando limite pós-pago
+-- Cancelamento tardio com multa de 20%, sendo 75% do profissional
 update commercial_rules set late_cancel_bp = 2000, late_cancel_professional_bp = 7500 where company_id is null;
-update companies set credit_limit_cents = 10000 where id = 'a0000000-0000-0000-0000-000000000000';
 insert into services (id, company_id, modality_id, origin, origin_region_id, starts_at, unit_price_cents, professional_id)
-  select 'd1000000-0000-0000-0000-000000000000', company_id, modality_id, 'Teste', origin_region_id, now() + interval '2 hours', 50000, professional_id from services;
-select lives_ok($$ select private.reserve_service('d1000000-0000-0000-0000-000000000000') $$, 'limite cobre a diferença');
-select is(pg_temp.bal('company_credit'), -10000::bigint, 'crédito vai até o limite');
+  select 'd1000000-0000-0000-0000-000000000000', company_id, modality_id, 'Teste', origin_region_id, now() + interval '2 hours', 40000, professional_id from services;
+select lives_ok($$ select private.reserve_service('d1000000-0000-0000-0000-000000000000') $$, 'reserva o segundo serviço');
+select is(pg_temp.bal('company_credit'), 1000::bigint, 'saldo cai sem ficar negativo');
 select lives_ok($$ select private.cancel_service('d1000000-0000-0000-0000-000000000000', true) $$, 'cancela fora do prazo');
-select results_eq($$ select pg_temp.bal('company_credit'), pg_temp.bal('professional_payable'), pg_temp.bal('mlog_fee_revenue') $$, $$ values (35000::bigint, 37500::bigint, 7500::bigint) $$, 'multa de R$ 100 dividida em 75 e 25');
+select results_eq($$ select pg_temp.bal('company_credit'), pg_temp.bal('professional_payable'), pg_temp.bal('mlog_fee_revenue') $$, $$ values (37000::bigint, 36000::bigint, 7000::bigint) $$, 'multa de R$ 80 dividida em 60 e 20');
 -- Extrato
 create function pg_temp.st(v text, i uuid default null, k text default null) returns jsonb language sql as $$ select public.statement(v, i, current_date - 5, current_date + 5, k) $$;
-select is((pg_temp.st('company', 'a0000000-0000-0000-0000-000000000000') ->> 'closing_cents')::int, 35000, 'extrato da empresa fecha com o crédito');
-select is((pg_temp.st('professional', 'c0000000-0000-0000-0000-000000000000') ->> 'closing_cents')::int, 37500, 'extrato do profissional fecha com o liberado');
+select is((pg_temp.st('company', 'a0000000-0000-0000-0000-000000000000') ->> 'closing_cents')::int, 37000, 'extrato da empresa fecha com o crédito');
+select is((pg_temp.st('professional', 'c0000000-0000-0000-0000-000000000000') ->> 'closing_cents')::int, 36000, 'extrato do profissional fecha com o liberado');
 select is((pg_temp.st('mlog') ->> 'closing_cents')::int, 100000, 'extrato geral fecha com o caixa registrado');
 select is((x ->> 'opening_cents')::int + (x ->> 'credit_cents')::int - (x ->> 'debit_cents')::int, (x ->> 'closing_cents')::int, 'anterior + créditos - débitos = final') from pg_temp.st('company', 'a0000000-0000-0000-0000-000000000000') x;
 select results_eq($$ select r ->> 'gross_cents', r ->> 'fee_cents', r ->> 'net_cents', r ->> 'status' from jsonb_array_elements(pg_temp.st('company', 'a0000000-0000-0000-0000-000000000000', 'service_confirmed') -> 'rows') r $$, $$ values ('55000', '5000', '50000', 'released') $$, 'composição e situação do serviço');
@@ -142,9 +142,9 @@ select is((admin_dashboard() -> 'finance')::text, 'null', 'operação não vê f
 select is((select count(*)::int from payment_accounts), 0, 'operação não vê dados bancários');
 select pg_temp.login(1);
 select is((admin_dashboard() #>> '{finance,gross_cents}')::int, 55000, 'bruto movimentado = 550');
-select is((admin_dashboard() #>> '{finance,fee_cents}')::int, 7500, 'receita MLOG = 50 de taxa + 25 de multa');
-select is((admin_dashboard() #>> '{finance,credit_cents}')::int, 35000, 'crédito das empresas');
-select is((admin_dashboard() #>> '{finance,pending_cents}')::int, 57500, 'a repassar aos profissionais');
+select is((admin_dashboard() #>> '{finance,fee_cents}')::int, 7000, 'receita MLOG = 50 de taxa + 20 de multa');
+select is((admin_dashboard() #>> '{finance,credit_cents}')::int, 37000, 'crédito das empresas');
+select is((admin_dashboard() #>> '{finance,pending_cents}')::int, 56000, 'a repassar aos profissionais');
 select throws_ok('update fee_rules set percent_bp = 1', '42501', null, 'taxa registrada não é editada');
 select lives_ok('update fee_rules set active = false where percent_bp = 500', 'administrador encerra taxa');
 select throws_ok($$ select private.post('deposit', 'direto', '[]') $$, '42501', null, 'nem administrador grava direto no livro');

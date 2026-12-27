@@ -14,10 +14,10 @@ const refresh = (ok: string): FormState => { revalidatePath("/admin", "layout");
 
 export async function moveCredit(_: FormState, form: FormData): Promise<FormState> {
   await requireStaff("admin", "finance");
-  const p = z.object({ id: z.uuid(), key, type: z.enum(["record_deposit", "refund_company"]), amount, paid_on: z.iso.date("Informe a data."), reference: z.string().trim().min(3, "Informe a identificação do comprovante.").max(120, "Use até 120 letras.") }).safeParse(Object.fromEntries(form));
+  const p = z.object({ id: z.uuid(), key, amount, paid_on: z.iso.date("Informe a data."), reference: z.string().trim().min(3, "Informe a identificação do comprovante.").max(120, "Use até 120 letras.") }).safeParse(Object.fromEntries(form));
   if (!p.success) return { error: firstError(p.error) };
-  const { error } = await (await createClient()).rpc(p.data.type, { p_company: p.data.id, p_amount_cents: p.data.amount, p_paid_on: p.data.paid_on, p_reference: p.data.reference, p_request_key: p.data.key });
-  return error ? dbError(error) : refresh(p.data.type === "record_deposit" ? "Depósito registrado." : "Devolução registrada.");
+  const { error } = await (await createClient()).rpc("record_deposit", { p_company: p.data.id, p_amount_cents: p.data.amount, p_paid_on: p.data.paid_on, p_reference: p.data.reference, p_request_key: p.data.key });
+  return error ? dbError(error) : refresh("Depósito registrado.");
 }
 
 export async function moveBlock(_: FormState, form: FormData): Promise<FormState> {
@@ -44,7 +44,7 @@ export async function recordPayout(_: FormState, form: FormData): Promise<FormSt
     .safeParse({ ...Object.fromEntries(form), services: form.getAll("services") });
   if (!p.success) return { error: firstError(p.error) };
   const { error } = await (await createClient()).rpc("record_payout", { p_professional: p.data.id, p_services: p.data.services, p_paid_on: p.data.paid_on, p_reference: p.data.reference, p_request_key: p.data.key });
-  return error ? dbError(error) : refresh("Repasse registrado.");
+  return error ? dbError(error) : refresh("Pagamento registrado.");
 }
 
 export async function importStatement(_: FormState, form: FormData): Promise<FormState> {

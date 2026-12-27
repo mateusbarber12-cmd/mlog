@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { kindNames, kindsByView, statusNames, type Data, type View } from "@/components/statement";
+import { kindNames, kindsByView, walletGroups, statusNames, type Data, type View } from "@/components/statement";
 import { getAccount } from "@/lib/auth";
 import { toExcel, toPdf, type Column, type Doc } from "@/lib/export-file";
 import { dateTime, day, period } from "@/lib/format";
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const pro = view === "professional", bank = view === "mlog";
     const columns: Column[] = [{ title: "Data", width: 18 }, { title: "Nº", type: "number", width: 8 }, { title: "Movimentação", width: 34 }, { title: "Tipo", width: 20, excelOnly: true }, { title: "Serviço", width: 13 }, ...(view === "company" ? [] : [{ title: "Empresa" }]),
       ...(pro ? [] : [{ title: "Profissional" }, cash("Valor bruto"), cash("Taxa MLOG")]), cash("Valor prestador"), cash(bank ? "Entrada" : "Crédito"), cash(bank ? "Saída" : "Débito"), cash("Saldo"), { title: "Situação", width: 18 }];
-    doc = { title: owner ? `Extrato de ${owner}` : "Extrato geral", subtitle: `Período de ${day(from)} a ${day(to)}${kind ? `. Somente: ${kindNames[kind]}` : ""}`, tables: [
+    doc = { title: owner ? `Extrato de ${owner}` : "Extrato geral", subtitle: `Período de ${day(from)} a ${day(to)}${kind ? `. Somente: ${walletGroups[kind]?.[0] ?? kindNames[kind]}` : ""}`, tables: [
       { title: "Resumo", columns: [cash("Saldo anterior"), cash(bank ? "Entradas" : "Créditos"), cash(bank ? "Saídas" : "Débitos"), cash("Saldo final")], rows: [[d.opening_cents, d.credit_cents, d.debit_cents, d.closing_cents]] },
       { title: "Movimentações", columns, rows: d.rows.map((r) => [dateTime(r.created_at), r.seq, r.description, kindNames[r.kind], r.service_code === null ? null : String(r.service_code), ...(view === "company" ? [] : [r.company]),
         ...(pro ? [] : [r.professional, r.gross_cents, r.fee_cents]), r.net_cents, r.credit_cents || null, r.debit_cents || null, r.balance_cents, statusNames[r.status]]) }] };

@@ -9,6 +9,7 @@ delete from reconciliation_items; delete from reconciliations; delete from payme
 delete from notifications; delete from service_applications; delete from service_reviews; delete from services; delete from professional_regions; delete from professionals; delete from company_members; delete from companies;
 delete from fee_rules where company_id is not null or modality_id is not null or vehicle_type_id is not null; delete from minimum_rates;
 set local session_replication_role = origin;
+update payment_settings set partner_name = 'Parceiro Teste', manual_enabled = true, provider = null; -- registro manual ligado
 insert into auth.users (id, email) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'u' || i || '@teste.local' from generate_series(1, 7) i;
 insert into staff_roles values ('00000000-0000-0000-0000-000000000002', 'operations'), ('00000000-0000-0000-0000-000000000003', 'finance');
 insert into companies (id, legal_name, cnpj, status) values ('a0000000-0000-0000-0000-000000000000', 'Teste A', '11222333000181', 'approved'), ('b0000000-0000-0000-0000-000000000000', 'Teste B', '12ABC34501DE35', 'approved');
@@ -28,7 +29,7 @@ create function pg_temp.st(i int) returns text language sql as $$ select public.
 select is(private.cnh_ok('AE', 'C') and private.cnh_ok('D', 'C') and not private.cnh_ok('B', 'C') and not private.cnh_ok('A', 'B') and private.cnh_ok('AB', 'A') and not private.cnh_ok('E', 'A') and not private.cnh_ok(null, 'B'), true, 'categorias da CNH');
 set local role authenticated;
 select pg_temp.login(4);
-select throws_ok($$ select publish_service(pg_temp.d('driver_trip')) $$, 'P0001', 'insufficient_balance', 'sem crédito não publica');
+select throws_ok($$ select publish_service(pg_temp.d('driver_trip', '{"unit_price_cents":0}')) $$, null, null, 'valor zero não publica');
 select is((select count(*)::int from services), 0, 'publicação recusada não deixa rastro');
 select pg_temp.login(3);
 select lives_ok($$ select record_deposit('a0000000-0000-0000-0000-000000000000', 500000, current_date, 'teste', gen_random_uuid()) $$, 'crédito');
@@ -39,7 +40,7 @@ select throws_ok($$ select publish_service(pg_temp.d('driver_trip', '{"starts_at
 select throws_ok($$ select publish_service(pg_temp.d('driver_trip', '{"destination":""}')) $$, 'P0001', 'missing_destination', 'viagem exige destino');
 select throws_ok($$ select publish_service(pg_temp.d('driver_daily', '{"units":0}')) $$, 'P0001', 'invalid_units', 'diárias inválidas');
 select lives_ok($$ insert into svc select 1, publish_service(pg_temp.d('driver_trip')) $$, 'empresa publica');
-select is((finance_balances('company', 'a0000000-0000-0000-0000-000000000000') ->> 'company_reserved')::int, 55000, 'valor reservado');
+select is((finance_balances('company', 'a0000000-0000-0000-0000-000000000000') ->> 'company_reserved')::int, null, 'publicar não reserva');
 select pg_temp.login(7);
 select is(jsonb_array_length(my_offers()), 0, 'CNH B não vê truck');
 select throws_ok($$ select answer_offer(pg_temp.s(1), true) $$, 'P0001', 'wrong_cnh', 'nem se candidata');
@@ -169,7 +170,7 @@ select lives_ok($$ select match_bank_line((select id from reconciliation_items w
 select lives_ok($$ select explain_bank_line((select id from reconciliation_items where external_id = 'a2'), 'Tarifa do banco') $$, 'explica tarifa');
 select throws_ok($$ select reverse_transaction(id, 'Engano') from ledger_transactions t where kind = 'payout' and not exists (select 1 from ledger_transactions x where x.reverses_id = t.id) $$, 'P0001', 'reconciled', 'conciliado não é estornado');
 -- Relatório
-select is((select array[(x ->> 'services')::int, (x ->> 'gross_cents')::int, (x ->> 'fee_cents')::int, (x ->> 'net_cents')::int, (x ->> 'cancelled')::int, (x ->> 'deposits_cents')::int, (x ->> 'payouts_cents')::int] from report(current_date - 5, current_date + 5) x), array[1, 55000, 5000, 50000, 2, 500000, 50000], 'relatório geral');
+select is((select array[(x ->> 'services')::int, (x ->> 'gross_cents')::int, (x ->> 'fee_cents')::int, (x ->> 'net_cents')::int, (x ->> 'cancelled')::int, (x ->> 'deposits_cents')::int, (x ->> 'payouts_cents')::int] from report(current_date - 5, current_date + 5) x), array[1, 55000, 5000, 50000, 0, 500000, 50000], 'relatório geral');
 select pg_temp.login(4);
 select is((report(current_date - 5, current_date + 5, 'a0000000-0000-0000-0000-000000000000') ->> 'gross_cents')::int, 55000, 'empresa vê o próprio relatório');
 select throws_ok($$ select report(current_date, current_date) $$, '42501', null, 'empresa não vê o geral');

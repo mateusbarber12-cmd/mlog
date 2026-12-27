@@ -13,10 +13,10 @@ export default async function Page() {
   const { companyId, professionalId, email } = await requireMember();
   const db = await createClient();
   if (companyId) {
-    const [company, contact] = await Promise.all([db.from("companies").select("legal_name, trade_name, status, credit_limit_cents").eq("id", companyId).single(), loadContact()]);
+    const [company, contact] = await Promise.all([db.from("companies").select("legal_name, trade_name, status").eq("id", companyId).single(), loadContact()]);
     if (company.error) throw company.error;
     if (company.data.status !== "approved") redirect("/conta");
-    return <CompanyHome companyId={companyId} name={company.data.trade_name || company.data.legal_name} email={email} limit={company.data.credit_limit_cents} contact={contact} />;
+    return <CompanyHome companyId={companyId} name={company.data.trade_name || company.data.legal_name} email={email} contact={contact} />;
   }
   const [me, offers, services, balance, contract, accepted, cars] = await Promise.all([
     db.from("professionals").select("full_name, status, kinds").eq("id", professionalId!).single(), db.rpc("my_offers"), db.rpc("list_services", { p_group: "open" }), loadBalances("professional", professionalId!),
@@ -33,7 +33,7 @@ export default async function Page() {
       <Link href="/conta/extrato" className="mt-5 block rounded-3xl bg-[#0c2a46] p-6 text-white">
         <span className="flex items-center justify-between">A receber<ChevronRight aria-hidden className="size-5" /></span>
         <span className="mt-1 block text-4xl font-semibold tabular-nums">{money(released + held)}</span>
-        <span className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm"><span><span className="block text-[#c9d5e0]">Liberado para repasse</span>{money(released)}</span><span><span className="block text-[#c9d5e0]">Aguardando prazo ou nota</span>{money(held)}</span></span>
+        <span className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm"><span><span className="block text-[#c9d5e0]">Liberado para pagamento</span>{money(released)}</span><span><span className="block text-[#c9d5e0]">Aguardando prazo ou nota</span>{money(held)}</span></span>
       </Link>
       {unsigned && <Link href="/conta/contrato" className="mt-4 flex items-center justify-between gap-3 rounded-3xl border border-brand bg-peach p-5"><span><span className="block text-lg font-semibold">Aceitar o contrato da Mlog</span>Leia e aceite para se candidatar às ofertas.</span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>}
       {invites.map((s) => <Link key={s.id} href={`/conta/servicos/${s.id}`} className="mt-4 block rounded-3xl bg-brand p-6"><span className="block text-xl font-semibold">Você foi escolhido</span><span className="mt-1 block">{s.modality}: {route(s)}, {dateTime(s.starts_at)}</span><span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-medium">Responder convite</span></Link>)}

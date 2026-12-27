@@ -31,7 +31,7 @@ export default async function Page() {
           <Figure label="Receita de taxas MLOG" value={money(d.finance.fee_cents)} big />
           <Figure label="Bruto movimentado" value={money(d.finance.gross_cents)} big />
           <Figure label="A repassar aos profissionais" value={money(d.finance.pending_cents)} big />
-          <Figure label="Crédito das empresas" value={money(d.finance.credit_cents)} big />
+          <Figure label="Saldo das empresas" value={money(d.finance.credit_cents)} big />
         </section>
       )}
       <section aria-label="Serviços" className="mt-4 grid grid-cols-2 gap-px bg-line lg:grid-cols-4">

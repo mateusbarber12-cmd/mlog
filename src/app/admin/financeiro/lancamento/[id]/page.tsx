@@ -10,7 +10,7 @@ import { dateTime, day, money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { reverse } from "../../actions";
 
-const accounts: Record<string, string> = { mlog_bank: "Caixa registrado da MLOG", mlog_fee_revenue: "Receita da MLOG", company_credit: "Crédito da empresa", company_reserved: "Reserva da empresa", professional_held: "Retido do profissional", professional_payable: "Liberado ao profissional", professional_blocked: "Bloqueado do profissional" };
+const accounts: Record<string, string> = { mlog_bank: "Saldo no parceiro financeiro", mlog_fee_revenue: "Receita da MLOG", company_credit: "Crédito da empresa", company_reserved: "Reserva da empresa", company_refunding: "Reembolso da empresa", professional_held: "Retido do profissional", professional_payable: "Liberado ao profissional", professional_blocked: "Bloqueado do profissional" };
 type Entry = { id: number; direction: "debit" | "credit"; amount_cents: number; ledger_accounts: { kind: string; companies: { trade_name: string | null; legal_name: string } | null; professionals: { full_name: string } | null } };
 const avulso = ["deposit", "company_refund", "block", "unblock", "payout"];
 

@@ -26,7 +26,7 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 5.3. Informar os riscos da carga e do local, dar as orientações de segurança e não pedir nada proibido por lei.
 5.4. Respeitar os limites legais de jornada, de direção e de descanso.
 5.5. Pagar pedágio, combustível, estacionamento e outras despesas do serviço, salvo se a publicação disser o contrário.
-5.6. Conferir o comprovante e confirmar o serviço, ou registrar uma ocorrência, em até [PRAZO] dias depois da conclusão.
+5.6. Conferir o comprovante e confirmar ou contestar o serviço em até 72 horas depois da entrega, ou no prazo mostrado na página do serviço. Sem resposta, e havendo comprovante, o serviço é confirmado automaticamente depois de um aviso.
 
 6. OBRIGAÇÕES DA MLOG
 6.1. Conferir os documentos do Profissional no cadastro e suspender quem descumprir as regras.
@@ -35,10 +35,10 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 6.4. Atender a Contratante pelos canais informados na plataforma.
 
 7. CRÉDITOS, TAXA E PAGAMENTO
-7.1. A Contratante adiciona créditos por depósito na conta da Mlog informada na plataforma. O crédito é liberado depois da conferência do depósito.
+7.1. A Contratante adiciona saldo por depósito na estrutura do parceiro financeiro [NOME DO PARCEIRO], informada na plataforma. O saldo é liberado depois da confirmação do depósito e só pode ser usado para contratar serviços na plataforma.
 7.2. O preço de cada serviço é a soma do valor do Profissional e da taxa administrativa da Mlog, mostrados antes da publicação.
-7.3. Ao publicar, o total fica reservado. Depois da confirmação do serviço, a Mlog repassa ao Profissional a parte dele e fica com a taxa.
-7.4. O crédito não usado e não reservado pode ser devolvido a pedido da Contratante, em até [PRAZO] dias úteis, para conta do mesmo CNPJ.
+7.3. Quando a Contratante escolhe o Profissional, o total fica reservado. Depois da confirmação do serviço, a Mlog solicita ao parceiro financeiro o pagamento do valor do Profissional e fica com a taxa.
+7.4. O saldo não usado e não reservado pode ser reembolsado a pedido da Contratante, em até [PRAZO] dias úteis, para conta do mesmo CNPJ.
 7.5. A Mlog emite nota fiscal da taxa administrativa. O Profissional emite a nota fiscal do serviço dele.
 
 8. CANCELAMENTO
