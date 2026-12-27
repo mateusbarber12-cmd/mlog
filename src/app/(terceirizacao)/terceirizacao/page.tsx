@@ -42,8 +42,8 @@ export default function Page() {
         <p className="mt-12 text-lg">Precisa de outra função? <a href="#cotacao" className="font-medium underline">Conte para a gente na cotação.</a></p>
       </section>
 
-      <section className="bg-peach">
-        <div id="como-funciona" className="wrap band [&_ol_span]:bg-white">
+      <section className="panel bg-peach">
+        <div id="como-funciona" className="wrap band">
           <h2>Da cotação à equipe em campo</h2>
           <Steps items={[
             [ClipboardList, "Você pede a cotação", "Informe os serviços, a cidade e o tamanho da equipe."],

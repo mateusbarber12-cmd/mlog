@@ -1,24 +1,28 @@
 import { ClipboardList, PackageCheck, UserCheck, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import equipeGalpao from "@/assets/equipe-galpao.jpg";
-import { Closing, Faq, Photo, Steps } from "@/components/site-blocks";
+import portal from "@/assets/portal-servicos.png";
+import { Checks, Closing, Faq, HeroPhoto, Steps } from "@/components/site-blocks";
 
 export const metadata: Metadata = { title: "Contratar motorista e ajudante na Bahia", description: "Publique o serviço e escolha motoristas e ajudantes com MEI ou CNPJ em toda a Bahia." };
 
 export default function Page() {
   return (
     <>
-      <section className="wrap grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2">
-        <div>
-          <h1>Sua operação não para por falta de gente</h1>
-          <p className="lead">Publique o serviço e escolha entre motoristas e ajudantes interessados, todos com MEI ou CNPJ.</p>
-          <Link href="/criar-conta?perfil=empresa" className="btn-main mt-8">Quero contratar</Link>
+      <section className="panel-top panel bg-[#eef4f9]">
+        <div className="grid items-stretch gap-10 lg:grid-cols-[1.02fr_1fr] lg:gap-6">
+          <div className="self-center px-5 sm:px-8 lg:py-16 lg:pl-[max(2rem,calc((100%-34rem)))] lg:pr-4">
+            <h1>Sua operação não para por <span className="hl">falta de gente</span></h1>
+            <p className="lead">Publique o serviço e escolha entre motoristas e ajudantes interessados, todos com MEI ou CNPJ.</p>
+            <Link href="/criar-conta?perfil=empresa" className="btn-main mt-9">Quero contratar</Link>
+          </div>
+          <HeroPhoto src={equipeGalpao} alt="Três profissionais com a polo da Mlog em um galpão" position="object-[45%_30%]" />
         </div>
-        <Photo src={equipeGalpao} alt="Três profissionais com a polo da Mlog em um galpão" />
       </section>
       <section className="wrap band">
-        <h2>Como sua empresa contrata</h2>
+        <h2>Como sua empresa <span className="hl">contrata</span></h2>
         <Steps items={[
           [UserPlus, "Cadastro", "Envie os dados da empresa para análise."],
           [ClipboardList, "Publicação", "Descreva o local, as datas, a função e o valor."],
@@ -26,7 +30,20 @@ export default function Page() {
           [PackageCheck, "Conclusão", "Confira o comprovante, confirme e avalie."],
         ]} />
       </section>
-      <section className="wrap grid items-center gap-10 md:grid-cols-2">
+      <section className="panel bg-peach">
+        <div className="wrap band grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+          <div>
+            <h2>Tudo no <span className="hl">seu portal</span></h2>
+            <p className="lead">Da publicação ao comprovante, cada serviço tem o próprio registro.</p>
+            <Checks items={["Candidatos com nota e serviços concluídos", "Etapas do serviço atualizadas pelo profissional", "Extrato com filtro, Excel e PDF", "Avisos por e-mail do que precisa da sua atenção"]} />
+          </div>
+          <figure>
+            <div className="rounded-3xl bg-[#0c2a46] p-2.5 shadow-[0_30px_60px_-24px_rgb(12_42_70/0.55)] md:p-3.5"><Image src={portal} alt="Tela do portal da empresa, com os serviços publicados e a situação de cada um" sizes="(min-width: 1024px) 640px, 100vw" className="h-auto w-full rounded-2xl" /></div>
+            <figcaption className="mt-4 text-sm text-muted">Portal da empresa, com dados de exemplo</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section className="wrap grid items-center gap-10 pt-16 md:grid-cols-2 md:pt-24">
         <div>
           <h2>Você sabe quanto paga e para quem</h2>
           <p className="lead">A taxa da MLOG é somada ao valor do serviço e aparece separada. O percentual depende do contrato da sua empresa.</p>
