@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "./auth";
+import { drafts } from "./contract-draft";
 import { dbError } from "./db-errors";
 import { firstError, moneyField, type FormState } from "./parse";
 import { createClient } from "./supabase/server";
@@ -40,8 +41,13 @@ export async function saveContractDraft(_: FormState, f: FormData): Promise<Form
   await requireStaff("admin");
   return run("save_contract_draft", { p_title: text(f, "title"), p_body: text(f, "body").replace(/\r\n/g, "\n"), p_audience: text(f, "audience") }, "Rascunho salvo.");
 }
-export async function publishContract(_: FormState, f: FormData): Promise<FormState> {
+export async function saveContractSettings(_: FormState, f: FormData): Promise<FormState> {
+  await requireStaff("admin");
+  const d = Object.fromEntries(["legal_name", "cnpj", "address", "city", "refund_days", "payout_days", "contact_months"].map((k) => [k, text(f, k)]));
+  return run("save_contract_settings", { d, p_drafts: drafts }, "Dados salvos nos dois contratos.");
+}
+export async function publishContracts(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");
   if (f.get("sure") !== "1") return { error: "Confirme que o advogado revisou o texto." };
-  return run("publish_contract", { p_audience: text(f, "audience") }, "Contrato publicado.");
+  return run("publish_contracts", {}, "Contratos publicados.");
 }

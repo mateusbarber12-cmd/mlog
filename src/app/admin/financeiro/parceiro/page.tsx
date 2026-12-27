@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     <>
       <h1 className="text-3xl">Parceiro financeiro</h1>
       <p className="mt-2 max-w-3xl text-lg">Quem guarda e movimenta o dinheiro é uma instituição autorizada. A Mlog só registra e confere.</p>
-      <nav aria-label="Ambiente" className="mt-4 flex gap-1">{[["", "Contas reais"], ["1", "Contas de teste"]].map(([v, l]) => <Link key={v} href={v ? "?teste=1" : "/admin/financeiro/parceiro"} aria-current={(v === "1") === test ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{l}</Link>)}</nav>
+      <nav aria-label="Ambiente" className="mt-4 flex gap-1">{[["", "Contas reais"], ["1", "Contas de teste"]].map(([v, l]) => <Link key={v} href={v ? "?teste=1" : "/admin/financeiro/parceiro"} aria-current={(v === "1") === test ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-[#0c2a46] aria-[current=page]:text-white">{l}</Link>)}</nav>
       {test && <p className="mt-4 bg-[#0c2a46] p-4 text-white">Simulador: nenhuma operação daqui movimenta dinheiro real.</p>}
 
       {!test && <Card title="Situação" intro={s.provider ? `Integração ativa: ${s.partner_name}.` : s.manual_enabled ? `Sem integração. A equipe registra o que o parceiro ${s.partner_name} confirma.` : "Nenhum parceiro ligado. Depósitos, pagamentos e reembolsos reais estão bloqueados."}>

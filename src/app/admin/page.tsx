@@ -27,14 +27,14 @@ export default async function Page() {
     <div className="mx-auto max-w-6xl">
       <h1 className="text-3xl">Dashboard</h1>
       {d.finance && (
-        <section aria-label="Financeiro" className="mt-6 grid gap-px bg-line sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="Financeiro" className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Figure label="Receita de taxas MLOG" value={money(d.finance.fee_cents)} big />
           <Figure label="Bruto movimentado" value={money(d.finance.gross_cents)} big />
           <Figure label="A repassar aos profissionais" value={money(d.finance.pending_cents)} big />
           <Figure label="Saldo das empresas" value={money(d.finance.credit_cents)} big />
         </section>
       )}
-      <section aria-label="Serviços" className="mt-4 grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+      <section aria-label="Serviços" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Figure label="Serviços disponíveis" value={sum("available", "negotiating")} note="Inclui os em negociação" />
         <Figure label="Em andamento" value={sum("professional_selected", "awaiting_pickup", "in_progress")} note={d.late_services ? `${d.late_services} em atraso` : "Nenhum em atraso"} />
         <Figure label="Concluídos" value={sum("delivered", "awaiting_payment", "paid")} />
@@ -75,7 +75,7 @@ function Figure({ label, value, note, big }: { label: string; value: string | nu
   return (
     <div className="min-w-0 bg-white p-5">
       <p className="text-muted">{label}</p>
-      <p className={`mt-1 font-semibold ${big ? "text-3xl" : "text-2xl"}`}>{value}</p>
+      <p className={`mt-1 font-semibold tabular-nums ${big ? "text-[1.6rem]" : "text-2xl"}`}>{value}</p>
       {note && <p className="mt-1 text-sm text-muted">{note}</p>}
     </div>
   );

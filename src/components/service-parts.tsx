@@ -42,7 +42,7 @@ export async function ServiceList({ base, query, showCompany, hideProfessional, 
   return (
     <>
       <nav aria-label="Grupo" className="mt-5 flex gap-1 overflow-x-auto">
-        {[["", "Abertos"], ["encerrados", "Encerrados"], ["todos", "Todos"]].map(([v, label]) => <Link key={v} href={link({ grupo: v, situacao: "", pagina: "" })} aria-current={!status && (query.grupo ?? "") === v ? "page" : undefined} className="flex min-h-11 shrink-0 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
+        {[["", "Abertos"], ["encerrados", "Encerrados"], ["todos", "Todos"]].map(([v, label]) => <Link key={v} href={link({ grupo: v, situacao: "", pagina: "" })} aria-current={!status && (query.grupo ?? "") === v ? "page" : undefined} className="flex min-h-11 shrink-0 items-center rounded-md px-4 font-medium aria-[current=page]:bg-[#0c2a46] aria-[current=page]:text-white">{label}</Link>)}
       </nav>
       {filters && (
         <form className="mt-4 grid items-end gap-3 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">

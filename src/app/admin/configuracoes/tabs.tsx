@@ -9,7 +9,7 @@ export function Tabs() {
     <nav aria-label="Configurações" className="mt-5 flex gap-1 overflow-x-auto">
       {tabs.map(([p, label]) => {
         const href = `/admin/configuracoes${p}`;
-        return <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="flex min-h-11 shrink-0 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>;
+        return <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="flex min-h-11 shrink-0 items-center rounded-md px-4 font-medium aria-[current=page]:bg-[#0c2a46] aria-[current=page]:text-white">{label}</Link>;
       })}
     </nav>
   );

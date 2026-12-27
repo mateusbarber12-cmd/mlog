@@ -1152,3 +1152,17 @@ test("celular ativa a notificação, recebe o aviso na tela e desliga ao sair", 
   await expect(page).toHaveURL(/\/login/);
   expect(devices()).toBe("0");
 });
+
+test("administrador preenche os contratos com os dados da Mlog", async ({ page }) => {
+  await switchTo(page, await user("admin"));
+  await page.goto("/admin/configuracoes/contrato");
+  await page.getByLabel("Razão social").fill("Mlog Teste Ltda");
+  await page.getByLabel("CNPJ", { exact: true }).fill("11.222.333/0001-81");
+  await page.getByLabel("Endereço completo").fill("Rua de Teste, 10, Centro, Salvador/BA");
+  await page.getByLabel("Cidade do foro").fill("Salvador");
+  await page.getByRole("button", { name: /Preencher os contratos|Salvar mudanças/ }).click();
+  await expect(page.getByLabel("Texto do contrato").getByText(/Mlog Teste Ltda, CNPJ 11\.222\.333\/0001-81, com sede em Rua de Teste/)).toBeVisible();
+  await page.getByRole("link", { name: "Motoristas, ajudantes e agregados" }).click();
+  await expect(page.getByLabel("Texto do contrato").getByText(/foro de Salvador\/BA/)).toBeVisible();
+  await noOverflow(page);
+});

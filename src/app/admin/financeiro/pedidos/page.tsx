@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     <>
       <h1 className="text-3xl">Pedidos de depósito</h1>
       <p className="mt-2 text-lg">Envie os dados de pagamento do parceiro financeiro e confirme só depois que ele receber o depósito. Não receba em conta comum da Mlog.</p>
-      <nav aria-label="Situação" className="mt-4 flex gap-1">{[["", "Em aberto"], ["todos", "Todos"]].map(([v, l]) => <Link key={v} href={v ? `?situacao=${v}` : "/admin/financeiro/pedidos"} aria-current={(v === "todos") === all ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{l}</Link>)}</nav>
+      <nav aria-label="Situação" className="mt-4 flex gap-1">{[["", "Em aberto"], ["todos", "Todos"]].map(([v, l]) => <Link key={v} href={v ? `?situacao=${v}` : "/admin/financeiro/pedidos"} aria-current={(v === "todos") === all ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-[#0c2a46] aria-[current=page]:text-white">{l}</Link>)}</nav>
       {rows.length === 0 && <p className="mt-4 bg-white p-10 text-center text-muted">Nenhum pedido {all ? "ainda" : "em aberto"}.</p>}
       <ul className="mt-4 grid gap-4">
         {rows.map((r) => (

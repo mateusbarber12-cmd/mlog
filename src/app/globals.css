@@ -32,7 +32,7 @@
   .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
 }
 
-/* Site público e telas de acesso: leve, branco, letra arredondada. O painel mantém a letra estreita, melhor para tabelas. */
+/* Site público e telas de acesso: leve, branco, letra arredondada. */
 .site {
   font-family: var(--font-poppins), system-ui, sans-serif;
   h1, h2, h3 { font-family: inherit; font-weight: 600; letter-spacing: -0.02em; line-height: 1.18; }
@@ -64,4 +64,11 @@
   .btn-line { @apply border border-[#b9bdc1] bg-white hover:border-ink hover:bg-white hover:text-ink; }
   .field { @apply rounded-xl; }
   [aria-current="page"]:not(.tab) { border-radius: 999px; }
+}
+
+/* Painel da Mlog: muita tabela e lista, então letra e títulos um pouco menores. */
+.admin {
+  main { font-size: 0.95rem; }
+  main h1 { font-size: 1.7rem; }
+  main h2 { font-size: 1.25rem; }
 }

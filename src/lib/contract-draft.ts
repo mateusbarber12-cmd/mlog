@@ -1,4 +1,4 @@
-/** Minutas próprias da Mlog, para o advogado revisar. Os campos entre colchetes impedem a publicação até serem preenchidos. */
+/** Minutas próprias da Mlog, para o advogado revisar. Os campos entre colchetes são preenchidos com os dados informados em Regras, Contrato. */
 const company = { title: "Contrato de intermediação de serviços por diária e viagem", body: `1. QUEM SÃO AS PARTES
 1.1. MLOG: [RAZÃO SOCIAL], CNPJ [CNPJ DA MLOG], com sede em [ENDEREÇO COMPLETO].
 1.2. CONTRATANTE: a empresa identificada no aceite deste contrato, representada pela pessoa que o aceita e que declara ter poderes para isso.
@@ -35,10 +35,10 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 6.4. Atender a Contratante pelos canais informados na plataforma.
 
 7. CRÉDITOS, TAXA E PAGAMENTO
-7.1. A Contratante adiciona saldo por depósito na estrutura do parceiro financeiro [NOME DO PARCEIRO], informada na plataforma. O saldo é liberado depois da confirmação do depósito e só pode ser usado para contratar serviços na plataforma.
+7.1. A Contratante adiciona saldo por depósito na estrutura do parceiro financeiro [NOME DO PARCEIRO]. O saldo é liberado depois da confirmação do depósito e só pode ser usado para contratar serviços na plataforma.
 7.2. O preço de cada serviço é a soma do valor do Profissional e da taxa administrativa da Mlog, mostrados antes da publicação.
 7.3. Quando a Contratante escolhe o Profissional, o total fica reservado. Depois da confirmação do serviço, a Mlog solicita ao parceiro financeiro o pagamento do valor do Profissional e fica com a taxa.
-7.4. O saldo não usado e não reservado pode ser reembolsado a pedido da Contratante, em até [PRAZO] dias úteis, para conta do mesmo CNPJ.
+7.4. O saldo não usado e não reservado pode ser reembolsado a pedido da Contratante, em até [DIAS PARA REEMBOLSO] dias úteis, para conta do mesmo CNPJ.
 7.5. A Mlog emite nota fiscal da taxa administrativa. O Profissional emite a nota fiscal do serviço dele.
 
 8. CANCELAMENTO
@@ -53,7 +53,7 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 9.4. Valores em discussão podem ficar retidos até o fim da análise, com o motivo informado às partes.
 
 10. CONTATO POR FORA DA PLATAFORMA
-10.1. Serviços com profissionais apresentados pela Mlog devem ser contratados pela plataforma por [PRAZO] meses depois do último serviço.
+10.1. Serviços com profissionais apresentados pela Mlog devem ser contratados pela plataforma por [MESES DE CONTATO] meses depois do último serviço.
 10.2. A Contratante que quiser contratar o Profissional como empregado deve avisar a Mlog. As condições serão combinadas por escrito.
 
 11. DADOS PESSOAIS E SIGILO
@@ -119,7 +119,7 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 8. VALOR E PAGAMENTO
 8.1. O valor do Profissional aparece na oferta. A taxa da Mlog é cobrada da Contratante, por fora, e não é descontada desse valor.
 8.2. O valor é liberado depois que a Contratante confirma o serviço, cumprido o prazo mostrado no serviço e entregue a nota fiscal, quando exigida.
-8.3. A Mlog faz o repasse em até [PRAZO] dias úteis depois da liberação, por Pix, para a conta cadastrada e aceita pela plataforma.
+8.3. A Mlog faz o repasse em até [DIAS PARA REPASSE] dias úteis depois da liberação, por Pix, para a conta cadastrada e aceita pela plataforma.
 8.4. O Profissional emite a nota fiscal do serviço e paga os impostos do próprio CNPJ.
 8.5. O extrato mostra cada serviço, valor e situação. O Profissional pode pedir a revisão de qualquer lançamento.
 
@@ -135,7 +135,7 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 10.4. Nenhum valor é descontado sem comprovação e sem que o Profissional seja ouvido.
 
 11. CONTATO POR FORA DA PLATAFORMA
-11.1. Serviços com empresas apresentadas pela Mlog devem ser registrados na plataforma por [PRAZO] meses depois do último serviço.
+11.1. Serviços com empresas apresentadas pela Mlog devem ser registrados na plataforma por [MESES DE CONTATO] meses depois do último serviço.
 11.2. O Profissional é livre para aceitar uma proposta de emprego da Contratante.
 
 12. DADOS PESSOAIS E IMAGEM

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HideValues } from "../conta/nav";
 import { Logo } from "@/components/logo";
 import { requireStaff, roleLabels } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -27,17 +28,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (ops) items.push({ href: "/admin/contatos", label: "Contatos", count: contacts.count ?? 0 });
   if (account.roles.includes("admin")) items.push({ href: "/admin/configuracoes", label: "Regras" }, { href: "/admin/equipe", label: "Equipe" }, { href: "/admin/auditoria", label: "Auditoria" });
   return (
-    <div className="min-h-dvh bg-soft md:grid md:grid-cols-[15rem_1fr]">
-      <aside className="bg-ink p-4 text-white md:sticky md:top-0 md:flex md:h-dvh md:flex-col">
+    <div className="app admin min-h-dvh bg-[#f6f6f7] md:grid md:grid-cols-[15rem_1fr]">
+      <aside className="border-b border-[#eaeaea] bg-white p-4 md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:overflow-y-auto md:border-b-0 md:border-r">
         <div className="mb-4 flex items-center justify-between md:mb-8">
-          <Logo dark className="h-12" />
+          <Logo className="h-11" />
           <form action={signOut} className="md:hidden"><button className="min-h-11 px-3 underline">Sair</button></form>
         </div>
         <AdminNav items={items} />
-        <div className="mt-auto hidden border-t border-white/25 pt-4 md:block">
-          <p className="truncate font-semibold">{account.name}</p>
-          <p className="text-sm text-white/80">{account.roles.map((r) => roleLabels[r]).join(", ")}</p>
-          <form action={signOut}><button className="min-h-11 underline">Sair</button></form>
+        <div className="mt-auto hidden shrink-0 md:block">
+          <p className="mt-4 truncate border-t border-[#eaeaea] pt-4 font-semibold">{account.name}</p>
+          <p className="text-sm text-muted">{account.roles.map((r) => roleLabels[r]).join(", ")}</p>
+          <div className="flex items-center justify-between"><form action={signOut}><button className="min-h-11 underline underline-offset-4">Sair</button></form><HideValues /></div>
         </div>
       </aside>
       <main className="min-w-0 p-4 sm:p-8">{children}</main>

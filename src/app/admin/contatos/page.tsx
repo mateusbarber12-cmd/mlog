@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <nav aria-label="Situação" className="mt-5 flex gap-1 overflow-x-auto">
         {(Object.keys(statuses) as Status[]).map((s) => (
           <Link key={s} href={link(s, group)} aria-current={s === status ? "page" : undefined}
-            className="flex min-h-11 shrink-0 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{statuses[s]}</Link>
+            className="flex min-h-11 shrink-0 items-center rounded-md px-4 font-medium aria-[current=page]:bg-[#0c2a46] aria-[current=page]:text-white">{statuses[s]}</Link>
         ))}
       </nav>
       <nav aria-label="Tipo de contato" className="mt-2 flex gap-1 overflow-x-auto">

@@ -4,7 +4,7 @@ import { latin } from "./export-file";
 import { cnpj, cpf, dateTime } from "./format";
 
 type Acceptance = { professional_id: string | null; party_name: string; party_document: string; signer_name: string; signer_role: string; signer_email: string; accepted_at: string; body_hash: string };
-export function contractPdf(v: { number: number; title: string; body: string }, a?: Acceptance | null): Buffer {
+export function contractPdf(v: { number: number; title: string; body: string }, a?: Acceptance | null, party?: string): Buffer {
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   let y = 20;
   const write = (text: string, size: number, bold = false, before = 0) => {
@@ -14,6 +14,7 @@ export function contractPdf(v: { number: number; title: string; body: string }, 
   };
   pdf.setProperties({ title: latin(v.title), author: "MLOG" });
   write(v.title, 15, true); write(`MLOG, versão ${v.number}`, 10, false, 1);
+  if (party) write(party, 10, false, 1.2);
   y += 3;
   for (const l of v.body.split("\n")) if (l.trim()) write(l, isHeading(l) ? 11 : 10, isHeading(l), isHeading(l) ? 4 : 1.2);
   if (a) {

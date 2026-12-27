@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { ContractText } from "@/components/contract-text";
 import { Card, Input } from "@/components/fields";
+import { partyAddress, type PartyAddress } from "@/lib/contract-party";
 import { cnpj, cpf, dateTime } from "@/lib/format";
 import { acceptContract } from "@/lib/panel-actions";
 import { createClient } from "@/lib/supabase/server";
@@ -12,16 +13,16 @@ export default async function Page() {
   const [current, accepted, party, contact] = await Promise.all([
     db.from("contract_versions").select("id, number, title, body, published_at").eq("audience", companyId ? "company" : "professional").not("published_at", "is", null).order("number", { ascending: false }).limit(1).maybeSingle(),
     db.from("contract_acceptances").select("id, version_id, signer_name, signer_role, accepted_at, body_hash, contract_versions(number, title)").eq(companyId ? "company_id" : "professional_id", (companyId ?? professionalId)!).order("accepted_at", { ascending: false }),
-    companyId ? db.from("companies").select("name:legal_name, document:cnpj, status").eq("id", companyId).single() : db.from("professionals").select("name:full_name, document:business_cnpj, cpf, status").eq("id", professionalId!).single(), loadContact()]);
+    companyId ? db.from("companies").select("name:legal_name, document:cnpj, status, street, street_number, district, city, state").eq("id", companyId).single() : db.from("professionals").select("name:full_name, document:business_cnpj, cpf, status, city, state").eq("id", professionalId!).single(), loadContact()]);
   for (const x of [current, accepted, party]) if (x.error) throw x.error;
-  const v = current.data, c = party.data as { name: string; document: string | null; cpf?: string; status: string }, list = accepted.data as unknown as { id: string; version_id: string; signer_name: string; signer_role: string; accepted_at: string; body_hash: string; contract_versions: { number: number; title: string } }[];
+  const v = current.data, c = party.data as { name: string; document: string | null; cpf?: string; status: string } & PartyAddress, list = accepted.data as unknown as { id: string; version_id: string; signer_name: string; signer_role: string; accepted_at: string; body_hash: string; contract_versions: { number: number; title: string } }[];
   const mine = list.find((a) => a.version_id === v?.id);
   return (
     <>
       <h1>Contrato</h1>
       {!v ? <p className="mt-4 bg-white p-8 text-muted">O contrato da Mlog ainda não foi publicado. Quando estiver pronto, você recebe um aviso para ler e aceitar aqui.</p> : <>
         <p className="mt-2 text-muted">{mine ? `Versão ${v.number}, aceita por ${mine.signer_name} em ${dateTime(mine.accepted_at)}.` : `Versão ${v.number}. Leia e aceite para ${companyId ? "publicar serviços" : "se candidatar às ofertas"}.`}</p>
-        <Card title={v.title} intro={`${companyId ? "Contratante" : "Profissional"}: ${c.name}, ${c.document ? `CNPJ ${cnpj(c.document)}` : `CPF ${cpf(c.cpf!)}`}`}>
+        <Card title={v.title} intro={`${companyId ? "Contratante" : "Profissional"}: ${c.name}, ${c.document ? `CNPJ ${cnpj(c.document)}` : `CPF ${cpf(c.cpf!)}`}${partyAddress(c)}`}>
           <div tabIndex={0} role="region" aria-label="Texto do contrato" className="max-h-[60dvh] overflow-y-auto rounded-2xl border border-[#dfe2e4] p-5 sm:p-7"><ContractText body={v.body} /></div>
           <a href="/conta/contrato/pdf" className="mt-3 inline-flex min-h-11 items-center underline underline-offset-4">Baixar em PDF</a>
         </Card>
