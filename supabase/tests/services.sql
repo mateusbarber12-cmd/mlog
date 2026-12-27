@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(122);
+select plan(141);
 grant usage on schema extensions to authenticated;
 set local session_replication_role = replica;
 truncate contract_versions cascade;
@@ -205,5 +205,37 @@ select is(pg_temp.why('general_services'), 'wrong_kind', 'mas não serviços ger
 select is(pg_temp.why('driver'), 'wrong_kind', 'nem motorista');
 select throws_ok($$ insert into service_modalities (name, kind, worker_kind, unit, requires_rntrc, requires_ciot) values ('x', 'driver_daily', 'logistics', 'per_day', false, false) $$, '23514', null, 'dirigir exige motorista');
 select is((select count(*)::int from document_types where required and kinds @> '{logistics,general_services}'), 3, 'documentos dos auxiliares');
+create temp table ref2 (id uuid); grant all on ref2 to authenticated;
+-- Sinistros e infrações
+create function pg_temp.i(x jsonb default '{}') returns jsonb language sql as $$ select '{"kind":"claim","category":"cargo","place":"BR-324, Salvador","injured":false,"description":"Caixas molhadas"}'::jsonb || jsonb_build_object('happened_at', now()) || x $$;
+set local role authenticated; select pg_temp.login(4);
+select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"category":"speed"}')) $$, 'P0001', 'invalid_category', 'categoria de multa não serve para sinistro');
+select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"happened_at":"2099-01-01"}')) $$, 'P0001', 'invalid_incident_date', 'data futura não');
+select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"injured":null}')) $$, 'P0001', 'missing_injured', 'exige dizer se há feridos');
+select lives_ok($$ insert into ref2 select report_incident(pg_temp.s(1), pg_temp.i('{"injured":true}')) $$, 'empresa registra sinistro');
+select is((select severity from service_occurrences where id = (select id from ref2)), 'high', 'ferido vira gravidade alta');
+select lives_ok($$ insert into storage.objects (bucket_id, name) values ('documents', 'occurrence/' || (select id from ref2) || '/a.jpg') $$, 'envia foto');
+select lives_ok($$ select attach_occurrence_file((select id from ref2), 'occurrence/' || (select id from ref2) || '/a.jpg') $$, 'liga a foto');
+select throws_ok($$ select attach_occurrence_file((select id from ref2), 'service/x/y.jpg') $$, 'P0001', 'missing_file', 'não liga arquivo de fora');
+select pg_temp.login(6);
+select is((select count(*)::int from notifications where title like 'Sinistro no serviço%'), 1, 'profissional é avisado');
+select ok(open_document((select id from occurrence_files)) like 'occurrence/%', 'e abre a foto');
+select lives_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"kind":"fine","category":"speed","fine_number":"ab123","amount_cents":19523,"due_on":"2027-01-30"}')) $$, 'profissional registra multa');
+select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"kind":"fine","category":"speed","fine_number":" AB123 "}')) $$, 'P0001', 'duplicate_fine', 'a mesma multa não entra duas vezes');
+select is(jsonb_array_length(service_view(pg_temp.s(1)) -> 'occurrences'), 2, 'vê as duas');
+select pg_temp.login(5);
+select is((select count(*)::int from service_occurrences) + (select count(*)::int from occurrence_files) + (select count(*)::int from storage.objects where name like 'occurrence/%'), 0, 'outra empresa não vê nada');
+select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i()) $$, '42501', null, 'nem registra');
+select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', 'occurrence/' || (select id from ref2) || '/b.jpg') $$, '42501', null, 'nem envia arquivo');
+select pg_temp.login(2);
+select lives_ok($$ select resolve_occurrence((select id from ref2), 'Carga reposta') $$, 'operação resolve');
+select pg_temp.login(4);
+select throws_ok($$ select attach_occurrence_file((select id from ref2), 'occurrence/' || (select id from ref2) || '/a.jpg') $$, '42501', null, 'resolvida não recebe arquivo');
+reset role;
+-- Troca de profissional: o novo não vê o que aconteceu com o anterior
+update service_occurrences set professional_id = 'e0000000-0000-0000-0000-000000000000' where kind = 'fine';
+set local role authenticated; select pg_temp.login(6);
+select is(jsonb_array_length(service_view(pg_temp.s(1)) -> 'occurrences'), 1, 'ocorrência de outro profissional fica oculta');
+reset role;
 select * from finish();
 rollback;

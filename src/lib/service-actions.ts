@@ -103,6 +103,20 @@ export async function leaveService(_: FormState, f: FormData): Promise<FormState
   if (!state.error && !(await getAccount())?.roles.length) redirect("/conta/servicos");
   return state;
 }
+/** Sinistro ou infração. Os arquivos vão depois, direto do navegador, com o número devolvido aqui. */
+export async function reportIncident(f: FormData): Promise<{ id: string; service: string } | { error: string }> {
+  if (!(await getAccount())) redirect("/login");
+  const service = text(f, "id"), happened_at = bahiaTime(text(f, "happened_at")), amount = text(f, "amount"), value = amount ? moneyField("Valor inválido.").safeParse(amount) : null, injured = text(f, "injured");
+  if (!z.uuid().safeParse(service).success) return { error: "Escolha o serviço." };
+  if (!text(f, "category")) return { error: "Escolha a categoria." };
+  if (!happened_at) return { error: "Informe quando aconteceu." };
+  if (value && !(value.success && value.data > 0)) return { error: "Confira o valor em reais." };
+  const { data, error } = await (await createClient()).rpc("report_incident", { p_service: service, d: { kind: text(f, "kind"), category: text(f, "category"), happened_at, place: text(f, "place"), injured: injured ? injured === "true" : null, police_report: text(f, "police_report"), fine_number: text(f, "fine_number"), amount_cents: value?.data ?? null, due_on: text(f, "due_on"), description: text(f, "description") } });
+  if (error) return { error: dbError(error).error! };
+  revalidatePath("/conta", "layout"); revalidatePath("/admin", "layout");
+  return { id: data as string, service };
+}
+export async function attachIncidentFile(id: string, path: string): Promise<FormState> { return run("attach_occurrence_file", { p_occurrence: id, p_path: path }, "Enviado."); }
 export async function reportOccurrence(_: FormState, f: FormData) { return run("report_occurrence", { p_service: text(f, "id"), p_severity: z.enum(["low", "medium", "high"]).catch("medium").parse(f.get("severity")), p_description: text(f, "description") }, "Ocorrência registrada."); }
 export async function resolveOccurrence(_: FormState, f: FormData) { return run("resolve_occurrence", { p_id: text(f, "id"), p_resolution: text(f, "resolution") }, ""); }
 export async function setInvoice(_: FormState, f: FormData) { return run("set_invoice", { p_service: text(f, "id"), p_number: text(f, "number") }, "Nota fiscal salva."); }

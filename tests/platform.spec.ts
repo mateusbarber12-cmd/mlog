@@ -702,6 +702,40 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await page.getByRole("button", { name: "Enviar avaliação" }).click();
   await expect(page.getByText("Avaliação da empresa: 4 de 5")).toBeVisible();
 
+  // Sinistro pela empresa, com foto, e multa pelo motorista
+  await page.goto("/conta/ocorrencias");
+  await page.getByRole("link", { name: "Registrar sinistro ou infração" }).click();
+  await page.getByLabel("Serviço", { exact: true }).selectOption(id);
+  await page.getByRole("radio", { name: /Avaria ou perda de carga/ }).check();
+  await page.getByLabel("Quando aconteceu").fill(local(-0.1));
+  await page.getByLabel("Onde aconteceu").fill("BR-324, Salvador");
+  await page.getByLabel("Alguém se feriu?").selectOption({ label: "Sim" });
+  await expect(page.getByText(/SAMU 192/)).toBeVisible();
+  await page.getByLabel("Prejuízo estimado em R$ (opcional)").fill("350,00");
+  await page.getByLabel("O que aconteceu").fill(`Caixas molhadas ${tag}`);
+  await page.getByLabel(/Fotos e boletim/).setInputFiles({ name: "f.png", mimeType: "image/png", buffer: Buffer.from("foto") });
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Registrar sinistro" }).click();
+  await expect(page).toHaveURL(new RegExp(`${id}#ocorrencias`));
+  await expect(page.getByText("Sinistro: avaria ou perda de carga")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Arquivo 1" })).toBeVisible();
+  await switchTo(page, driverEmail);
+  await page.goto(url);
+  await expect(page.getByText(`Caixas molhadas ${tag}`)).toBeVisible();
+  const photo = (await page.getByRole("link", { name: "Arquivo 1" }).getAttribute("href"))!;
+  expect(await (await page.request.get(photo)).text()).toBe("foto");
+  await page.getByText("Registrar sinistro ou infração").click();
+  await page.getByRole("radio", { name: /^Infração/ }).check();
+  await page.getByRole("radio", { name: /Excesso de velocidade/ }).check();
+  await page.getByLabel("Quando aconteceu").fill(local(-0.1));
+  await page.getByLabel("Onde aconteceu").fill("Av. Paralela, Salvador");
+  await page.getByLabel("Número do auto (opcional)").fill(tag);
+  await page.locator("#inc-desc").fill("Radar a 71 km/h");
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Registrar infração" }).click();
+  await expect(page.getByText("Infração: excesso de velocidade")).toBeVisible();
+  await expect(page.getByText("Registrado. Veja na lista acima.")).toBeVisible();
+
   await switchTo(page, ops);
   await page.getByRole("link", { name: "Serviços", exact: true }).click();
   await page.getByRole("link", { name: "Encerrados" }).click();
