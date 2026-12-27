@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   return (
     <>
       <h1 className="text-4xl">Criar conta</h1>
-      <AuthForm action={signUp} button="Criar conta" sentText="Enviamos um link para o seu e-mail. Abra o link para continuar o cadastro. Se você já tem conta, entre com sua senha." fields={[
+      <AuthForm action={signUp} button="Criar conta" sentText="Enviamos um link para o seu e-mail. Abra o link para continuar o cadastro. Se não achar, olhe o spam. Se você já tem conta, entre com sua senha." fields={[
         { name: "name", label: "Seu nome", type: "text", autoComplete: "name" },
         { name: "email", label: "E-mail", type: "email", autoComplete: "username" },
         { name: "password", label: "Senha (10 caracteres, com letras e números)", type: "password", autoComplete: "new-password" },

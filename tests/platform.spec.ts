@@ -879,6 +879,39 @@ test("equipe configura duas etapas e administrador controla os acessos", async (
   await noOverflow(page);
 });
 
+test("quem não confirmou o e-mail aparece no painel e recebe outro", async ({ page, request }) => {
+  const email = `parou-${crypto.randomUUID()}@teste.local`, count = async () => (await (await request.get(`http://127.0.0.1:54324/api/v1/search?query=to:${email}`)).json()).messages.length;
+  await page.goto("/criar-conta");
+  await page.getByLabel("Seu nome").fill("Parou no Meio");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel(/Senha/).fill(password);
+  await page.getByLabel(/aviso de privacidade/).check();
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await expect(page.getByText("Enviamos um link")).toBeVisible();
+  await expect.poll(count).toBe(1);
+  await page.waitForTimeout(1100);
+  await page.getByRole("button", { name: "Reenviar e-mail de confirmação" }).click();
+  await expect(page.getByText("Pedido feito.")).toBeVisible();
+  await expect.poll(count).toBe(2);
+  await login(page, email);
+  await expect(page.getByText("Confirme seu e-mail pelo link")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reenviar e-mail de confirmação" })).toBeVisible();
+  await noOverflow(page);
+
+  await switchTo(page, await user("admin"));
+  await page.goto("/admin/profissionais");
+  await page.getByRole("link", { name: /não termin.* o cadastro/ }).click();
+  const row = page.getByRole("listitem").filter({ hasText: email });
+  await expect(row).toContainText("Falta confirmar o e-mail.");
+  await noOverflow(page);
+  await row.getByRole("button", { name: "Reenviar e-mail" }).click();
+  await expect(row.getByText("E-mail enviado.")).toBeVisible();
+  await expect.poll(count).toBe(3);
+  await page.context().clearCookies();
+  await page.goto(await mailLink(request, email));
+  await expect(page.getByRole("heading", { name: "Complete seu cadastro" })).toBeVisible();
+});
+
 test("proteções do navegador e página inexistente", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) problems.push(m.text()); });

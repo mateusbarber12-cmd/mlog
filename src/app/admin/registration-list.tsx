@@ -21,13 +21,17 @@ export async function RegistrationList({ table, searchParams }: { table: "compan
     const names = company ? `legal_name.ilike.%${search}%,trade_name.ilike.%${search}%` : `full_name.ilike.%${search}%`;
     query = query.or(code ? `${names},${company ? "cnpj" : "cpf"}.like.${code}%` : names);
   }
-  const { data, error } = await query;
+  const ops = account.roles.some((r) => r !== "finance");
+  const [{ data, error }, unfinished] = await Promise.all([query, ops ? (await createClient()).rpc("unfinished_signups") : null]);
   if (error) throw error;
+  if (unfinished?.error) throw unfinished.error;
+  const stopped = ((unfinished?.data ?? []) as { kind: string }[]).filter((x) => (x.kind === "company") === company).length;
   const link = (o: Record<string, string>) => `${base}?${new URLSearchParams(Object.entries({ status, busca: search, ...o }).filter(([, v]) => v))}`;
   return (
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl">{company ? "Empresas" : "Profissionais"}</h1>
-        {account.roles.some((r) => r !== "finance") && <Link href={`${base}/${company ? "nova" : "novo"}`} className="btn-main">{company ? "Cadastrar empresa" : "Cadastrar profissional"}</Link>}</div>
+        {ops && <Link href={`${base}/${company ? "nova" : "novo"}`} className="btn-main">{company ? "Cadastrar empresa" : "Cadastrar profissional"}</Link>}</div>
+      {stopped > 0 && <Link href="/admin/cadastros-incompletos" className="mt-4 flex min-h-14 flex-wrap items-center justify-between gap-x-4 border-l-4 border-brand bg-white px-5 py-3"><span className="font-medium">{stopped === 1 ? "1 pessoa criou conta e não terminou o cadastro." : `${stopped} pessoas criaram conta e não terminaram o cadastro.`}</span><span className="underline">Ver lista</span></Link>}
       <nav aria-label="Situação" className="mt-5 flex gap-1 overflow-x-auto">
         {[["", "Todos"], ...Object.entries(statusLabels)].map(([v, label]) => <Link key={v} href={link({ status: v })} aria-current={v === status ? "page" : undefined} className="flex min-h-11 shrink-0 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
       </nav>

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getAccount } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-export type AuthState = { error?: string; sent?: boolean; email?: string; setup?: { id: string; qr: string; secret: string } };
+export type AuthState = { error?: string; sent?: boolean; unconfirmed?: boolean; email?: string; setup?: { id: string; qr: string; secret: string } };
 
 const weak = (p: string) => p.length < 10 || !/[a-z]/i.test(p) || !/\d/.test(p);
 const weakText = "Use pelo menos 10 caracteres, com letras e números.";
@@ -15,7 +15,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const { error } = await supabase.auth.signInWithPassword({ email, password: String(form.get("password") ?? "") });
   if (error) {
     if (error.status === 429) return { error: "Muitas tentativas. Aguarde alguns minutos.", email };
-    if (error.code === "email_not_confirmed") return { error: "Confirme seu e-mail pelo link que enviamos antes de entrar.", email };
+    if (error.code === "email_not_confirmed") return { error: "Confirme seu e-mail pelo link que enviamos antes de entrar.", email, unconfirmed: true };
     if (error.code === "invalid_credentials" || error.code === "validation_failed") return { error: "E-mail ou senha incorretos.", email };
     return { error: "Não foi possível entrar agora. Tente de novo em instantes.", email };
   }
@@ -38,6 +38,15 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     console.error("signup", error.code);
     return { error: "Não foi possível criar a conta agora. Tente de novo em instantes.", email };
   }
+  return { sent: true, email }; // mesma resposta exista ou não a conta
+}
+
+export async function resendConfirmation(_: AuthState, form: FormData): Promise<AuthState> {
+  const parsed = z.email().safeParse(String(form.get("email") ?? "").trim());
+  if (!parsed.success) return { error: "Informe um e-mail válido." };
+  const { error } = await (await createClient()).auth.resend({ type: "signup", email: parsed.data });
+  if (error?.status === 429) return { error: "Aguarde um minuto antes de pedir outro e-mail." };
+  if (error) console.error("resend", error.code);
   return { sent: true }; // mesma resposta exista ou não a conta
 }
 
