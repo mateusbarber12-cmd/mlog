@@ -76,6 +76,12 @@ export default function Page() {
         <p className="mt-6 text-muted">Envie os documentos só pela sua área na plataforma, nunca pelo formulário de contato.</p>
       </section>
       <section className="wrap pt-16 md:pt-24">
+        <div className="grid items-center gap-10 rounded-3xl bg-peach p-8 md:p-14 lg:grid-cols-2">
+          <div><h2>Tem carro, bongo ou caminhão? <span className="hl">Coloque para trabalhar.</span></h2><p className="lead">Cadastre você e o seu veículo. As cargas da sua região aparecem no celular, com a coleta, as paradas, os bairros e o valor.</p><Link href="/criar-conta?perfil=profissional" className="btn-main mt-8">Cadastrar meu veículo</Link></div>
+          <Checks items={["Você escolhe as cargas que quer fazer", "Empresas também podem convidar o seu veículo", "Precisa de CRLV em dia e RNTRC", "O valor aparece antes de você aceitar"]} />
+        </div>
+      </section>
+      <section className="wrap pt-16 md:pt-24">
         <div className="flex flex-col items-start justify-between gap-7 rounded-3xl border border-[#e6e6e6] p-8 md:flex-row md:items-center md:p-14">
           <div><h2>Procura vaga em outra função?</h2><p className="lead mt-3!">Depósito, empilhadeira, conferência, controle de acesso ou serviços gerais: entre no banco de talentos. Não precisa de MEI.</p></div>
           <Link href="/contato?perfil=vaga" className="btn-line shrink-0">Deixar meu contato</Link>
@@ -87,7 +93,7 @@ export default function Page() {
         ["Estou desempregado. Posso me cadastrar?", "Pode, e é de graça. Se você tem MEI ou CNPJ, crie sua conta para ver diárias e viagens. Se procura vaga em outra função, deixe seu contato no banco de talentos. Nenhum dos dois garante trabalho."],
         ["Ainda não tenho CNPJ ou MEI. E agora?", "Você pode criar a conta e preencher seus dados assim mesmo. O CNPJ ou MEI só é necessário para liberar seu cadastro para os serviços."],
         ["Posso trabalhar em mais de uma função?", "Sim. No cadastro, marque tudo o que você faz. As ofertas de cada função aparecem para você."],
-        ["Preciso ter veículo próprio?", "Só no frete. Ajudantes não precisam de veículo. Na diária e na viagem, a empresa fornece o veículo."],
+        ["Preciso ter veículo próprio?", "Não. Na diária e na viagem, você pode dirigir o veículo da empresa. Se você tem moto, bongo, van ou caminhão, cadastre também e receba cargas para fazer com ele."],
         ["Preciso baixar um aplicativo?", `Não. O ${APP_NAME} abre pelo navegador do celular, sem passar por loja de aplicativos.`],
       ]} />
       <Closing title="Seu próximo serviço pode estar perto" href="/criar-conta?perfil=profissional" button="Quero trabalhar" />

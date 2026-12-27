@@ -23,7 +23,7 @@ export function ActionForm({ action, button, children, className = "grid gap-4 s
       {q && !pending && (
         <dl className="mt-5 max-w-md" aria-label="Resultado da simulação">
           <Row label="Valor do profissional" value={money(q.contracted_cents)} />
-          <Row label={`Taxa MLOG (regra de ${percent(q.fee_rule.percent_bp)})`} value={money(q.fee_cents)} />
+          <Row label={q.fee_rule ? `Taxa MLOG (regra de ${percent(q.fee_rule.percent_bp)})` : "Taxa MLOG"} value={money(q.fee_cents)} />
           <Row label="Total para a empresa" value={money(q.total_cents)} strong />
           {q.below_minimum && <p className="mt-2 font-medium text-red-800">Abaixo do valor mínimo de {money(q.minimum_cents!)}. A publicação será recusada.</p>}
         </dl>

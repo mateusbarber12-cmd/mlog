@@ -2,6 +2,8 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 select plan(28);
+-- O envio agendado usa esta trava: sem ela, o teste disputaria com a execução de cada minuto.
+select pg_advisory_xact_lock(727001);
 set local session_replication_role = replica;
 truncate companies, professionals, contact_requests, notifications, private.email_items, private.email_batches cascade;
 delete from staff_roles;

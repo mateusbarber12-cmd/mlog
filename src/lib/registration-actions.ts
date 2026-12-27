@@ -67,7 +67,7 @@ export async function addVehicle(_: FormState, form: FormData): Promise<FormStat
   if (!capacity || +capacity < 1 || +capacity > 100000) return { error: "Informe a capacidade em kg." };
   const { error } = await db.rpc("add_vehicle", {
     p_professional: text(form, "professional_id") || null, p_company: text(form, "company_id") || null,
-    p_plate: code(text(form, "plate")), p_type: Number(form.get("vehicle_type_id")), p_capacity: Number(capacity),
+    p_plate: code(text(form, "plate")), p_type: Number(form.get("vehicle_type_id")), p_capacity: Number(capacity), p_body: text(form, "body") || null,
   });
   return error ? dbError(error) : done("Veículo cadastrado.");
 }

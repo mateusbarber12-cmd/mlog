@@ -29,5 +29,5 @@ export const wholeNumber = (min: number, max: number, label: string) =>
   z.string().refine((v) => /^\d+$/.test(v.trim()) && +v >= min && +v <= max, `${label}: use um número de ${min} a ${max}.`).transform(Number);
 
 export type FormState = { error?: string; ok?: string; quote?: Quote };
-export type Quote = { contracted_cents: number; fee_cents: number; total_cents: number; monthly_units: number; minimum_cents: number | null; below_minimum: boolean; fee_rule: { percent_bp: number } };
+export type Quote = { contracted_cents: number; fee_cents: number; total_cents: number; monthly_units: number; minimum_cents: number | null; below_minimum: boolean; fee_rule: { percent_bp: number } | null };
 export const firstError = (e: z.ZodError) => e.issues[0]?.message ?? "Confira os campos.";

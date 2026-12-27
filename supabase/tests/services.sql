@@ -4,6 +4,7 @@ set search_path = public, extensions;
 select plan(112);
 grant usage on schema extensions to authenticated;
 set local session_replication_role = replica;
+truncate contract_versions cascade;
 delete from reconciliation_items; delete from reconciliations; delete from payments; delete from payout_services; delete from ledger_entries; delete from ledger_transactions; delete from ledger_accounts where company_id is not null or professional_id is not null;
 delete from notifications; delete from service_applications; delete from service_reviews; delete from services; delete from professional_regions; delete from professionals; delete from company_members; delete from companies;
 delete from fee_rules where company_id is not null or modality_id is not null or vehicle_type_id is not null; delete from minimum_rates;
@@ -20,8 +21,8 @@ create temp table ref as select (select id from regions where city = 'Salvador')
 create temp table svc (n int, id uuid); grant all on ref, svc to authenticated;
 create function pg_temp.login(i int) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
 create function pg_temp.d(kind text, extra jsonb default '{}') returns jsonb language sql as $$
-  select jsonb_build_object('company_id', 'a0000000-0000-0000-0000-000000000000', 'modality_id', (select id from public.service_modalities m where m.kind::text = d.kind), 'origin', 'Rua Teste, 1', 'origin_region_id', reg,
-    'destination', 'Rua Fim, 2', 'destination_region_id', reg, 'starts_at', now() + interval '2 hours', 'due_at', now() + interval '10 hours', 'vehicle_type_id', truck, 'unit_price_cents', 50000, 'units', 1) || extra from ref $$;
+  select jsonb_build_object('company_id', 'a0000000-0000-0000-0000-000000000000', 'modality_id', (select id from public.service_modalities m where m.kind::text = d.kind order by m.unit desc, m.id limit 1), 'origin', 'Rua Teste, 1', 'origin_region_id', reg,
+    'destination', 'Rua Fim, 2', 'destination_region_id', reg, 'starts_at', now() + interval '2 hours', 'due_at', now() + interval '10 hours', 'vehicle_type_id', truck, 'unit_price_cents', 50000, 'units', 1, 'stops', 3, 'areas', 'Cabula, Brotas') || extra from ref $$;
 create function pg_temp.s(i int) returns uuid language sql as $$ select id from svc where n = i $$;
 create function pg_temp.st(i int) returns text language sql as $$ select public.service_view(pg_temp.s(i)) ->> 'status' $$;
 select is(private.cnh_ok('AE', 'C') and private.cnh_ok('D', 'C') and not private.cnh_ok('B', 'C') and not private.cnh_ok('A', 'B') and private.cnh_ok('AB', 'A') and not private.cnh_ok('E', 'A') and not private.cnh_ok(null, 'B'), true, 'categorias da CNH');
@@ -107,7 +108,7 @@ select is((finance_balances('company', 'a0000000-0000-0000-0000-000000000000') -
 select lives_ok($$ insert into svc select 3, publish_service(pg_temp.d('freight', jsonb_build_object('starts_at', now() + interval '11 hours', 'due_at', now() + interval '20 hours'))) $$, 'frete');
 select throws_ok($$ select choose_professional(pg_temp.s(3), 'c0000000-0000-0000-0000-000000000000') $$, 'P0001', 'missing_rntrc', 'frete exige RNTRC');
 reset role;
-update professionals set rntrc = '123' where cpf = '52998224725'; insert into vehicles (id, vehicle_type_id, plate, capacity_kg, owner_professional_id) select 'e0000000-0000-0000-0000-000000000000', truck, 'TST0A00', 1, 'c0000000-0000-0000-0000-000000000000' from ref;
+update professionals set rntrc = '123' where cpf = '52998224725'; insert into vehicles (id, vehicle_type_id, plate, capacity_kg, owner_professional_id) select 'e0000000-0000-0000-0000-000000000000', truck, 'TST0A00', 1000, 'c0000000-0000-0000-0000-000000000000' from ref; insert into vehicle_documents (vehicle_id, kind, storage_path, status) values ('e0000000-0000-0000-0000-000000000000', 'CRLV', 'teste/crlv', 'approved');
 set local role authenticated;
 select lives_ok($$ select choose_professional(pg_temp.s(3), 'c0000000-0000-0000-0000-000000000000') $$, 'escolhe com RNTRC e veículo');
 select pg_temp.login(6);

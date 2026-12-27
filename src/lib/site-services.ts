@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import ajudante from "@/assets/auxiliar-deposito.jpg";
 import motorista from "@/assets/motorista.jpg";
+import galpao from "@/assets/equipe-galpao.jpg";
 import equipe from "@/assets/equipe.jpg";
 
 /** Páginas públicas de cada serviço, usadas também no rodapé e no sitemap. */
@@ -11,6 +12,14 @@ const onde: [string, string] = ["Em quais cidades posso contratar?", "Você pode
 
 export const siteServices: SiteService[] = [
   {
+    slug: "veiculo-com-motorista", name: "Veículo com motorista", title: "Veículo com motorista para entregas na Bahia", photo: motorista, photoAlt: "Motorista com uniforme da Mlog ao lado de um caminhão branco",
+    description: "Contrate bongo, van ou caminhão com motorista para suas entregas na Bahia. Informe a carga, as paradas e os bairros.",
+    heading: "O veículo e o motorista para a sua carga", lead: "Sem frota própria? Publique a carga ou escolha um veículo cadastrado. O dono do veículo dirige.",
+    tasks: ["Entregas em vários bairros", "Coleta e transferência de mercadoria", "Reforço quando a frota não dá conta", "Por entrega ou por diária"],
+    inform: ["Local da coleta e data", "Quantidade de paradas e bairros", "Peso e tipo de veículo", "Valor da entrega ou da diária"],
+    faq: [["Posso escolher o veículo?", "Pode. No painel, sua empresa vê os veículos aprovados por cidade e tipo e envia o convite. Se preferir, publique a carga e espere os candidatos."], ["O que a MLOG confere?", "Os documentos do motorista e o CRLV do veículo. Nas cargas que exigem CIOT, o serviço só começa depois desse registro."], ["Quem paga combustível e pedágio?", "Combine na publicação da carga. O motorista vê essa informação antes de se candidatar."], taxa, onde],
+  },
+  {
     slug: "motorista-por-diaria", name: "Motorista por diária", title: "Motorista por diária na Bahia", photo: equipe, photoAlt: "Equipe de três profissionais com uniforme da Mlog em um galpão",
     description: "Contrate motorista por diária para dirigir o veículo da sua empresa em qualquer cidade da Bahia.",
     heading: "Motorista por diária para o seu veículo", lead: "Cubra faltas, férias e dias de mais movimento. Sua empresa fornece o veículo e o motorista dirige.",
@@ -19,7 +28,7 @@ export const siteServices: SiteService[] = [
     faq: [["O motorista tem a CNH certa?", "Só profissionais com a categoria exigida para o veículo podem se candidatar. A MLOG confere o documento no cadastro."], taxa, onde],
   },
   {
-    slug: "motorista-por-viagem", name: "Motorista por viagem", title: "Motorista por viagem na Bahia", photo: motorista, photoAlt: "Motorista com uniforme da Mlog ao lado de um caminhão branco",
+    slug: "motorista-por-viagem", name: "Motorista por viagem", title: "Motorista por viagem na Bahia", photo: galpao, photoAlt: "Equipe com uniforme da Mlog em um galpão",
     description: "Contrate motorista para uma viagem com o veículo da sua empresa, saindo de qualquer cidade da Bahia.",
     heading: "Motorista para a sua próxima viagem", lead: "Publique a origem, o destino e o prazo. O valor é combinado por viagem, com o veículo da sua empresa.",
     tasks: ["Viagens entre cidades", "Transferência entre filiais", "Entrega ou retirada de veículo", "Demandas fora da rotina"],

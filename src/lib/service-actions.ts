@@ -41,10 +41,46 @@ export async function publishService(_: FormState, form: FormData): Promise<Form
   const { data, error } = await db.rpc("publish_service", { d: {
     company_id: p.data.company_id, modality_id: p.data.modality_id, origin: text(form, "origin"), origin_region_id: text(form, "origin_region_id"), destination: text(form, "destination"), destination_region_id: text(form, "destination_region_id"),
     starts_at, due_at, vehicle_type_id: text(form, "vehicle_type_id") || null, vehicle_id: vehicle, weight_kg: p.data.weight, volume_m3: p.data.volume, unit_price_cents: p.data.price, units, notes: text(form, "notes"),
+    stops: text(form, "stops"), areas: text(form, "areas"),
   } });
   if (error) return dbError(error);
   revalidatePath("/conta", "layout"); revalidatePath("/admin", "layout");
   redirect(`${account.roles.length ? "/admin" : "/conta"}/servicos/${data}`);
+}
+
+const decimalText = (v: string) => v.trim().replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+const loadsField = z.array(z.object({ city: z.string(), stops: z.string(), areas: z.string().max(500), weight: z.string().max(20), price: z.string().max(20) })).min(1).max(30);
+/** Publica várias cargas com a mesma coleta. O banco publica todas ou nenhuma. */
+export async function publishLoads(_: FormState, form: FormData): Promise<FormState> {
+  if (!(await getAccount())) redirect("/login");
+  let raw: unknown;
+  try { raw = JSON.parse(text(form, "loads")); } catch { return { error: "Confira as cargas." }; }
+  const loads = loadsField.safeParse(raw);
+  if (!loads.success) return { error: "Informe de 1 a 30 cargas." };
+  const preview = form.get("intent") === "preview", prices: number[] = [], rows: Record<string, unknown>[] = [];
+  for (const [i, l] of loads.data.entries()) {
+    const at = loads.data.length > 1 ? `Carga ${i + 1}: ` : "", price = moneyField("valor").safeParse(l.price), weight = decimalText(l.weight);
+    if (!price.success || price.data <= 0) return { error: `${at}informe o valor.` };
+    prices.push(price.data);
+    if (preview) continue;
+    if (!/^\d{1,9}$/.test(l.city)) return { error: `${at}escolha a cidade das entregas.` };
+    if (!/^\d{1,3}$/.test(l.stops) || +l.stops < 1 || +l.stops > 200) return { error: `${at}informe de 1 a 200 paradas.` };
+    if (l.areas.trim().length < 3) return { error: `${at}informe os bairros.` };
+    if (!/^(\d{1,8}(\.\d{1,2})?)?$/.test(weight)) return { error: `${at}peso inválido.` };
+    rows.push({ destination_region_id: l.city, stops: l.stops, areas: l.areas, weight_kg: weight, unit_price_cents: price.data });
+  }
+  const db = await createClient(), company_id = text(form, "company_id"), modality_id = text(form, "modality_id"), units = Number(text(form, "units") || "1"), vehicle_type_id = text(form, "vehicle_type_id") || null;
+  if (!z.uuid().safeParse(company_id).success || !/^\d+$/.test(modality_id) || !Number.isInteger(units) || units < 1 || units > 60) return { error: "Confira os campos." };
+  if (preview) {
+    const { data, error } = await db.rpc("quote_loads", { p_company: company_id, p_modality: Number(modality_id), p_vehicle_type: Number(vehicle_type_id) || null, p_region: Number(form.get("origin_region_id")) || null, p_units: units, p_prices: prices });
+    return error ? dbError(error) : { quote: data };
+  }
+  const starts_at = bahiaTime(text(form, "starts_at")), due_at = bahiaTime(text(form, "due_at"));
+  if (!starts_at || !due_at) return { error: "Informe o início e o término." };
+  const { data, error } = await db.rpc("publish_loads", { p_common: { company_id, modality_id, origin: text(form, "origin"), origin_region_id: text(form, "origin_region_id"), starts_at, due_at, vehicle_type_id, units, notes: text(form, "notes"), wanted_vehicle: text(form, "wanted_vehicle") }, p_loads: rows });
+  if (error) return dbError(error);
+  revalidatePath("/conta", "layout"); revalidatePath("/admin", "layout");
+  redirect((data as string[]).length === 1 ? `/conta/servicos/${data[0]}` : `/conta/servicos?publicadas=${(data as string[]).length}`);
 }
 
 export async function answerOffer(_: FormState, f: FormData) { const yes = f.get("yes") === "true"; return run("answer_offer", { p_service: text(f, "id"), p_interested: yes }, yes ? "Candidatura enviada." : ""); }

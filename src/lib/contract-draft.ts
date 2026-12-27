@@ -113,7 +113,7 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 7.1. Quando o veículo for da Contratante, o Profissional confere o estado dele na retirada e na devolução e usa somente para o serviço.
 7.2. Pedágio, combustível, estacionamento e outras despesas do veículo da Contratante são pagos por ela, salvo se a oferta disser o contrário.
 7.3. O deslocamento até o local de início e a alimentação ficam por conta do Profissional, salvo se a oferta disser o contrário.
-7.4. No frete com veículo próprio, o Profissional mantém o veículo, o registro na ANTT e os seguros exigidos por lei. O serviço só começa depois do registro do CIOT, quando ele for obrigatório.
+7.4. Na carga com veículo próprio, o Profissional mantém o veículo, o registro na ANTT e os seguros exigidos por lei. O serviço só começa depois do registro do CIOT, quando ele for obrigatório.
 
 8. VALOR E PAGAMENTO
 8.1. O valor do Profissional aparece na oferta. A taxa da Mlog é cobrada da Contratante, por fora, e não é descontada desse valor.

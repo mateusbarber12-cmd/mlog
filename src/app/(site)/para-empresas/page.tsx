@@ -58,7 +58,7 @@ export default function Page() {
         </div>
       </section>
       <Faq title="Dúvidas de empresas" items={[
-        ["Que tipo de serviço posso pedir?", "Motorista por diária ou por viagem para dirigir o veículo da sua empresa, ajudante por diária, e frete com veículo do motorista. As modalidades disponíveis são confirmadas no cadastro."],
+        ["Que tipo de serviço posso pedir?", "Motorista por diária ou por viagem para dirigir o veículo da sua empresa, ajudante por diária, e veículo com motorista para as suas cargas. As modalidades disponíveis são confirmadas no cadastro."],
         ["E se eu precisar de outra função ou de equipe fixa?", "Depósito, empilhadeira, conferência, controle de acesso e serviços gerais são atendidos pela terceirização da Mlog. Peça uma cotação na página Terceirização."],
         ["Outras empresas veem meus serviços e valores?", "Não. Cada empresa acessa só os próprios serviços. As ofertas abertas aparecem apenas para profissionais compatíveis."],
         ["Como os profissionais são avaliados?", "A MLOG confere os documentos no cadastro. Depois de cada serviço, a empresa pode avaliar o profissional."],

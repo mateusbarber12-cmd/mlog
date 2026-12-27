@@ -1,26 +1,26 @@
-import { CalendarDays, MapPin, Truck, Weight, type LucideIcon } from "lucide-react";
+import { CalendarDays, MapPin, Route, Truck, Weight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
-import { OfferSummary, type ServiceCard } from "@/components/service-parts";
+import { OfferSummary, stopsText, type ServiceCard } from "@/components/service-parts";
 import { dateTime } from "@/lib/format";
 import { answerOffer } from "@/lib/service-actions";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "../access";
 
 const Line = ({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) => <div className="flex gap-3"><dt><Icon aria-hidden className="mt-0.5 size-5 text-brand-dark" strokeWidth={1.8} /><span className="sr-only">{label}</span></dt><dd className="min-w-0 break-words">{children}</dd></div>;
-const filters = [["", "Todas"], ["diaria", "Diárias"], ["viagem", "Viagens"]] as const;
+const filters = [["", "Todas"], ["diaria", "Diárias"], ["viagem", "Viagens"], ["veiculo", "Com meu veículo"]] as const;
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
   const { professionalId } = await requireMember("professional");
   const db = await createClient(), type = (await searchParams).tipo ?? "";
   const [offers, me] = await Promise.all([db.rpc("my_offers"), db.from("professionals").select("status").eq("id", professionalId!).single()]);
   for (const x of [offers, me]) if (x.error) throw x.error;
-  const all = offers.data as ServiceCard[], unit = type === "diaria" ? "per_day" : type === "viagem" ? "per_service" : null, rows = unit ? all.filter((s) => s.unit === unit) : all;
+  const all = offers.data as ServiceCard[], known = filters.some(([v]) => v && v === type), rows = !known ? all : all.filter((s) => (type === "veiculo" ? s.kind === "freight" : s.kind !== "freight" && s.unit === (type === "diaria" ? "per_day" : "per_service")));
   return (
     <>
       <h1 className="text-3xl">Ofertas para você</h1>
       <p className="mt-1 text-muted">Serviços das suas cidades que combinam com seu cadastro.</p>
-      {all.length > 0 && <nav aria-label="Tipo de oferta" className="mt-4 flex gap-2 overflow-x-auto">{filters.map(([v, label]) => <Link key={v} href={v ? `?tipo=${v}` : "?"} aria-current={(unit ? type : "") === v ? "page" : undefined} className="flex min-h-11 shrink-0 items-center rounded-full border border-[#d9d9d9] bg-white px-5 aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}</nav>}
+      {all.length > 0 && <nav aria-label="Tipo de oferta" className="mt-4 flex gap-2 flex-wrap">{filters.map(([v, label]) => <Link key={v} href={v ? `?tipo=${v}` : "?"} aria-current={(known ? type : "") === v ? "page" : undefined} className="flex min-h-11 shrink-0 items-center rounded-full border border-[#d9d9d9] bg-white px-5 aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}</nav>}
       {rows.length === 0 && <p className="mt-4 bg-white p-8 text-center">{all.length ? "Nenhuma oferta deste tipo agora. " : me.data!.status === "approved" ? "Nenhuma oferta agora. " : "As ofertas aparecem quando seu cadastro for aprovado. "}<Link href="/conta" className="underline">Ver cadastro e cidades</Link></p>}
       <ul className="mt-4 grid gap-4 md:grid-cols-2">
         {rows.map((s) => (
@@ -28,7 +28,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             <OfferSummary service={s} heading />
             <dl className="mt-4 grid gap-2 border-t border-[#ededed] pt-4">
               <Line icon={CalendarDays} label="Período">{dateTime(s.starts_at)} até {dateTime(s.due_at)}</Line>
-              <Line icon={MapPin} label={s.destination ? "Coleta e entrega" : "Local"}>{s.destination ? <>Coleta: {s.origin}<br />Entrega: {s.destination}</> : s.origin}</Line>
+              <Line icon={MapPin} label={s.destination ? "Coleta e entrega" : "Local"}>{s.destination ? <>Coleta: {s.origin}<br />{s.stops ? `Entregas: ${stopsText(s)} em ${s.destination_city}` : `Entrega: ${s.destination}`}</> : s.origin}</Line>
+              {s.areas && <Line icon={Route} label="Bairros">{!s.destination && `${stopsText(s)}: `}{s.areas}</Line>}
               {s.vehicle_type && <Line icon={Truck} label="Veículo">{s.vehicle_type}</Line>}
               {s.weight_kg && <Line icon={Weight} label="Peso">{Number(s.weight_kg).toLocaleString("pt-BR")} kg</Line>}
             </dl>

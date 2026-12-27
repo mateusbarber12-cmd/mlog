@@ -1,6 +1,7 @@
 // Blocos de cadastro usados na área do usuário e no painel da MLOG.
 import { day, cnpj, cpf, money, phone } from "@/lib/format";
 import { addVehicle, saveCompany, saveProfessional, saveRegions, toggleVehicle } from "@/lib/registration-actions";
+import { bodies } from "@/lib/available-vehicle";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
 import { CityPicker } from "./city-picker";
@@ -124,16 +125,20 @@ export async function Vehicles({ professionalId, companyId, Review }: { professi
       .order("created_at").order("created_at", { referencedTable: "vehicle_documents", ascending: false }),
     db.from("vehicle_types").select("id, name").eq("active", true).order("id"),
   ]);
-  for (const x of [list, types]) if (x.error) throw x.error;
+  const owner = professionalId ? await db.from("professionals").select("rntrc").eq("id", professionalId).single() : null;
+  for (const x of [list, types, owner]) if (x?.error) throw x.error;
+  const missing = (v: { active: boolean; vehicle_documents: { status: string }[] }) => [!v.vehicle_documents.some((d) => d.status === "approved") && (v.vehicle_documents[0]?.status === "pending" ? "a MLOG aprovar o CRLV" : "enviar o CRLV"), !owner?.data?.rntrc && "informar o RNTRC", !v.active && "ativar o veículo"].filter(Boolean);
+  const ready = (v: Parameters<typeof missing>[0]) => missing(v).length === 0;
   return (
-    <Card id="veiculos" title="Veículos" intro={companyId ? "Frota que os motoristas vão conduzir." : "Só para quem usa veículo próprio."}>
+    <Card id="veiculos" title="Veículos" intro={companyId ? "Frota que os motoristas vão conduzir." : "Tem moto, bongo, van ou caminhão? Cadastre para receber cargas com o seu veículo e você dirigindo. Para dirigir o veículo da empresa, não precisa."}>
       <ul className="divide-y divide-line">
         {list.data!.map((v) => (
           <li key={v.id} className="py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div><h3 className="text-lg">{v.plate}</h3><p>{v.vehicle_types?.name}, {v.capacity_kg.toLocaleString("pt-BR")} kg{v.active ? "" : " (inativo)"}</p></div>
+              <div><h3 className="text-lg">{v.plate}</h3><p>{v.vehicle_types?.name}, {v.body && `carroceria ${v.body.toLowerCase()}, `}{v.capacity_kg.toLocaleString("pt-BR")} kg{v.active ? "" : " (inativo)"}</p></div>
               <ActionForm action={toggleVehicle} button={v.active ? "Desativar" : "Ativar"} className="hidden"><input type="hidden" name="id" value={v.id} /><input type="hidden" name="active" value={String(!v.active)} /></ActionForm>
             </div>
+            {professionalId && <p className={ready(v) ? "text-[#0b6455]" : "text-muted"}>{ready(v) ? "Pronto para receber cargas." : `Para receber cargas, falta: ${missing(v).join(", ")}.`}</p>}
             {v.vehicle_documents[0] && <DocLine doc={v.vehicle_documents[0]} Review={Review} />}
             <details><summary className="flex min-h-11 cursor-pointer items-center underline">{v.vehicle_documents[0] ? "Enviar outro CRLV" : "Enviar CRLV"}</summary><UploadForm id={`crlv-${v.id}`} target={{ vehicleId: v.id }} label="CRLV" /></details>
           </li>
@@ -145,6 +150,7 @@ export async function Vehicles({ professionalId, companyId, Review }: { professi
           <Input name="plate" label="Placa" required maxLength={8} />
           <Select name="vehicle_type_id" label="Tipo" options={types.data!.map((t) => ({ value: t.id, label: t.name }))} />
           <Input name="capacity" label="Capacidade (kg)" inputMode="numeric" required />
+          <Select name="body" label="Carroceria (opcional)" empty="Não informar" options={bodies.map((b) => ({ value: b, label: b }))} />
         </ActionForm></div>
       </details>
     </Card>

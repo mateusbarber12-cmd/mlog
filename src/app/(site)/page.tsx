@@ -23,7 +23,7 @@ export default function Home() {
         <div className="grid items-stretch gap-10 lg:grid-cols-[1.02fr_1fr] lg:gap-6">
           <div className="self-center px-5 sm:px-8 lg:py-16 lg:pl-[max(2rem,calc((100%-34rem)))] lg:pr-4">
             <h1>Gente certa para a sua <span className="hl">empresa</span>. Mais trabalho para o <span className="hl">profissional</span>.</h1>
-            <p className="lead">A <strong className="font-semibold text-ink">MLOG</strong> conecta empresas a motoristas e ajudantes autônomos em toda a Bahia, por diária ou por viagem.</p>
+            <p className="lead">A <strong className="font-semibold text-ink">MLOG</strong> conecta empresas a motoristas e ajudantes autônomos em toda a Bahia, por diária ou por viagem, com o veículo da empresa ou do motorista.</p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link href="/criar-conta?perfil=empresa" className="btn-main">Quero contratar</Link>
               <Link href="/criar-conta?perfil=profissional" className="btn-line">Quero trabalhar</Link>
@@ -82,10 +82,10 @@ export default function Home() {
 
       <section className="wrap">
         <h2>O que você pode <span className="hl">contratar</span></h2>
-        <ul className="mt-10 grid gap-5 md:grid-cols-3">
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2">
           {siteServices.map((x) => (
             <li key={x.slug} className="group relative overflow-hidden rounded-3xl border border-[#e4e6e8]">
-              <Image src={x.photo} alt="" sizes="(min-width: 768px) 400px, 100vw" className="h-56 w-full object-cover object-[50%_25%]" />
+              <Image src={x.photo} alt="" sizes="(min-width: 640px) 600px, 100vw" className="h-56 w-full object-cover object-[50%_25%]" />
               <div className="p-6"><h3 className="text-xl!"><Link href={`/servicos/${x.slug}`} className="flex items-center justify-between gap-4 after:absolute after:inset-0 group-hover:text-brand-dark">{x.name}<ArrowRight aria-hidden className="size-5 shrink-0 text-brand-dark" /></Link></h3><p className="mt-2 leading-relaxed text-muted">{x.lead}</p></div>
             </li>
           ))}

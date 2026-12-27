@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
 import { Card, Input, Select } from "./fields";
 import { Facts } from "./registration";
-import { priceText, Progress, route, StatusBadge, type ServiceCard } from "./service-parts";
+import { priceText, Progress, route, StatusBadge, stopsText, type ServiceCard } from "./service-parts";
 import { UploadForm } from "./upload-form";
 
 type Detail = Omit<ServiceCard, "professional"> & {
@@ -15,10 +15,10 @@ type Detail = Omit<ServiceCard, "professional"> & {
   requires_ciot: boolean; ciot: string | null; payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
   history: { to: string; reason: string | null; at: string }[]; proofs: { id: string; receiver: string; at: string }[]; occurrences: { id: string; severity: string; description: string; resolution: string | null; at: string }[];
 };
-type Candidate = { id: string; name: string; city: string | null; cnh: string | null; applied: boolean; rating: number | null; done: number };
+type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; rating: number | null; done: number };
 export type Role = "company" | "professional" | "operations" | "finance" | "admin";
 const severities: Record<string, string> = { low: "Baixa", medium: "Média", high: "Alta" };
-const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.status === "in_progress" && s.destination ? `${s.destination}, ${s.destination_city}, BA` : `${s.origin}, ${s.origin_city}, BA`)}`;
+const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.status === "in_progress" && s.destination ? `${s.stops ? s.areas!.split(",")[0] : s.destination}, ${s.destination_city}, BA` : `${s.origin}, ${s.origin_city}, BA`)}`;
 const tel = (p: string | null | undefined) => p && <a className="underline" href={`tel:+55${p}`}>{phone(p)}</a>;
 export const score = (c: { rating: number | null; done: number }) => (c.rating ? `nota ${Number(c.rating).toLocaleString("pt-BR")}, ` : "sem avaliação, ") + `${c.done} ${c.done === 1 ? "serviço concluído" : "serviços concluídos"}`;
 
@@ -39,7 +39,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
       <Progress status={s.status} unit={s.unit} />
       {professional && (s.status === "awaiting_pickup" || s.status === "in_progress") && (
         <div className="mt-5 flex flex-wrap gap-3">
-          <a className="btn-line" target="_blank" rel="noopener noreferrer" href={mapLink(s)}>{s.status === "in_progress" && s.destination ? "Rota até a entrega" : "Rota até o local"}</a>
+          <a className="btn-line" target="_blank" rel="noopener noreferrer" href={mapLink(s)}>{s.status === "in_progress" && s.destination ? s.stops ? "Rota até o primeiro bairro" : "Rota até a entrega" : "Rota até o local"}</a>
           {s.company_contact?.phone && <a className="btn-line" href={`tel:+55${s.company_contact.phone}`}>Ligar para a empresa</a>}
         </div>)}
 
@@ -48,7 +48,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
       {(professional || ops) && s.status === "professional_selected" && <Answer service={s} ops={ops} />}
       {ops && s.requires_ciot && !["cancelled", "paid"].includes(s.status) && <Card title="CIOT" intro={s.ciot ? `Registrado: ${s.ciot}` : "O motorista só pode iniciar depois deste registro. O código é gerado fora da plataforma."}><ActionForm action={setCiot} button={s.ciot ? "Corrigir CIOT" : "Registrar CIOT"} className="grid max-w-md gap-3">{hid}<Input name="ciot" label="Número do CIOT" inputMode="numeric" required maxLength={20} /></ActionForm></Card>}
       {(professional || ops) && s.status === "awaiting_pickup" && (
-        <Card title="Iniciar serviço" intro={s.requires_ciot && !s.ciot ? "Falta a MLOG registrar o CIOT deste frete." : s.unit === "per_day" ? "Registre quando chegar ao local de trabalho." : "Registre quando fizer a coleta."}>
+        <Card title="Iniciar serviço" intro={s.requires_ciot && !s.ciot ? "Falta a MLOG registrar o CIOT desta carga." : s.unit === "per_day" ? "Registre quando chegar ao local de trabalho." : "Registre quando fizer a coleta."}>
           {!(s.requires_ciot && !s.ciot) && <ActionForm action={startService} button="Registrar início" className="hidden">{hid}</ActionForm>}
           <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center underline">Desistir do serviço</summary><ActionForm action={leaveService} button="Confirmar desistência" className="grid max-w-md gap-3">{hid}<Input id="leave" name="reason" label="Motivo (a empresa vai ver)" required minLength={5} maxLength={500} /></ActionForm></details>
         </Card>)}
@@ -61,7 +61,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
 
       <Card title="Detalhes">
         <Facts items={[
-          ...(company ? [] : [["Empresa", s.company]] as [string, React.ReactNode][]), [s.unit === "per_day" ? "Local de trabalho" : "Coleta", `${s.origin}, ${s.origin_city}`], ...(s.destination ? [["Entrega", `${s.destination}, ${s.destination_city}`]] as [string, React.ReactNode][] : []),
+          ...(company ? [] : [["Empresa", s.company]] as [string, React.ReactNode][]), [s.unit === "per_day" && !s.stops ? "Local de trabalho" : "Coleta", `${s.origin}, ${s.origin_city}`], ...(s.stops ? [["Entregas", `${stopsText(s)}${s.destination_city ? ` em ${s.destination_city}` : ""}`], ["Bairros", s.areas]] as [string, React.ReactNode][] : s.destination ? [["Entrega", `${s.destination}, ${s.destination_city}`]] as [string, React.ReactNode][] : []),
           ["Início", dateTime(s.starts_at)], ["Término previsto", dateTime(s.due_at)], ...(s.vehicle_type ? [["Veículo", [s.vehicle_type, s.plate].filter(Boolean).join(", ")], ["CNH mínima", s.cnh]] as [string, React.ReactNode][] : []),
           ...(s.weight_kg ? [["Peso", `${Number(s.weight_kg).toLocaleString("pt-BR")} kg`]] as [string, React.ReactNode][] : []), ...(s.volume_m3 ? [["Volume", `${Number(s.volume_m3).toLocaleString("pt-BR")} m³`]] as [string, React.ReactNode][] : []),
           ...(s.professional ? [["Profissional", s.professional.name], ...(s.professional.phone ? [["Telefone do profissional", tel(s.professional.phone)]] : [])] as [string, React.ReactNode][] : []),
@@ -95,7 +95,7 @@ async function Candidates({ id }: { id: string }) {
   if (error) throw error;
   const all = data as Candidate[];
   const list = (rows: Candidate[], button: string) => <ul className="divide-y divide-line">{rows.map((c) => (
-    <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-lg font-semibold">{c.name}</p><p className="text-muted">{[c.city, c.cnh && `CNH ${c.cnh}`, score(c)].filter(Boolean).join(" · ")}</p></div>
+    <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-lg font-semibold">{c.name}</p><p className="text-muted">{[c.city, c.vehicle ?? (c.cnh && `CNH ${c.cnh}`), score(c)].filter(Boolean).join(" · ")}</p></div>
       <ActionForm action={chooseProfessional} button={button} className="hidden"><input type="hidden" name="id" value={id} /><input type="hidden" name="professional_id" value={c.id} /></ActionForm></li>))}</ul>;
   const applied = all.filter((c) => c.applied), others = all.filter((c) => !c.applied);
   return (
@@ -108,12 +108,13 @@ async function Candidates({ id }: { id: string }) {
 
 async function Answer({ service: s, ops }: { service: Detail; ops: boolean }) {
   const freight = s.kind === "freight";
-  const { data, error } = freight ? await (await createClient()).from("vehicles").select("id, plate, vehicle_types!inner(name)").eq("owner_professional_id", s.professional_id!).eq("active", true).eq("vehicle_types.name", s.vehicle_type!) : { data: [], error: null };
+  const db = await createClient(), chosen = freight ? (await db.from("services").select("vehicle_id").eq("id", s.id).maybeSingle()).data?.vehicle_id : null;
+  const { data, error } = freight ? await db.from("vehicles").select("id, plate, vehicle_types!inner(name)").eq("owner_professional_id", s.professional_id!).eq("active", true).eq("vehicle_types.name", s.vehicle_type!) : { data: [], error: null };
   if (error) throw error;
   return (
     <Card title={ops ? "Responder pelo profissional" : "Você foi escolhido"} intro={ops ? "Use só depois de falar com a pessoa." : "Confira os detalhes abaixo antes de responder."}>
       <div className="flex flex-wrap items-end gap-4">
-        <ActionForm action={answerChoice} button="Aceitar serviço" className="grid gap-3"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="true" />{freight && <Select name="vehicle_id" label="Veículo que vai usar" options={data!.map((v) => ({ value: v.id, label: v.plate }))} />}</ActionForm>
+        <ActionForm action={answerChoice} button="Aceitar serviço" className="grid gap-3"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="true" />{freight && <Select name="vehicle_id" label="Veículo que vai usar" defaultValue={chosen} options={data!.map((v) => ({ value: v.id, label: v.plate }))} />}</ActionForm>
         <ActionForm action={answerChoice} button="Recusar serviço" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="false" /></ActionForm>
       </div>
     </Card>

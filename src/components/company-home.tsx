@@ -53,7 +53,7 @@ export async function CompanyHome({ companyId, name, email, limit, contact }: { 
             <ul className="divide-y divide-line max-sm:mt-2">{list.map((s) => <li key={s.id}><Link href={`/conta/servicos/${s.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-brand-dark sm:first:pt-0"><span><span className="block font-semibold">{route(s)}</span><span className="block text-sm text-muted">{s.modality}, {s.professional ?? "sem profissional"}</span></span><StatusBadge status={s.status} unit={s.unit} late={s.late} /></Link></li>)}</ul></li>
         ))}
       </ol>
-      <nav aria-label="Mais opções" className="mt-9 grid gap-3 grid-cols-2 md:hidden">{([["/conta/ocorrencias", "Ocorrências", AlertTriangle], ["/conta/contrato", "Contrato", FileSignature], ["/conta/relatorios", "Relatórios", ChartColumn], ["/conta/perfil", "Meu perfil", UserRound]] as const).map(([h, l, Icon]) => <Link key={h} href={h} className="flex min-h-14 items-center gap-3 bg-white px-5 font-medium"><Icon aria-hidden className="size-5 text-brand-dark" />{l}</Link>)}</nav>
+      <nav aria-label="Mais opções" className="mt-9 grid gap-3 grid-cols-2 md:hidden">{([["/conta/veiculos", "Veículos", Truck], ["/conta/ocorrencias", "Ocorrências", AlertTriangle], ["/conta/contrato", "Contrato", FileSignature], ["/conta/relatorios", "Relatórios", ChartColumn], ["/conta/perfil", "Meu perfil", UserRound]] as const).map(([h, l, Icon]) => <Link key={h} href={h} className="flex min-h-14 items-center gap-3 bg-white px-5 font-medium"><Icon aria-hidden className="size-5 text-brand-dark" />{l}</Link>)}</nav>
     </>
   );
 }

@@ -33,7 +33,7 @@ insert into payment_accounts (professional_id, holder_name, details_encrypted, m
 insert into services (id, company_id, modality_id, origin, origin_region_id, starts_at, unit_price_cents, professional_id, status)
 select 'd0000000-0000-0000-0000-000000000000', 'a0000000-0000-0000-0000-000000000000', m.id, 'Teste', r.id, now(), 50000,
   'c0000000-0000-0000-0000-000000000000', 'awaiting_payment'
-from (select id from service_modalities where kind = 'freight') m, (select min(id) id from regions) r;
+from (select id from service_modalities where kind = 'freight' and unit = 'per_service') m, (select min(id) id from regions) r;
 create function pg_temp.login(i int) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
 create function pg_temp.bal(k ledger_account_kind) returns bigint language sql as $$
