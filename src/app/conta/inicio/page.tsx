@@ -18,10 +18,12 @@ export default async function Page() {
     if (company.data.status !== "approved") redirect("/conta");
     return <CompanyHome companyId={companyId} name={company.data.trade_name || company.data.legal_name} email={email} limit={company.data.credit_limit_cents} contact={contact} />;
   }
-  const [me, offers, services, balance] = await Promise.all([
-    db.from("professionals").select("full_name, status").eq("id", professionalId!).single(), db.rpc("my_offers"), db.rpc("list_services", { p_group: "open" }), loadBalances("professional", professionalId!)]);
-  for (const x of [me, offers, services]) if (x.error) throw x.error;
+  const [me, offers, services, balance, contract, accepted] = await Promise.all([
+    db.from("professionals").select("full_name, status").eq("id", professionalId!).single(), db.rpc("my_offers"), db.rpc("list_services", { p_group: "open" }), loadBalances("professional", professionalId!),
+    db.from("contract_versions").select("id").eq("audience", "professional").not("published_at", "is", null).order("number", { ascending: false }).limit(1).maybeSingle(), db.from("contract_acceptances").select("version_id").eq("professional_id", professionalId!)]);
+  for (const x of [me, offers, services, contract, accepted]) if (x.error) throw x.error;
   if (me.data!.status !== "approved") redirect("/conta");
+  const unsigned = !!contract.data && !accepted.data!.some((a) => a.version_id === contract.data!.id);
   const open = (services.data as ServiceCard[]).sort((a, b) => a.starts_at.localeCompare(b.starts_at)), invites = open.filter((s) => s.status === "professional_selected"), mine = open.filter((s) => s.status !== "professional_selected");
   const list = (offers.data as ServiceCard[]).filter((o) => o.application !== "applied");
   const released = balance.professional_payable ?? 0, held = balance.professional_held ?? 0;
@@ -33,6 +35,7 @@ export default async function Page() {
         <span className="mt-1 block text-4xl font-semibold tabular-nums">{money(released + held)}</span>
         <span className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm"><span><span className="block text-[#c9d5e0]">Liberado para repasse</span>{money(released)}</span><span><span className="block text-[#c9d5e0]">Aguardando prazo ou nota</span>{money(held)}</span></span>
       </Link>
+      {unsigned && <Link href="/conta/contrato" className="mt-4 flex items-center justify-between gap-3 rounded-3xl border border-brand bg-peach p-5"><span><span className="block text-lg font-semibold">Aceitar o contrato da Mlog</span>Leia e aceite para se candidatar às ofertas.</span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>}
       {invites.map((s) => <Link key={s.id} href={`/conta/servicos/${s.id}`} className="mt-4 block rounded-3xl bg-brand p-6"><span className="block text-xl font-semibold">Você foi escolhido</span><span className="mt-1 block">{s.modality}: {route(s)}, {dateTime(s.starts_at)}</span><span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-medium">Responder convite</span></Link>)}
       <h2 className="mt-9 text-2xl">{mine.length > 1 ? "Seus serviços" : "Seu próximo serviço"}</h2>
       {mine.length === 0 && <p className="mt-3 bg-white p-6 text-muted">Nada marcado ainda. Candidate-se a uma oferta para começar.</p>}

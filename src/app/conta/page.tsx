@@ -84,6 +84,7 @@ async function ProfessionalArea({ id }: { id: string }) {
         </details>
       </Card>
       {p.kinds.includes("driver") && <Vehicles professionalId={id} />}
+      <Card title="Contrato com a Mlog" intro="Leia o contrato, aceite e baixe em PDF."><Link href="/conta/contrato" className="inline-flex min-h-11 items-center font-medium text-brand-dark underline underline-offset-4">Abrir contrato</Link></Card>
       <Card title={`${APP_NAME} na tela do celular`} intro="Abra o aplicativo com um toque, sem digitar o endereço.">
         <dl className="grid gap-4 sm:grid-cols-2"><div><dt className="font-semibold">Android, no Chrome</dt><dd>Toque nos três pontos e em Adicionar à tela inicial.</dd></div><div><dt className="font-semibold">iPhone, no Safari</dt><dd>Toque em Compartilhar e em Adicionar à Tela de Início.</dd></div></dl>
       </Card>

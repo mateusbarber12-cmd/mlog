@@ -13,7 +13,7 @@ const weekday = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { tim
 /** Tela inicial da empresa: o que depende dela, o saldo e os próximos 14 dias. */
 export async function CompanyHome({ companyId, name, email, limit, contact }: { companyId: string; name: string; email: string; limit: number; contact: Contact & { contact_confirmed_at: string | null } }) {
   const db = await createClient();
-  const [home, b, contract, accepted] = await Promise.all([db.rpc("company_home"), loadBalances("company", companyId), db.from("contract_versions").select("id").not("published_at", "is", null).order("number", { ascending: false }).limit(1).maybeSingle(), db.from("contract_acceptances").select("version_id").eq("company_id", companyId)]);
+  const [home, b, contract, accepted] = await Promise.all([db.rpc("company_home"), loadBalances("company", companyId), db.from("contract_versions").select("id").eq("audience", "company").not("published_at", "is", null).order("number", { ascending: false }).limit(1).maybeSingle(), db.from("contract_acceptances").select("version_id").eq("company_id", companyId)]);
   for (const x of [home, contract, accepted]) if (x.error) throw x.error;
   const unsigned = !!contract.data && !accepted.data!.some((a) => a.version_id === contract.data!.id);
   const h = home.data as Home, free = (b.company_credit ?? 0) + limit;

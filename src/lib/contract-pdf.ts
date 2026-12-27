@@ -1,9 +1,9 @@
 import { jsPDF } from "jspdf";
 import { isHeading } from "@/components/contract-text";
 import { latin } from "./export-file";
-import { cnpj, dateTime } from "./format";
+import { cnpj, cpf, dateTime } from "./format";
 
-type Acceptance = { company_name: string; company_cnpj: string; signer_name: string; signer_role: string; signer_email: string; accepted_at: string; body_hash: string };
+type Acceptance = { professional_id: string | null; party_name: string; party_document: string; signer_name: string; signer_role: string; signer_email: string; accepted_at: string; body_hash: string };
 export function contractPdf(v: { number: number; title: string; body: string }, a?: Acceptance | null): Buffer {
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   let y = 20;
@@ -18,7 +18,7 @@ export function contractPdf(v: { number: number; title: string; body: string }, 
   for (const l of v.body.split("\n")) if (l.trim()) write(l, isHeading(l) ? 11 : 10, isHeading(l), isHeading(l) ? 4 : 1.2);
   if (a) {
     write("REGISTRO DO ACEITE", 11, true, 8);
-    for (const l of [`Contratante: ${a.company_name}, CNPJ ${cnpj(a.company_cnpj)}`, `Aceito por: ${a.signer_name}, ${a.signer_role} (${a.signer_email})`, `Data e hora: ${dateTime(a.accepted_at)}, horário da Bahia`, `Código do texto (SHA-256): ${a.body_hash}`]) write(l, 10, false, 1.2);
+    for (const l of [`${a.professional_id ? "Profissional" : "Contratante"}: ${a.party_name}, ${a.party_document.length === 11 ? `CPF ${cpf(a.party_document)}` : `CNPJ ${cnpj(a.party_document)}`}`, `Aceito por: ${a.signer_name}${a.professional_id ? "" : `, ${a.signer_role}`} (${a.signer_email})`, `Data e hora: ${dateTime(a.accepted_at)}, horário da Bahia`, `Código do texto (SHA-256): ${a.body_hash}`]) write(l, 10, false, 1.2);
   }
   const pages = pdf.getNumberOfPages();
   for (let i = 1; i <= pages; i++) pdf.setPage(i).setFont("helvetica", "normal").setFontSize(8).text(`Página ${i} de ${pages}`, 20, 289);

@@ -34,14 +34,14 @@ export async function settleCredit(_: FormState, f: FormData): Promise<FormState
 }
 export async function acceptContract(_: FormState, f: FormData): Promise<FormState> {
   if (f.get("agree") !== "1") return { error: "Marque que você leu e concorda." };
-  return run("accept_contract", { p_version: text(f, "version"), p_name: text(f, "signer"), p_role: text(f, "role") }, "Contrato aceito.");
+  return run("accept_contract", { p_version: text(f, "version"), p_name: text(f, "signer") || null, p_role: text(f, "role") || null }, "Contrato aceito.");
 }
 export async function saveContractDraft(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");
-  return run("save_contract_draft", { p_title: text(f, "title"), p_body: text(f, "body").replace(/\r\n/g, "\n") }, "Rascunho salvo.");
+  return run("save_contract_draft", { p_title: text(f, "title"), p_body: text(f, "body").replace(/\r\n/g, "\n"), p_audience: text(f, "audience") }, "Rascunho salvo.");
 }
 export async function publishContract(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");
   if (f.get("sure") !== "1") return { error: "Confirme que o advogado revisou o texto." };
-  return run("publish_contract", {}, "Contrato publicado.");
+  return run("publish_contract", { p_audience: text(f, "audience") }, "Contrato publicado.");
 }

@@ -1,6 +1,5 @@
-/** Minuta própria da Mlog, para o advogado revisar. Os campos entre colchetes impedem a publicação até serem preenchidos. */
-export const draftTitle = "Contrato de intermediação de serviços por diária e viagem";
-export const draftBody = `1. QUEM SÃO AS PARTES
+/** Minutas próprias da Mlog, para o advogado revisar. Os campos entre colchetes impedem a publicação até serem preenchidos. */
+const company = { title: "Contrato de intermediação de serviços por diária e viagem", body: `1. QUEM SÃO AS PARTES
 1.1. MLOG: [RAZÃO SOCIAL], CNPJ [CNPJ DA MLOG], com sede em [ENDEREÇO COMPLETO].
 1.2. CONTRATANTE: a empresa identificada no aceite deste contrato, representada pela pessoa que o aceita e que declara ter poderes para isso.
 1.3. PROFISSIONAL: motorista ou ajudante autônomo, com MEI ou outro CNPJ, cadastrado na plataforma.
@@ -74,4 +73,88 @@ export const draftBody = `1. QUEM SÃO AS PARTES
 
 14. ACEITE ELETRÔNICO E FORO
 14.1. O aceite na plataforma registra empresa, CNPJ, nome e função de quem aceitou, e-mail, data, hora e código do texto. As partes reconhecem esse registro como prova da contratação.
-14.2. Fica eleito o foro de [CIDADE]/BA para resolver conflitos deste contrato.`;
+14.2. Fica eleito o foro de [CIDADE]/BA para resolver conflitos deste contrato.` };
+
+const professional = { title: "Contrato de uso da plataforma por motorista e ajudante", body: `1. QUEM SÃO AS PARTES
+1.1. MLOG: [RAZÃO SOCIAL], CNPJ [CNPJ DA MLOG], com sede em [ENDEREÇO COMPLETO].
+1.2. PROFISSIONAL: motorista ou ajudante identificado no aceite deste contrato, que trabalha por conta própria com MEI ou outro CNPJ.
+1.3. CONTRATANTE: a empresa que publica serviços na plataforma e escolhe o Profissional.
+
+2. O QUE A MLOG FAZ
+2.1. A Mlog mantém a plataforma, confere os documentos do cadastro, mostra os serviços publicados e organiza o registro e os valores de cada serviço.
+2.2. O serviço é combinado entre o Profissional e a Contratante. A Mlog intermedeia esse encontro.
+2.3. O cadastro não garante serviços, quantidade de ofertas nem renda.
+
+3. AUTONOMIA
+3.1. O Profissional decide quando usar a plataforma, a quais ofertas se candidatar e quais serviços aceitar. Recusar uma oferta não gera punição.
+3.2. Não há exclusividade. O Profissional pode trabalhar para outras empresas e usar outras plataformas.
+3.3. O Profissional organiza o próprio trabalho, respeitando o que foi combinado no serviço e as regras de segurança.
+3.4. As partes contratam uma relação entre empresas, sem intenção de criar vínculo de emprego. A forma como o trabalho acontece na prática deve respeitar isso.
+
+4. CADASTRO E DOCUMENTOS
+4.1. O Profissional informa dados verdadeiros e mantém atualizados documentos, CNPJ, telefone e conta de recebimento.
+4.2. O motorista precisa de CNH válida, na categoria do veículo e com autorização para atividade remunerada. Exames e cursos são exigidos conforme a lei e o serviço.
+4.3. O acesso é pessoal. O Profissional não pode emprestar a conta nem mandar outra pessoa no seu lugar sem acordo com a Contratante e a Mlog.
+4.4. Documento vencido ou falso impede novas candidaturas até a regularização.
+
+5. COMO O SERVIÇO É FECHADO
+5.1. A oferta mostra local, datas, função, veículo, valor do Profissional e observações. Leia tudo antes de se candidatar.
+5.2. O serviço só fica fechado quando a Contratante escolhe e o Profissional aceita.
+5.3. As condições mostradas na oferta e aceitas pelos dois lados fazem parte deste contrato para aquele serviço.
+5.4. Atividades ou dias a mais só valem se o Profissional concordar e se forem registrados na plataforma.
+
+6. DURANTE O SERVIÇO
+6.1. O Profissional registra o início e a conclusão na plataforma e envia o comprovante.
+6.2. O motorista respeita as leis de trânsito, os limites de direção e o descanso obrigatório. Ninguém pode exigir o contrário.
+6.3. O Profissional pode parar o serviço se houver risco grave, carga proibida ou ordem ilegal, e deve avisar a Contratante e a Mlog.
+6.4. Problemas, acidentes e atrasos devem ser registrados na plataforma assim que possível, com fotos e documentos.
+
+7. VEÍCULO, CARGA E DESPESAS
+7.1. Quando o veículo for da Contratante, o Profissional confere o estado dele na retirada e na devolução e usa somente para o serviço.
+7.2. Pedágio, combustível, estacionamento e outras despesas do veículo da Contratante são pagos por ela, salvo se a oferta disser o contrário.
+7.3. O deslocamento até o local de início e a alimentação ficam por conta do Profissional, salvo se a oferta disser o contrário.
+7.4. No frete com veículo próprio, o Profissional mantém o veículo, o registro na ANTT e os seguros exigidos por lei. O serviço só começa depois do registro do CIOT, quando ele for obrigatório.
+
+8. VALOR E PAGAMENTO
+8.1. O valor do Profissional aparece na oferta. A taxa da Mlog é cobrada da Contratante, por fora, e não é descontada desse valor.
+8.2. O valor é liberado depois que a Contratante confirma o serviço, cumprido o prazo mostrado no serviço e entregue a nota fiscal, quando exigida.
+8.3. A Mlog faz o repasse em até [PRAZO] dias úteis depois da liberação, por Pix, para a conta cadastrada e aceita pela plataforma.
+8.4. O Profissional emite a nota fiscal do serviço e paga os impostos do próprio CNPJ.
+8.5. O extrato mostra cada serviço, valor e situação. O Profissional pode pedir a revisão de qualquer lançamento.
+
+9. DESISTÊNCIA E CANCELAMENTO
+9.1. O Profissional que não puder cumprir um serviço aceito deve desistir pela plataforma o quanto antes e informar o motivo.
+9.2. A plataforma não cobra multa automática por desistência. Faltas repetidas sem aviso podem levar à suspensão do cadastro.
+9.3. Se a Contratante cancelar depois do aceite, valem o prazo e a multa definidos para o serviço. A parte da multa destinada ao Profissional entra no extrato dele.
+
+10. DANOS, MULTAS E VALORES RETIDOS
+10.1. Cada parte responde pelos danos que causar, na forma da lei e conforme a sua culpa.
+10.2. Multas de trânsito por conduta do motorista são de responsabilidade dele, com direito de ver o documento e se defender.
+10.3. Se houver discussão sobre um serviço, a Mlog pode bloquear o valor discutido durante a análise. O motivo aparece no extrato, e o Profissional pode apresentar a sua versão.
+10.4. Nenhum valor é descontado sem comprovação e sem que o Profissional seja ouvido.
+
+11. CONTATO POR FORA DA PLATAFORMA
+11.1. Serviços com empresas apresentadas pela Mlog devem ser registrados na plataforma por [PRAZO] meses depois do último serviço.
+11.2. O Profissional é livre para aceitar uma proposta de emprego da Contratante.
+
+12. DADOS PESSOAIS E IMAGEM
+12.1. A Mlog usa os dados para analisar o cadastro, intermediar, pagar e comprovar serviços, conforme a Lei Geral de Proteção de Dados e o aviso de privacidade.
+12.2. A Contratante recebe só os dados necessários para escolher o Profissional e executar o serviço.
+12.3. A Mlog só usa foto ou depoimento do Profissional em divulgação com autorização separada.
+12.4. O Profissional mantém em sigilo os dados de clientes, cargas e rotas.
+
+13. AVALIAÇÕES
+13.1. A Contratante pode avaliar o serviço. O Profissional pode pedir a revisão de avaliação falsa ou ofensiva.
+
+14. PRAZO, MUDANÇAS E FIM DO CONTRATO
+14.1. Este contrato vale por prazo indeterminado a partir do aceite.
+14.2. O Profissional pode encerrar a conta quando quiser, depois de concluir os serviços aceitos e receber os valores pendentes.
+14.3. Se o texto mudar, o Profissional recebe aviso e precisa aceitar a nova versão para se candidatar a outros serviços.
+14.4. A Mlog pode suspender o cadastro em caso de fraude, documento irregular, risco a pessoas ou descumprimento deste contrato, informando o motivo e ouvindo o Profissional.
+
+15. ACEITE ELETRÔNICO E FORO
+15.1. O aceite na plataforma registra nome, CNPJ, e-mail, data, hora e código do texto. As partes reconhecem esse registro como prova da contratação.
+15.2. Fica eleito o foro de [CIDADE]/BA para resolver conflitos deste contrato, respeitado o foro que a lei garantir ao Profissional.` };
+
+export type Audience = "company" | "professional";
+export const drafts: Record<Audience, { title: string; body: string }> = { company, professional };

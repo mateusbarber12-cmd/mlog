@@ -5,10 +5,10 @@ import { requireMember } from "../../access";
 
 /** Contrato em PDF. Com `aceite`, traz a versão aceita e o registro de quem aceitou. */
 export async function GET(req: Request) {
-  const { companyId } = await requireMember("company"), id = new URL(req.url).searchParams.get("aceite"), db = await createClient();
+  const { companyId, professionalId } = await requireMember(), id = new URL(req.url).searchParams.get("aceite"), db = await createClient();
   if (id && !z.uuid().safeParse(id).success) return new Response("Não encontrado", { status: 404 });
-  const query = id ? await db.from("contract_acceptances").select("*, contract_versions(number, title, body)").eq("company_id", companyId!).eq("id", id).maybeSingle() : null;
-  const v = query ? query.data?.contract_versions : (await db.from("contract_versions").select("number, title, body").not("published_at", "is", null).order("number", { ascending: false }).limit(1).maybeSingle()).data;
+  const query = id ? await db.from("contract_acceptances").select("*, contract_versions(number, title, body)").eq(companyId ? "company_id" : "professional_id", (companyId ?? professionalId)!).eq("id", id).maybeSingle() : null;
+  const v = query ? query.data?.contract_versions : (await db.from("contract_versions").select("number, title, body").eq("audience", companyId ? "company" : "professional").not("published_at", "is", null).order("number", { ascending: false }).limit(1).maybeSingle()).data;
   if (!v) return new Response("Não encontrado", { status: 404 });
   return new Response(new Uint8Array(contractPdf(v, query?.data)), { headers: { "content-type": "application/pdf", "content-disposition": `attachment; filename="contrato-mlog-v${v.number}.pdf"`, "cache-control": "private, no-store" } });
 }
