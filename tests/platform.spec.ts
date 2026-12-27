@@ -467,6 +467,21 @@ test("profissional exclui a própria conta e os documentos", async ({ page }) =>
   await expect(page).toHaveURL(/login/);
 });
 
+test("cada pessoa liga e desliga os avisos por e-mail", async ({ page }) => {
+  const email = await user();
+  sql(`insert into professionals (user_id, kinds, full_name, cpf, status) select id, '{helper}', 'Avisos Teste', '${newCpf()}', 'pending' from auth.users where email = '${email}'`);
+  sql(`update professionals set status = 'approved' where user_id = (select id from auth.users where email = '${email}')`);
+  await switchTo(page, email);
+  await page.goto("/conta/avisos");
+  await expect(page.getByText("Cadastro aprovado")).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Desligar e-mails" }).click();
+  await expect(page.getByRole("heading", { name: "Avisos por e-mail: desligados" })).toBeVisible();
+  expect(sql(`select email_alerts from profiles where id = (select id from auth.users where email = '${email}')`).trim()).toBe("f");
+  await page.getByRole("button", { name: "Ligar e-mails" }).click();
+  await expect(page.getByRole("heading", { name: "Avisos por e-mail: ligados" })).toBeVisible();
+});
+
 test("operação não abre o financeiro", async ({ page }) => {
   await switchTo(page, await user("operations"));
   await expect(page.getByRole("link", { name: "Financeiro" })).toHaveCount(0);

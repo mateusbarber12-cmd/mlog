@@ -12,6 +12,7 @@ export default function Page() {
       <p>No cadastro de empresas: dados da empresa, endereço e responsável. No cadastro de profissionais: nome, CPF, contato, CNH, cidades de atendimento, veículos, documentos enviados e conta para recebimento.</p>
       <h2>Para que usamos</h2>
       <p>Para responder ao seu contato, chamar candidatos quando surgir uma vaga, analisar o cadastro, organizar os serviços e registrar pagamentos. Os documentos são vistos só pela equipe de operação e administração. Os dados da conta ficam cifrados e são abertos só pelo financeiro, com registro de quem abriu.</p>
+      <p>Também enviamos avisos por e-mail sobre seu cadastro e seus serviços e, para profissionais, um resumo das ofertas novas. Você pode desligar esses avisos na página Avisos da sua conta.</p>
       <h2>Seus direitos</h2>
       <p>Você pode <Link href="/excluir-conta" className="underline">excluir sua conta</Link> quando quiser. Lá explicamos o que é apagado e o que a lei nos faz guardar.</p>
       <p>Você também pode pedir acesso, correção ou exclusão dos seus dados pela <Link href="/contato?perfil=outro" className="underline">página de contato</Link>.</p>

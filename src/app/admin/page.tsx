@@ -1,3 +1,4 @@
+import { EmailAlerts } from "@/components/email-alerts";
 import { requireStaff } from "@/lib/auth";
 import { money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +16,7 @@ const statuses = [
 ] as const;
 
 export default async function Page() {
-  await requireStaff();
+  const { roles } = await requireStaff();
   const { data, error } = await (await createClient()).rpc("admin_dashboard");
   if (error) throw error;
   const d = data as Dashboard;
@@ -65,6 +66,7 @@ export default async function Page() {
           ) : <Empty>Nenhum serviço publicado ainda.</Empty>}
         </section>
       </div>
+      {roles.some((r) => r !== "finance") && <EmailAlerts>Cotações e ocorrências chegam na hora. Contatos e cadastros novos vêm agrupados.</EmailAlerts>}
     </div>
   );
 }
