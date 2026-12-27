@@ -527,11 +527,6 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await page.getByLabel("Término previsto").fill(local(9));
   await page.getByLabel("Tipo de veículo").selectOption({ label: "Bongo ou HR" });
   const load = (n: number) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: `Carga ${n}`, exact: true }) });
-  const terms = async () => {
-    await page.getByLabel("Combustível").selectOption({ label: "Motorista, já incluído no valor" });
-    await page.getByLabel("Pedágio").selectOption({ label: "Empresa paga à parte" });
-    await page.getByLabel("Quem descarrega").selectOption({ label: "Cliente que recebe" });
-  };
   await load(1).getByLabel("Cidade das entregas").selectOption({ label: "Salvador/BA" });
   await load(1).getByLabel("Paradas").fill("8");
   await load(1).getByLabel("Bairros das entregas").fill(`Cabula ${tag}`);
@@ -540,7 +535,6 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await load(1).getByLabel("Carga dedicada").check();
   await load(1).getByLabel("Entrega com agendamento").check();
   await load(1).getByLabel("Horário de cada parada").fill("1ª parada: 8h, Cabula");
-  await terms();
   await page.getByRole("button", { name: "Adicionar carga" }).click();
   await load(2).getByLabel("KM estimado").fill("20");
   await expect(load(2).getByLabel("Valor da carga (R$)")).toHaveValue("300,00");
@@ -576,7 +570,6 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await load(1).getByLabel("Paradas").fill("2");
   await load(1).getByLabel("Bairros das entregas").fill("Barra");
   await load(1).getByLabel("KM estimado").fill("30");
-  await terms();
   await load(1).getByLabel("Valor da carga (R$)").fill("150");
   await page.getByRole("button", { name: "Publicar carga" }).click();
   await expect(page.getByText("recebeu o convite e precisa aceitar ou recusar")).toBeVisible();
@@ -589,7 +582,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await expect(offer.getByText("Dedicada", { exact: true })).toBeVisible();
   await expect(offer).toContainText("45 km, cerca de R$");
   await expect(offer).toContainText("1ª parada: 8h, Cabula");
-  await expect(offer).toContainText("Cliente que recebe");
+  await expect(offer).toContainText("Combustível, ajudante e descarga são por conta do motorista e já estão no valor.");
   await noOverflow(page);
   await offer.getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await expect(offer.getByText("Você se candidatou")).toBeVisible();

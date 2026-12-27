@@ -18,8 +18,6 @@ async function run(name: string, args: Record<string, unknown>, ok: string): Pro
   return { ok };
 }
 
-const terms = (f: FormData) => ({ fuel: text(f, "fuel"), toll: text(f, "toll"), unloading: text(f, "unloading") });
-
 export async function publishService(_: FormState, form: FormData): Promise<FormState> {
   const account = await getAccount();
   if (!account) redirect("/login");
@@ -43,7 +41,7 @@ export async function publishService(_: FormState, form: FormData): Promise<Form
   const { data, error } = await db.rpc("publish_service", { d: {
     company_id: p.data.company_id, modality_id: p.data.modality_id, origin: text(form, "origin"), origin_region_id: text(form, "origin_region_id"), destination: text(form, "destination"), destination_region_id: text(form, "destination_region_id"),
     starts_at, due_at, vehicle_type_id: text(form, "vehicle_type_id") || null, vehicle_id: vehicle, weight_kg: p.data.weight, volume_m3: p.data.volume, unit_price_cents: p.data.price, units, notes: text(form, "notes"),
-    stops: text(form, "stops"), areas: text(form, "areas"), distance_km: text(form, "distance_km"), dedicated: form.get("dedicated") === "true", appointment: text(form, "appointment"), ...terms(form),
+    stops: text(form, "stops"), areas: text(form, "areas"), distance_km: text(form, "distance_km"), dedicated: form.get("dedicated") === "true", appointment: text(form, "appointment"),
   } });
   if (error) return dbError(error);
   revalidatePath("/conta", "layout"); revalidatePath("/admin", "layout");
@@ -82,7 +80,7 @@ export async function publishLoads(_: FormState, form: FormData): Promise<FormSt
   }
   const starts_at = bahiaTime(text(form, "starts_at")), due_at = bahiaTime(text(form, "due_at"));
   if (!starts_at || !due_at) return { error: "Informe o início e o término." };
-  const { data, error } = await db.rpc("publish_loads", { p_common: { company_id, modality_id, origin: text(form, "origin"), origin_region_id: text(form, "origin_region_id"), starts_at, due_at, vehicle_type_id, units, notes: text(form, "notes"), wanted_vehicle: text(form, "wanted_vehicle"), ...terms(form) }, p_loads: rows });
+  const { data, error } = await db.rpc("publish_loads", { p_common: { company_id, modality_id, origin: text(form, "origin"), origin_region_id: text(form, "origin_region_id"), starts_at, due_at, vehicle_type_id, units, notes: text(form, "notes"), wanted_vehicle: text(form, "wanted_vehicle") }, p_loads: rows });
   if (error) return dbError(error);
   revalidatePath("/conta", "layout"); revalidatePath("/admin", "layout");
   redirect((data as string[]).length === 1 ? `/conta/servicos/${data[0]}` : `/conta/servicos?publicadas=${(data as string[]).length}`);

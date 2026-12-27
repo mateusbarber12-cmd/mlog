@@ -25,7 +25,7 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 5.2. Entregar veículo com documentos em dia, manutenção adequada e seguro compatível, quando o veículo for dela.
 5.3. Informar os riscos da carga e do local, dar as orientações de segurança e não pedir nada proibido por lei.
 5.4. Respeitar os limites legais de jornada, de direção e de descanso.
-5.5. Pagar pedágio, combustível, estacionamento e outras despesas do serviço, salvo se a publicação disser o contrário.
+5.5. Quando o veículo for dela, pagar combustível, pedágio, estacionamento e outras despesas do serviço, salvo se a publicação disser o contrário. Na carga com veículo do Profissional, o valor é fechado pela carga realizada e já inclui combustível, ajudante e descarga. O pedágio segue a lei do vale-pedágio.
 5.6. Conferir o comprovante e confirmar ou contestar o serviço em até 72 horas depois da entrega, ou no prazo mostrado na página do serviço. Sem resposta, e havendo comprovante, o serviço é confirmado automaticamente depois de um aviso.
 
 6. OBRIGAÇÕES DA MLOG
@@ -114,6 +114,7 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 7.2. Pedágio, combustível, estacionamento e outras despesas do veículo da Contratante são pagos por ela, salvo se a oferta disser o contrário.
 7.3. O deslocamento até o local de início e a alimentação ficam por conta do Profissional, salvo se a oferta disser o contrário.
 7.4. Na carga com veículo próprio, o Profissional mantém o veículo, o registro na ANTT e os seguros exigidos por lei. O serviço só começa depois do registro do CIOT, quando ele for obrigatório.
+7.5. Na carga com veículo próprio, o valor é fechado pela carga realizada. Combustível, ajudante e descarga são por conta do Profissional e já estão no valor da oferta. O pedágio segue a lei do vale-pedágio.
 
 8. VALOR E PAGAMENTO
 8.1. O valor do Profissional aparece na oferta. A taxa da Mlog é cobrada da Contratante, por fora, e não é descontada desse valor.

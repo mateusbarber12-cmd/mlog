@@ -5,7 +5,7 @@ import { vehicleLine, type AvailableVehicle } from "@/lib/available-vehicle";
 import { publishLoads } from "@/lib/service-actions";
 import { ActionForm } from "./action-form";
 import { Input, Select } from "./fields";
-import { TermFields } from "./load-terms";
+import { closedPrice } from "@/lib/load-terms";
 import type { Modality } from "./publish-fields";
 
 type Option = { value: string | number; label: string };
@@ -54,9 +54,8 @@ export function LoadsForm({ companyId, modalities, vehicleTypes, regions, wanted
           </li>); })}</ol>
         {!wanted && loads.length < MAX && <button type="button" onClick={add} className="btn-line mt-4"><Plus aria-hidden className="size-5" />Adicionar carga</button>}
         <p className="mt-4 text-sm text-muted">Conte o KM da coleta até a última entrega. Carga dedicada quer dizer que o veículo leva só esta carga.</p>
-        <p className="mt-2 text-sm text-muted">O valor é o que o motorista recebe, já com o veículo. A taxa da MLOG é somada a ele.</p>
+        <p className="mt-2 text-sm text-muted">O valor é fechado, pela carga realizada. {closedPrice} A taxa da MLOG é somada a ele.</p>
       </fieldset>
-      <fieldset><legend className="text-lg font-semibold">3. O combinado com o motorista</legend><p className="mt-1 mb-4 text-muted">Ele lê tudo antes de aceitar. Vale para todas as cargas e não muda depois de publicado.</p><div className="grid gap-4 sm:grid-cols-3"><TermFields /></div></fieldset>
       <div><label className="label" htmlFor="notes">Observações para todas as cargas (opcional)</label><textarea id="notes" name="notes" rows={3} maxLength={1000} className="field" aria-describedby="notes-dica" /><p id="notes-dica" className="mt-1 text-sm text-muted">Exemplo: nota na portaria, uso de botina, telefone de quem recebe.</p></div>
     </ActionForm>
   );

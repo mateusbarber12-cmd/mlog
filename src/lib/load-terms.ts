@@ -1,6 +1,7 @@
 import { money } from "./format";
 
-/** Combinado da carga com veículo do motorista. As opções são conferidas de novo no banco. */
+export const closedPrice = "Combustível, ajudante e descarga são por conta do motorista e já estão no valor.";
+/** Combinado da carga com veículo do motorista. Estas opções só aparecem em cargas antigas. */
 export const fuelOptions = { driver: "Motorista, já incluído no valor", company: "Empresa paga à parte" } as const;
 export const tollOptions = { none: "Não há pedágio no trajeto", company: "Empresa paga à parte" } as const;
 export const unloadingOptions = { recipient: "Cliente que recebe", company: "Ajudante da empresa", driver: "Motorista" } as const;
@@ -12,5 +13,6 @@ export function termRows(s: Priced): [string, string][] {
   if (!s.distance_km) return [];
   const daily = s.unit === "per_day", km = `${s.distance_km.toLocaleString("pt-BR")} km${daily ? " por dia" : ""}, cerca de ${money(Math.round((daily ? s.unit_price_cents : s.value_cents) / s.distance_km))} por km`;
   return [["Distância estimada", km], ...(s.dedicated ? [["Carga dedicada", "Veículo só para esta carga"]] as [string, string][] : []), ["Agendamento", s.appointment ?? "Sem hora marcada"],
-    ["Combustível", fuelOptions[s.fuel!]], ["Pedágio", tollOptions[s.toll!]], ["Descarga", unloadingOptions[s.unloading!]]];
+    // Só cargas antigas têm a resposta do pedágio; nelas vale o que foi mostrado na publicação.
+    ...(s.toll ? [["Combustível", fuelOptions[s.fuel!]], ["Pedágio", tollOptions[s.toll]], ["Descarga", unloadingOptions[s.unloading!]]] as [string, string][] : [["Valor fechado", closedPrice]] as [string, string][])];
 }

@@ -1,14 +1,6 @@
-import { fuelOptions, tollOptions, unloadingOptions, termRows } from "@/lib/load-terms";
-import { Select } from "./fields";
+import { termRows } from "@/lib/load-terms";
 import type { ServiceCard } from "./service-parts";
 
-const list = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
-/** Perguntas que evitam discussão depois: quem paga e quem faz. */
-export const TermFields = () => <>
-  <Select name="fuel" label="Combustível" empty="Escolha" required options={list(fuelOptions)} />
-  <Select name="toll" label="Pedágio" empty="Escolha" required options={list(tollOptions)} />
-  <Select name="unloading" label="Quem descarrega" empty="Escolha" required options={list(unloadingOptions)} />
-</>;
 export function TermList({ service }: { service: ServiceCard }) {
   const rows = termRows(service);
   if (!rows.length) return null;
