@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ActionForm } from "@/components/action-form";
 import { Card } from "@/components/fields";
-import { Documents, Facts, pendingItems, professionalFacts, ProfessionalForm, Regions, Vehicles, type Professional } from "@/components/registration";
+import { drives, Documents, Facts, pendingItems, professionalFacts, ProfessionalForm, Regions, Vehicles, type Professional } from "@/components/registration";
 import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { revealAccount } from "../../review-actions";
@@ -29,7 +29,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {ops && <RegistrationReview id={id} table="professional" status={p.status} blocked={pending.length > 0} />}
       <Card title="Dados do profissional"><Facts items={professionalFacts(p)} />
         {ops && <details className="mt-4"><summary className="flex min-h-11 cursor-pointer items-center underline">Editar dados</summary><ProfessionalForm professional={p} button="Salvar dados" /></details>}</Card>
-      {ops && <><Documents professional={p} Review={DocumentReview} /><Regions professionalId={id} />{p.kinds.includes("driver") && <Vehicles professionalId={id} Review={DocumentReview} />}</>}
+      {ops && <><Documents professional={p} Review={DocumentReview} /><Regions professionalId={id} />{drives(p.kinds) && <Vehicles professionalId={id} Review={DocumentReview} />}</>}
       {roles.includes("finance") && <Card title="Conta para recebimento" intro="Cada abertura fica registrada na auditoria."><ActionForm action={revealAccount} button="Ver dados da conta" className="hidden"><input type="hidden" name="id" value={id} /></ActionForm></Card>}
       {roles.some((r) => r !== "operations") && <Link href={`/admin/financeiro/profissional/${id}`} className="mt-4 inline-flex min-h-11 items-center underline">Ver saldo e extrato</Link>}
       {ops && !p.user_id && <Card title="Acesso à plataforma"><LinkAccount professionalId={id} /></Card>}

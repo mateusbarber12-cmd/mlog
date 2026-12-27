@@ -1,0 +1,28 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+select plan(12);
+grant usage on schema extensions to authenticated;
+insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 't' || i || '@teste.local', now() from generate_series(1, 3) i;
+create function pg_temp.login(i int) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
+create function pg_temp.d(cpf text, kinds jsonb, extra jsonb default '{}') returns jsonb language sql as $$ select jsonb_build_object('full_name', 'Transportador Teste', 'cpf', cpf, 'phone', '71999990000', 'email', 't@teste.local', 'city', 'Salvador', 'state', 'BA',
+  'kinds', kinds, 'cnh_number', '12345678901', 'cnh_category', 'B', 'cnh_expires_on', '2099-12-31') || extra $$;
+create temp table v as select jsonb_build_object('plate', 'TAC1A23', 'type', (select id from vehicle_types where name = 'Bongo ou HR'), 'capacity', 1500, 'body', 'Baú') j; grant all on v to authenticated;
+set local role authenticated;
+select pg_temp.login(1);
+select throws_ok($$ select register_carrier(pg_temp.d('52998224725', '["driver"]'), (select j from v)) $$, 'P0001', 'missing_kinds', 'só para TAC');
+select throws_ok($$ select register_carrier(pg_temp.d('52998224725', '["carrier"]', '{"cnh_number":""}'), (select j from v)) $$, 'P0001', 'invalid_cnh', 'TAC precisa de CNH');
+select throws_ok($$ select register_carrier(pg_temp.d('52998224725', '["carrier"]'), (select j || '{"plate":"X"}' from v)) $$, 'P0001', 'invalid_plate', 'placa inválida');
+select is((select count(*)::int from professionals where cpf = '52998224725'), 0, 'veículo recusado não deixa cadastro pela metade');
+select lives_ok($$ select register_carrier(pg_temp.d('52998224725', '["carrier"]'), (select j from v)) $$, 'cadastra pessoa e veículo');
+select is((select plate from vehicles where plate = 'TAC1A23'), 'TAC1A23', 'veículo gravado');
+select ok(professional_pending((select id from professionals where cpf = '52998224725')) @> array['RNTRC não informado', 'CRLV do veículo: falta enviar', 'CNH: falta enviar'], 'mostra o que falta');
+select pg_temp.login(2);
+select lives_ok($$ select save_professional(null, pg_temp.d('11144477735', '["driver"]')) $$, 'motorista comum');
+select ok(not professional_pending((select id from professionals where cpf = '11144477735')) && array['RNTRC não informado', 'Veículo não cadastrado'], 'motorista não precisa de veículo nem RNTRC');
+select lives_ok($$ select add_vehicle((select id from professionals where cpf = '11144477735'), null, 'TAC2A34', (select (j ->> 'type')::bigint from v), 900, null, '777') $$, 'motorista agrega um veículo');
+select results_eq($$ select kinds::text, rntrc from professionals where cpf = '11144477735' $$, $$ values ('{driver,carrier}', '777') $$, 'e passa a atuar também como TAC');
+select pg_temp.login(3);
+select throws_ok($$ select add_vehicle((select p.id from professionals p limit 1), null, 'TAC3A45', 1, 900) $$, '42501', null, 'não agrega veículo no cadastro de outro');
+select * from finish();
+rollback;

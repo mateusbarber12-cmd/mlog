@@ -268,6 +268,7 @@ test("empresa se cadastra, corrige após recusa e é aprovada", async ({ page, r
   await page.getByText("Adicionar veículo").click();
   const plate = `TST${random(4).join("")}`;
   await fill({ Placa: plate, "Capacidade (kg)": "8.000" });
+  await page.getByLabel("Tipo", { exact: true }).selectOption({ label: "Van" });
   await page.getByRole("button", { name: "Cadastrar veículo" }).click();
   await expect(page.getByRole("heading", { name: plate })).toBeVisible();
   await noOverflow(page);
@@ -304,6 +305,24 @@ test("empresa se cadastra, corrige após recusa e é aprovada", async ({ page, r
   await page.goto("/conta");
   await expect(page.getByText("Seu cadastro está aprovado.")).toBeVisible();
   await expect(page.getByLabel("Razão social")).toHaveCount(0);
+});
+
+test("transportador autônomo agrega o próprio veículo em uma etapa", async ({ page, request }) => {
+  await page.goto("/para-profissionais");
+  await page.getByRole("link", { name: "Agregar meu veículo" }).first().click();
+  await expect(page.getByRole("radio", { name: /Transportador autônomo/ })).toBeChecked();
+  await register(page, request, "transportador");
+  await expect(page.getByRole("heading", { name: "Agregue seu veículo" })).toBeVisible();
+  const plate = `TA${"CDEFGHJKLM"[random(1)[0]]}${random(1)[0]}B${random(2).join("")}`;
+  for (const [k, v] of Object.entries({ "Nome completo": "Transportador Teste", CPF: newCpf(), "Telefone com DDD": "71999990000", "E-mail de contato": "t@teste.local", "Cidade onde mora": "Salvador", "Número da CNH": "12345678901", "Validade da CNH": "2099-12-31", Placa: plate, "Capacidade (kg)": "1.500" })) await page.getByLabel(k, { exact: true }).fill(v);
+  await page.getByLabel("Categoria").selectOption("B");
+  await page.getByLabel("Tipo", { exact: true }).selectOption({ label: "Bongo ou HR" });
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Agregar meu veículo" }).click();
+  await expect(page.getByText("CRLV do veículo: falta enviar")).toBeVisible();
+  await expect(page.getByText("RNTRC não informado")).toBeVisible();
+  await expect(page.getByRole("heading", { name: plate })).toBeVisible();
+  await noOverflow(page);
 });
 
 test("motorista se cadastra, envia documentos e é aprovado", async ({ page, request }) => {
@@ -500,7 +519,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   const tag = crypto.randomUUID().slice(0, 8), [companyEmail, driverEmail, finance] = [await user(), await user(), await user("finance")], [cid, pid, vid] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()], name = `Zeca${tag}`;
   sql(`insert into companies (id, legal_name, cnpj, status) values ('${cid}', 'Cargas ${tag}', '${newCnpj()}', 'approved');
     insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${companyEmail}';
-    insert into professionals (id, user_id, kinds, full_name, cpf, status, cnh_category, cnh_expires_on, phone, rntrc) select '${pid}', id, '{driver}', '${name} Teste', '${newCpf()}', 'approved', 'B', '2099-12-31', '71988887777', '123' from auth.users where email = '${driverEmail}';
+    insert into professionals (id, user_id, kinds, full_name, cpf, status, cnh_category, cnh_expires_on, phone, rntrc) select '${pid}', id, '{carrier}', '${name} Teste', '${newCpf()}', 'approved', 'B', '2099-12-31', '71988887777', '123' from auth.users where email = '${driverEmail}';
     insert into professional_regions select '${pid}', id from regions where city = 'Salvador';
     insert into vehicles (id, vehicle_type_id, plate, capacity_kg, body, owner_professional_id) select '${vid}', id, 'BNG${random(1)[0]}A${random(2).join("")}', 1500, 'Baú', '${pid}' from vehicle_types where name = 'Bongo ou HR';
     insert into vehicle_documents (vehicle_id, kind, storage_path, status) values ('${vid}', 'CRLV', 'teste/${vid}', 'approved');

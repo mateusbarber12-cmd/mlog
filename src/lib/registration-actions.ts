@@ -40,19 +40,37 @@ export async function saveCompany(_: FormState, form: FormData): Promise<FormSta
 
 export async function saveProfessional(_: FormState, form: FormData): Promise<FormState> {
   const { account, db } = await session();
-  const id = text(form, "id") || null;
-  const d = {
-    ...Object.fromEntries(["full_name", "email", "city", "rntrc", "cnh_expires_on"].map((k) => [k, text(form, k)])), kinds: form.getAll("kinds"),
-    cpf: digits(text(form, "cpf")), business_cnpj: code(text(form, "business_cnpj")), phone: digits(text(form, "phone")), state: text(form, "state").toUpperCase(),
-    cnh_number: digits(text(form, "cnh_number")), cnh_category: text(form, "cnh_category"),
-  };
-  const p = contact.safeParse({ ...d, email: text(form, "email") });
+  const id = text(form, "id") || null, d = professional(form);
+  const p = contact.safeParse(d);
   if (!p.success) return { error: firstError(p.error) };
   const { data, error } = await db.rpc("save_professional", { p_id: id, d });
   if (error) return dbError(error);
   const state = done("Dados salvos.");
   if (!id && isOps(account.roles)) redirect(`/admin/profissionais/${data}`);
   return state;
+}
+
+/** Cadastro do TAC: o banco grava a pessoa e o veículo juntos. */
+export async function saveCarrier(_: FormState, form: FormData): Promise<FormState> {
+  const { db } = await session();
+  const d = professional(form), v = vehicle(form), p = contact.safeParse(d);
+  if (!p.success) return { error: firstError(p.error) };
+  if (!v) return { error: "Informe a capacidade em kg." };
+  if (!v.type) return { error: "Escolha o tipo de veículo." };
+  const { error } = await db.rpc("register_carrier", { d, v });
+  return error ? dbError(error) : done("Dados salvos.");
+}
+
+function professional(form: FormData) {
+  return {
+    ...Object.fromEntries(["full_name", "email", "city", "rntrc", "cnh_expires_on"].map((k) => [k, text(form, k)])), email: text(form, "email"), kinds: form.getAll("kinds"),
+    cpf: digits(text(form, "cpf")), business_cnpj: code(text(form, "business_cnpj")), phone: digits(text(form, "phone")), state: text(form, "state").toUpperCase(),
+    cnh_number: digits(text(form, "cnh_number")), cnh_category: text(form, "cnh_category"),
+  };
+}
+function vehicle(form: FormData) {
+  const capacity = Number(digits(text(form, "capacity")));
+  return capacity >= 1 && capacity <= 100000 ? { plate: code(text(form, "plate")), type: Number(form.get("vehicle_type_id")), capacity, body: text(form, "body") || null } : null;
 }
 
 export async function saveRegions(_: FormState, form: FormData): Promise<FormState> {
@@ -63,11 +81,11 @@ export async function saveRegions(_: FormState, form: FormData): Promise<FormSta
 
 export async function addVehicle(_: FormState, form: FormData): Promise<FormState> {
   const { db } = await session();
-  const capacity = digits(text(form, "capacity"));
-  if (!capacity || +capacity < 1 || +capacity > 100000) return { error: "Informe a capacidade em kg." };
+  const v = vehicle(form);
+  if (!v) return { error: "Informe a capacidade em kg." };
   const { error } = await db.rpc("add_vehicle", {
     p_professional: text(form, "professional_id") || null, p_company: text(form, "company_id") || null,
-    p_plate: code(text(form, "plate")), p_type: Number(form.get("vehicle_type_id")), p_capacity: Number(capacity), p_body: text(form, "body") || null,
+    p_plate: v.plate, p_type: v.type, p_capacity: v.capacity, p_body: v.body, p_rntrc: text(form, "rntrc") || null,
   });
   return error ? dbError(error) : done("Veículo cadastrado.");
 }

@@ -28,7 +28,7 @@ export const getAccount = cache(async () => {
     active: profile.data.active as boolean,
     companyId: (member.data?.company_id ?? null) as string | null,
     professionalId: (professional.data?.id ?? null) as string | null,
-    wants: data.user.user_metadata?.perfil === "empresa" ? "empresa" : data.user.user_metadata?.perfil === "profissional" ? "profissional" : null,
+    wants: data.user.user_metadata?.perfil === "empresa" ? "empresa" : data.user.user_metadata?.perfil === "profissional" ? "profissional" : data.user.user_metadata?.perfil === "transportador" ? "transportador" : null,
     /** Passou pela segunda etapa do login. O banco exige o mesmo da equipe. */
     verified: claims.data?.claims.aal === "aal2",
     roles: roles.data!.map((r) => r.role as StaffRole),

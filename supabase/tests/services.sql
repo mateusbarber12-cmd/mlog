@@ -14,7 +14,7 @@ insert into staff_roles values ('00000000-0000-0000-0000-000000000002', 'operati
 insert into companies (id, legal_name, cnpj, status) values ('a0000000-0000-0000-0000-000000000000', 'Teste A', '11222333000181', 'approved'), ('b0000000-0000-0000-0000-000000000000', 'Teste B', '12ABC34501DE35', 'approved');
 insert into company_members (company_id, user_id) values ('a0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000004'), ('b0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000005');
 insert into professionals (id, user_id, kinds, full_name, cpf, status, cnh_category, cnh_expires_on, phone) values
-  ('c0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000006', '{driver}', 'Motorista E', '52998224725', 'approved', 'AE', current_date + 300, '71999990000'),
+  ('c0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000006', '{driver,carrier}', 'Motorista E', '52998224725', 'approved', 'AE', current_date + 300, '71999990000'),
   ('d0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000007', '{driver}', 'Motorista B', '11144477735', 'approved', 'B', current_date + 300, '71999990001');
 insert into professional_regions select p.id, r.id from professionals p, regions r where r.city = 'Salvador';
 create temp table ref as select (select id from regions where city = 'Salvador') reg, (select id from vehicle_types where name = 'Truck') truck;

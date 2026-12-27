@@ -31,7 +31,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   if (weak(password)) return { error: weakText, email };
   if (form.get("privacy") !== "on") return { error: "Confirme que leu o aviso de privacidade.", email };
   const { error } = await (await createClient()).auth.signUp({
-    email, password, options: { data: { full_name: name, perfil: form.get("perfil") === "empresa" ? "empresa" : "profissional", privacy_read_at: new Date().toISOString() } },
+    email, password, options: { data: { full_name: name, perfil: ["empresa", "transportador"].find((x) => x === form.get("perfil")) ?? "profissional", privacy_read_at: new Date().toISOString() } },
   });
   if (error?.status === 429) return { error: "Muitas tentativas. Aguarde alguns minutos.", email };
   if (error && error.code !== "user_already_exists") {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Card, Input, Select } from "@/components/fields";
-import { Badge, companyFacts, CompanyForm, Documents, Facts, pendingItems, professionalFacts, ProfessionalForm, Regions, Vehicles, statusLabels, type Company, type Professional, type Status } from "@/components/registration";
+import { Badge, CarrierForm, drives, companyFacts, CompanyForm, Documents, Facts, pendingItems, professionalFacts, ProfessionalForm, Regions, Vehicles, statusLabels, type Company, type Professional, type Status } from "@/components/registration";
 import { getAccount } from "@/lib/auth";
 import { APP_NAME } from "@/lib/brand";
 import { savePaymentAccount } from "@/lib/registration-actions";
@@ -19,10 +19,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   return (
     <>
       <h1 className="text-3xl">Complete seu cadastro</h1>
-      <nav aria-label="Tipo de cadastro" className="mt-5 flex gap-1">
-        {[["empresa", "Empresa"], ["profissional", "Profissional"]].map(([v, label]) => <Link key={v} href={`?perfil=${v}`} aria-current={kind === v ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
+      <nav aria-label="Tipo de cadastro" className="mt-5 flex flex-wrap gap-1">
+        {[["transportador", "Transportador (TAC)"], ["profissional", "Motorista ou ajudante"], ["empresa", "Empresa"]].map(([v, label]) => <Link key={v} href={`?perfil=${v}`} aria-current={kind === v ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
       </nav>
       {kind === "empresa" ? <Card title="Dados da empresa"><CompanyForm button="Enviar para análise" /></Card>
+        : kind === "transportador" ? <Card title="Agregue seu veículo" intro="Cadastro de transportador autônomo de cargas (TAC). Sem exclusividade: você escolhe as cargas. Depois de salvar, você envia os documentos."><CarrierForm /></Card>
         : kind === "profissional" ? <Card title="Seus dados" intro="Depois de salvar, você envia os documentos."><ProfessionalForm button="Salvar e continuar" /></Card>
         : <p className="mt-4 bg-white p-6">Escolha o tipo de cadastro para começar.</p>}
       <DeleteLink />
@@ -83,7 +84,7 @@ async function ProfessionalArea({ id }: { id: string }) {
           </ActionForm></div>
         </details>
       </Card>
-      {p.kinds.includes("driver") && <Vehicles professionalId={id} />}
+      {drives(p.kinds) && <Vehicles professionalId={id} />}
       <Card title="Contrato com a Mlog" intro="Leia o contrato, aceite e baixe em PDF."><Link href="/conta/contrato" className="inline-flex min-h-11 items-center font-medium text-brand-dark underline underline-offset-4">Abrir contrato</Link></Card>
       <Card title={`${APP_NAME} na tela do celular`} intro="Abra o aplicativo com um toque, sem digitar o endereço.">
         <dl className="grid gap-4 sm:grid-cols-2"><div><dt className="font-semibold">Android, no Chrome</dt><dd>Toque nos três pontos e em Adicionar à tela inicial.</dd></div><div><dt className="font-semibold">iPhone, no Safari</dt><dd>Toque em Compartilhar e em Adicionar à Tela de Início.</dd></div></dl>

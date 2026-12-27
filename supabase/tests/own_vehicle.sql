@@ -15,8 +15,8 @@ create function pg_temp.login(i int) returns void language sql as $$ select set_
 insert into companies (id, legal_name, cnpj, status) values ('a0000000-0000-0000-0000-000000000000', 'Teste A', '11222333000181', 'approved');
 insert into company_members (company_id, user_id) values ('a0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000002');
 insert into professionals (id, user_id, kinds, full_name, cpf, status, cnh_category, cnh_expires_on, phone, rntrc) values
-  ('c0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000003', '{driver}', 'Mateus Silva', '52998224725', 'approved', 'B', current_date + 300, '71999990000', '123'),
-  ('d0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000004', '{driver}', 'Sem Veículo', '11144477735', 'approved', 'B', current_date + 300, '71999990001', '456');
+  ('c0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000003', '{carrier}', 'Mateus Silva', '52998224725', 'approved', 'B', current_date + 300, '71999990000', '123'),
+  ('d0000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000004', '{carrier}', 'Sem Veículo', '11144477735', 'approved', 'B', current_date + 300, '71999990001', '456');
 insert into professional_regions select p.id, r.id from professionals p, regions r where r.city = 'Salvador';
 create temp table ref as select (select id from regions where city = 'Salvador') reg, (select id from vehicle_types where name = 'Bongo ou HR') bongo; grant all on ref to authenticated;
 create temp table ids (n int, id uuid); grant all on ids to authenticated;

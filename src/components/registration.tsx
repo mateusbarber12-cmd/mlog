@@ -1,6 +1,6 @@
 // Blocos de cadastro usados na área do usuário e no painel da MLOG.
 import { day, cnpj, cpf, money, phone } from "@/lib/format";
-import { addVehicle, saveCompany, saveProfessional, saveRegions, toggleVehicle } from "@/lib/registration-actions";
+import { addVehicle, saveCompany, saveCarrier, saveProfessional, saveRegions, toggleVehicle } from "@/lib/registration-actions";
 import { bodies } from "@/lib/available-vehicle";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
@@ -11,8 +11,8 @@ import { UploadForm } from "./upload-form";
 export type Status = "pending" | "approved" | "rejected" | "suspended";
 export const statusLabels: Record<Status, string> = { pending: "Em análise", approved: "Aprovado", rejected: "Recusado", suspended: "Suspenso" };
 const reviewLabels: Record<string, string> = { pending: "Em análise", approved: "Aprovado", rejected: "Recusado" };
-export const kindLabels: Record<string, string> = { driver: "Motorista", helper: "Ajudante de motorista", logistics: "Auxiliar de logística", general_services: "Auxiliar de serviços gerais" };
-const kindHints: Record<string, string> = { driver: "Dirige o veículo da empresa ou o próprio", helper: "Acompanha as entregas", logistics: "Separa, confere, carrega e descarrega mercadoria", general_services: "Limpeza, organização e apoio" };
+export const kindLabels: Record<string, string> = { driver: "Motorista", carrier: "Transportador autônomo (TAC)", helper: "Ajudante de motorista", logistics: "Auxiliar de logística", general_services: "Auxiliar de serviços gerais" };
+const kindHints: Record<string, string> = { driver: "Dirige o veículo da empresa", carrier: "Faz cargas com o próprio veículo", helper: "Acompanha as entregas", logistics: "Separa, confere, carrega e descarrega mercadoria", general_services: "Limpeza, organização e apoio" };
 const tones: Record<string, string> = { pending: "bg-amber-100 text-amber-950", approved: "bg-green-100 text-green-950", rejected: "bg-red-100 text-red-950", suspended: "bg-red-100 text-red-950" };
 export const Badge = ({ status, label }: { status: string; label?: string }) => <span className={`inline-block rounded px-2 py-0.5 text-sm font-semibold ${tones[status]}`}>{label ?? reviewLabels[status] ?? statusLabels[status as Status]}</span>;
 
@@ -56,15 +56,55 @@ export async function ProfessionalForm({ professional: p, button }: { profession
       <Input name="phone" label="Telefone com DDD" type="tel" required defaultValue={p?.phone ? phone(p.phone) : ""} />
       <Input name="email" label="E-mail de contato" type="email" required defaultValue={p?.email ?? ""} />
       <div className="grid grid-cols-[1fr_5rem] gap-3"><Input name="city" label="Cidade onde mora" required defaultValue={p?.city ?? ""} /><Input name="state" label="UF" required maxLength={2} defaultValue={p?.state ?? "BA"} /></div>
-      <div className="hidden gap-4 group-has-[#kind-driver:checked]:grid sm:col-span-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
+      <div className="hidden gap-4 group-has-[#kind-driver:checked]:grid group-has-[#kind-carrier:checked]:grid sm:col-span-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
         <Input name="cnh_number" label="Número da CNH" inputMode="numeric" maxLength={11} defaultValue={p?.cnh_number ?? ""} />
-        <Select name="cnh_category" label="Categoria" empty="Escolha" defaultValue={p?.cnh_category} options={["A", "B", "C", "D", "E", "AB", "AC", "AD", "AE"].map((v) => ({ value: v, label: v }))} />
+        <Select name="cnh_category" label="Categoria" empty="Escolha" defaultValue={p?.cnh_category} options={cnhOptions} />
         <Input name="cnh_expires_on" label="Validade da CNH" type="date" defaultValue={p?.cnh_expires_on ?? ""} />
-        <Input name="rntrc" label="RNTRC (veículo próprio)" defaultValue={p?.rntrc ?? ""} />
+        <Input name="rntrc" label="RNTRC (só para TAC)" defaultValue={p?.rntrc ?? ""} />
       </div>
     </ActionForm>
   );
 }
+
+/** Primeiro cadastro do TAC: a pessoa, a CNH e o veículo na mesma tela. */
+export async function CarrierForm() {
+  const { data, error } = await (await createClient()).from("vehicle_types").select("id, name").eq("active", true).order("id");
+  if (error) throw error;
+  const grid = "mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+  return (
+    <ActionForm action={saveCarrier} button="Agregar meu veículo" tone="btn-main" className="grid gap-9">
+      <input type="hidden" name="kinds" value="carrier" />
+      <fieldset><legend className="text-lg font-semibold">1. Condutor</legend>
+        <p className="mt-1 text-muted">Você, que vai dirigir o veículo.</p>
+        <div className={grid}>
+          <Input name="full_name" label="Nome completo" required autoComplete="name" />
+          <Input name="cpf" label="CPF" inputMode="numeric" required maxLength={14} />
+          <Input name="business_cnpj" label="CNPJ ou MEI" maxLength={18} hint="Necessário para aprovar e emitir nota fiscal." />
+          <Input name="phone" label="Telefone com DDD" type="tel" required autoComplete="tel-national" />
+          <Input name="email" label="E-mail de contato" type="email" required autoComplete="email" />
+          <div className="grid grid-cols-[1fr_5rem] gap-3"><Input name="city" label="Cidade onde mora" required /><Input name="state" label="UF" required maxLength={2} defaultValue="BA" /></div>
+        </div></fieldset>
+      <fieldset><legend className="text-lg font-semibold">2. CNH e RNTRC</legend>
+        <div className={`${grid} lg:grid-cols-4!`}>
+          <Input name="cnh_number" label="Número da CNH" inputMode="numeric" maxLength={11} required />
+          <Select name="cnh_category" label="Categoria" empty="Escolha" required options={cnhOptions} />
+          <Input name="cnh_expires_on" label="Validade da CNH" type="date" required />
+          <Input name="rntrc" label="RNTRC" maxLength={40} hint="Registro de transportador na ANTT. Dá para salvar e informar depois." />
+        </div></fieldset>
+      <fieldset><legend className="text-lg font-semibold">3. Veículo</legend>
+        <div className={`${grid} lg:grid-cols-4!`}><VehicleFields types={data} /></div></fieldset>
+      <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="kinds" value="driver" className="size-5 shrink-0 accent-brand-dark" />Também quero dirigir veículos de empresas</label>
+    </ActionForm>
+  );
+}
+const cnhOptions = ["A", "B", "C", "D", "E", "AB", "AC", "AD", "AE"].map((v) => ({ value: v, label: v }));
+const VehicleFields = ({ types }: { types: { id: number; name: string }[] }) => <>
+  <Input name="plate" label="Placa" required maxLength={8} />
+  <Select name="vehicle_type_id" label="Tipo" empty="Escolha" required options={types.map((t) => ({ value: t.id, label: t.name }))} />
+  <Input name="capacity" label="Capacidade (kg)" inputMode="numeric" required />
+  <Select name="body" label="Carroceria (opcional)" empty="Não informar" options={bodies.map((b) => ({ value: b, label: b }))} />
+</>;
+export const drives = (kinds: string[]) => kinds.includes("driver") || kinds.includes("carrier");
 
 export function Facts({ items }: { items: [string, React.ReactNode][] }) {
   return <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">{items.map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-words font-medium">{v || v === 0 ? v : "Não informado"}</dd></div>)}</dl>;
@@ -75,7 +115,7 @@ export const companyFacts = (c: Company): [string, React.ReactNode][] => [
 ];
 export const professionalFacts = (p: Professional): [string, React.ReactNode][] => [
   ["Atuação", p.kinds.map((k) => kindLabels[k]).join(", ")], ["CPF", cpf(p.cpf)], ["CNPJ ou MEI", p.business_cnpj && cnpj(p.business_cnpj)], ["Telefone", p.phone && phone(p.phone)], ["E-mail", p.email], ["Cidade", p.city && `${p.city}/${p.state}`],
-  ...(p.kinds.includes("driver") ? ([["CNH", p.cnh_number && `${p.cnh_number}, categoria ${p.cnh_category}`], ["Validade da CNH", p.cnh_expires_on && day(p.cnh_expires_on)], ["RNTRC", p.rntrc]] as [string, React.ReactNode][]) : []),
+  ...(drives(p.kinds) ? ([["CNH", p.cnh_number && `${p.cnh_number}, categoria ${p.cnh_category}`], ["Validade da CNH", p.cnh_expires_on && day(p.cnh_expires_on)], ["RNTRC", p.rntrc]] as [string, React.ReactNode][]) : []),
 ];
 
 type Review = (props: { id: string }) => React.ReactNode;
@@ -130,7 +170,7 @@ export async function Vehicles({ professionalId, companyId, Review }: { professi
   const missing = (v: { active: boolean; vehicle_documents: { status: string }[] }) => [!v.vehicle_documents.some((d) => d.status === "approved") && (v.vehicle_documents[0]?.status === "pending" ? "a MLOG aprovar o CRLV" : "enviar o CRLV"), !owner?.data?.rntrc && "informar o RNTRC", !v.active && "ativar o veículo"].filter(Boolean);
   const ready = (v: Parameters<typeof missing>[0]) => missing(v).length === 0;
   return (
-    <Card id="veiculos" title="Veículos" intro={companyId ? "Frota que os motoristas vão conduzir." : "Tem moto, bongo, van ou caminhão? Cadastre para receber cargas com o seu veículo e você dirigindo. Para dirigir o veículo da empresa, não precisa."}>
+    <Card id="veiculos" title={companyId ? "Veículos" : list.data!.length ? "Meu veículo (TAC)" : "Agregue seu veículo"} intro={companyId ? "Frota que os motoristas vão conduzir." : "Tem moto, bongo, van ou caminhão? Cadastre e receba cargas como transportador autônomo (TAC). Sem exclusividade: você escolhe as cargas."}>
       <ul className="divide-y divide-line">
         {list.data!.map((v) => (
           <li key={v.id} className="py-4">
@@ -147,10 +187,8 @@ export async function Vehicles({ professionalId, companyId, Review }: { professi
       <details className="mt-2" ><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Adicionar veículo</summary>
         <div className="mt-2"><ActionForm action={addVehicle} button="Cadastrar veículo" resetOnOk>
           <input type="hidden" name="professional_id" value={professionalId ?? ""} /><input type="hidden" name="company_id" value={companyId ?? ""} />
-          <Input name="plate" label="Placa" required maxLength={8} />
-          <Select name="vehicle_type_id" label="Tipo" options={types.data!.map((t) => ({ value: t.id, label: t.name }))} />
-          <Input name="capacity" label="Capacidade (kg)" inputMode="numeric" required />
-          <Select name="body" label="Carroceria (opcional)" empty="Não informar" options={bodies.map((b) => ({ value: b, label: b }))} />
+          <VehicleFields types={types.data!} />
+          {professionalId && !owner?.data?.rntrc && <Input name="rntrc" label="RNTRC" maxLength={40} required hint="Registro de transportador na ANTT." />}
         </ActionForm></div>
       </details>
     </Card>

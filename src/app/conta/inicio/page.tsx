@@ -47,7 +47,7 @@ export default async function Page() {
       <div className="mt-9 flex items-center justify-between gap-3"><h2 className="text-2xl">Para você</h2>{list.length > 0 && <Link href="/conta/ofertas" className="flex min-h-11 items-center font-medium text-brand-dark underline underline-offset-4">Ver todas ({list.length})</Link>}</div>
       {list.length === 0 && <p className="mt-3 bg-white p-6 text-muted">Nenhuma novidade nas suas cidades agora. <Link href="/conta" className="underline">Atender mais cidades</Link></p>}
       <ul className="mt-3 grid gap-3 md:grid-cols-2">{list.slice(0, 4).map((s) => <li key={s.id}><Link href={`/conta/ofertas#oferta-${s.code}`} className="block bg-white p-5"><OfferSummary service={s} /></Link></li>)}</ul>
-      {me.data!.kinds.includes("driver") && !cars.count && <Link href="/conta#veiculos" className="mt-9 flex items-center justify-between gap-3 rounded-3xl bg-white p-5"><span><span className="block text-lg font-semibold">Tem carro, bongo ou caminhão?</span><span className="text-muted">Cadastre e receba cargas com o seu veículo.</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>}
+      {me.data!.kinds.includes("driver") && !cars.count && <Link href="/conta#veiculos" className="mt-9 flex items-center justify-between gap-3 rounded-3xl bg-white p-5"><span><span className="block text-lg font-semibold">Agregue seu veículo</span><span className="text-muted">Tem carro, bongo ou caminhão? Receba cargas como TAC.</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>}
     </>
   );
 }
