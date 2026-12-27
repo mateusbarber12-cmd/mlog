@@ -46,7 +46,7 @@ export default function Page() {
       <section className="wrap grid items-center gap-10 pt-16 md:grid-cols-2 md:pt-24">
         <div>
           <h2>Você sabe quanto paga e para quem</h2>
-          <p className="lead">A taxa da MLOG é somada ao valor do serviço e aparece separada. O percentual depende do contrato da sua empresa.</p>
+          <p className="lead">A taxa da MLOG é somada ao valor do serviço e aparece separada. O percentual depende do tipo de serviço e do volume do mês, e você vê tudo antes de publicar.</p>
         </div>
         <div className="rounded-3xl border border-[#e6e6e6] p-7 md:p-9">
           <dl>
@@ -54,7 +54,7 @@ export default function Page() {
             <div className="flex justify-between gap-4 py-3"><dt className="text-muted">Taxa MLOG</dt><dd className="tabular-nums">R$ 50,00</dd></div>
             <div className="mt-2 flex justify-between gap-4 border-t border-[#e6e6e6] pt-5 text-2xl font-semibold"><dt>Total</dt><dd className="tabular-nums">R$ 550,00</dd></div>
           </dl>
-          <p className="mt-4 text-sm text-muted">Exemplo ilustrativo, com taxa de 10%.</p>
+          <p className="mt-4 text-sm text-muted">Exemplo ilustrativo de carga com veículo e motorista, com taxa de 10%.</p>
         </div>
       </section>
       <Faq title="Dúvidas de empresas" items={[
