@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
             <dl className="mt-4 mb-5 grid gap-2 border-t border-[#ededed] pt-4">
               {v.capacity_kg && <div className="flex gap-3"><dt><Weight aria-hidden className="size-5 text-brand-dark" strokeWidth={1.8} /><span className="sr-only">Capacidade</span></dt><dd>Até {v.capacity_kg.toLocaleString("pt-BR")} kg</dd></div>}
               <div className="flex gap-3"><dt><MapPin aria-hidden className="size-5 text-brand-dark" strokeWidth={1.8} /><span className="sr-only">Região</span></dt><dd>{v.city ? `${v.city}, atende ` : "Atende "}{v.cities} {v.cities === 1 ? "cidade" : "cidades"}</dd></div>
-              <div className="flex gap-3"><dt><Star aria-hidden className="size-5 text-brand-dark" strokeWidth={1.8} /><span className="sr-only">Avaliação</span></dt><dd>{v.rating ? `Nota ${Number(v.rating).toLocaleString("pt-BR")}` : "Sem avaliação"}, {v.done} {v.done === 1 ? "serviço concluído" : "serviços concluídos"}</dd></div>
+              <div className="flex gap-3"><dt><Star aria-hidden className="size-5 text-brand-dark" strokeWidth={1.8} /><span className="sr-only">Avaliação</span></dt><dd>{v.points} pontos, {v.rating ? `nota ${Number(v.rating).toLocaleString("pt-BR")}` : "sem avaliação"}, {v.done} {v.done === 1 ? "serviço concluído" : "serviços concluídos"}</dd></div>
             </dl>
             <Link href={`/conta/servicos/novo?veiculo=${v.id}`} className="btn-main mt-auto self-start">Escolher este veículo</Link>
           </li>

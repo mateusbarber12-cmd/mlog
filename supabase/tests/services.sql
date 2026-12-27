@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(112);
+select plan(122);
 grant usage on schema extensions to authenticated;
 set local session_replication_role = replica;
 truncate contract_versions cascade;
@@ -22,7 +22,7 @@ create temp table ref as select (select id from regions where city = 'Salvador')
 create temp table svc (n int, id uuid); grant all on ref, svc to authenticated;
 create function pg_temp.login(i int) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
 create function pg_temp.d(kind text, extra jsonb default '{}') returns jsonb language sql as $$
-  select jsonb_build_object('company_id', 'a0000000-0000-0000-0000-000000000000', 'modality_id', (select id from public.service_modalities m where m.kind::text = d.kind order by m.unit desc, m.id limit 1), 'origin', 'Rua Teste, 1', 'origin_region_id', reg,
+  select jsonb_build_object('company_id', 'a0000000-0000-0000-0000-000000000000', 'modality_id', (select id from public.service_modalities m where m.kind::text = d.kind order by m.unit = 'per_stop', m.unit desc, m.id limit 1), 'origin', 'Rua Teste, 1', 'origin_region_id', reg,
     'destination', 'Rua Fim, 2', 'destination_region_id', reg, 'starts_at', now() + interval '2 hours', 'due_at', now() + interval '10 hours', 'vehicle_type_id', truck, 'unit_price_cents', 50000, 'units', 1, 'stops', 3, 'areas', 'Cabula, Brotas') || extra from ref $$;
 create function pg_temp.s(i int) returns uuid language sql as $$ select id from svc where n = i $$;
 create function pg_temp.st(i int) returns text language sql as $$ select public.service_view(pg_temp.s(i)) ->> 'status' $$;
@@ -82,6 +82,24 @@ select throws_ok($$ select cancel_service(pg_temp.s(1), 'Mudei de ideia') $$, 'P
 select throws_ok($$ select confirm_delivery(pg_temp.s(1), null, '') $$, 'P0001', 'missing_rating', 'confirmação exige nota');
 select lives_ok($$ select confirm_delivery(pg_temp.s(1), 5, 'Bom') $$, 'empresa confirma');
 select throws_ok($$ select confirm_delivery(pg_temp.s(1), 5, 'Bom') $$, 'P0001', 'invalid_stage', 'não confirma duas vezes');
+select throws_ok($$ select review_service(pg_temp.s(1), 1, '') $$, 'P0001', 'already_reviewed', 'nota não é trocada');
+select pg_temp.login(6);
+select is(my_reviews() ->> 'points', '20', 'serviço concluído com nota 5 vale 20 pontos');
+select is(my_reviews() #>> '{list,0,comment}', 'Bom', 'e a pessoa lê o comentário');
+select throws_ok($$ select review_service(pg_temp.s(1), 5, '') $$, '42501', null, 'ninguém avalia a si mesmo');
+reset role;
+delete from service_reviews where service_id = pg_temp.s(1);
+select is(private.points('c0000000-0000-0000-0000-000000000000'), 10, 'sem nota, só os pontos do serviço');
+set local role authenticated;
+select pg_temp.login(5);
+select throws_ok($$ select review_service(pg_temp.s(1), 1, '') $$, '42501', null, 'outra empresa não avalia');
+select pg_temp.login(4);
+select is(jsonb_array_length(company_home() -> 'review'), 1, 'serviço confirmado sem nota aparece para avaliar');
+select throws_ok($$ select review_service(pg_temp.s(1), 6, '') $$, 'P0001', 'missing_rating', 'nota de 1 a 5');
+select lives_ok($$ select review_service(pg_temp.s(1), 1, 'Atrasou') $$, 'avalia depois');
+reset role;
+select is(private.points('c0000000-0000-0000-0000-000000000000'), 0, 'nota 1 tira os pontos do serviço');
+set local role authenticated;
 select pg_temp.login(6);
 select is((finance_balances('professional', 'c0000000-0000-0000-0000-000000000000') ->> 'professional_held')::int, 50000, 'valor retido');
 select pg_temp.login(3);
@@ -98,7 +116,7 @@ select pg_temp.login(4);
 select lives_ok($$ select choose_professional(pg_temp.s(2), 'c0000000-0000-0000-0000-000000000000') $$, 'escolhe para o segundo');
 select pg_temp.login(6);
 select lives_ok($$ select answer_choice(pg_temp.s(2), false) $$, 'recusa');
-select is(jsonb_array_length(my_offers()), 0, 'oferta recusada some');
+select is(my_offers() #>> '{0,application}', 'declined', 'oferta recusada continua na lista, marcada');
 select pg_temp.login(4);
 select is(pg_temp.st(2), 'available', 'volta para disponível');
 select throws_ok($$ select choose_professional(pg_temp.s(2), 'c0000000-0000-0000-0000-000000000000') $$, 'P0001', 'offer_declined', 'não insiste com quem recusou');

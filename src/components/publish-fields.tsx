@@ -27,7 +27,7 @@ export function PublishForm({ companyId, companies, modalities, vehicleTypes, re
       {!helper && !vehicle && <Select name="vehicle_type_id" label="Tipo de veículo" empty="Escolha" required options={vehicleTypes} />}
       {(!daily || freight) && <><Input name="weight" label="Peso em kg (opcional)" inputMode="decimal" /><Input name="volume" label="Volume em m³ (opcional)" inputMode="decimal" /></>}
       {daily && <Input name="units" label="Quantidade de diárias" inputMode="numeric" defaultValue="1" required />}
-      <Input name="price" label={daily ? "Valor de cada diária (R$)" : freight ? "Valor para o motorista com veículo (R$)" : "Valor para o profissional (R$)"} inputMode="decimal" required hint="A taxa da MLOG é somada a este valor." />
+      <Input name="price" label={daily ? "Valor de cada diária (R$)" : freight ? m?.unit === "per_stop" ? "Valor por entrega (R$)" : "Valor da carga (R$)" : "Valor para o profissional (R$)"} inputMode="decimal" required hint="A taxa da MLOG é somada a este valor." />
       <div className="sm:col-span-2 lg:col-span-3"><label className="label" htmlFor="notes">{helper ? "O que será feito" : "Observações (opcional)"}</label><textarea id="notes" name="notes" required={helper} rows={3} maxLength={1000} className="field" /></div>
     </ActionForm>
   );

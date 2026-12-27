@@ -9,6 +9,8 @@ import { requireMember } from "../access";
 
 const Line = ({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) => <div className="flex gap-3"><dt><Icon aria-hidden className="mt-0.5 size-5 text-brand-dark" strokeWidth={1.8} /><span className="sr-only">{label}</span></dt><dd className="min-w-0 break-words">{children}</dd></div>;
 const filters = [["", "Todas"], ["diaria", "Diárias"], ["viagem", "Viagens"], ["veiculo", "Com meu veículo"]] as const;
+/** Recusada ou com candidatura retirada, mas ainda aberta. */
+const passed = (s: ServiceCard) => s.application === "declined" || s.application === "withdrawn";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
   const { professionalId } = await requireMember("professional");
@@ -36,8 +38,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             {s.notes && <p className="mt-3 whitespace-pre-line break-words">{s.notes}</p>}
             <p className="mt-3 text-sm text-muted">Empresa: {s.company}</p>
             <div className="mt-auto pt-1 [&_button]:w-full">
+              {passed(s) && <p role="status" className="mt-4 rounded-2xl bg-[#f3f3f3] p-3 text-center">{s.application === "withdrawn" ? "Você retirou a candidatura." : "Você recusou."} A oferta continua aberta se mudar de ideia.</p>}
               {s.application === "applied" ? <p role="status" className="mt-4 rounded-2xl bg-green-100 p-3 text-center font-medium text-green-950">Você se candidatou. Aguarde a empresa escolher.</p> : <ActionForm action={answerOffer} button="Tenho interesse" tone="btn-main" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="true" /></ActionForm>}
-              <ActionForm action={answerOffer} button={s.application === "applied" ? "Retirar candidatura" : "Não tenho interesse"} tone="btn-line" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="false" /></ActionForm>
+              {!passed(s) && <ActionForm action={answerOffer} button={s.application === "applied" ? "Retirar candidatura" : "Não tenho interesse"} tone="btn-line" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="false" /></ActionForm>}
             </div>
           </li>
         ))}

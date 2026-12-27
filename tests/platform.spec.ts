@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { createHmac } from "node:crypto";
+import { createECDH, createHmac, randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { parseBankFile } from "../src/lib/bank-file";
 
@@ -530,14 +530,24 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await load(1).getByLabel("Cidade das entregas").selectOption({ label: "Salvador/BA" });
   await load(1).getByLabel("Paradas").fill("8");
   await load(1).getByLabel("Bairros das entregas").fill(`Cabula ${tag}`);
-  await load(1).getByLabel("Valor (R$)").fill("300,00");
+  await load(1).getByLabel("Valor da carga (R$)").fill("300,00");
   await page.getByRole("button", { name: "Adicionar carga" }).click();
-  await expect(load(2).getByLabel("Valor (R$)")).toHaveValue("300,00");
+  await expect(load(2).getByLabel("Valor da carga (R$)")).toHaveValue("300,00");
   await load(2).getByLabel("Paradas").fill("5");
   await load(2).getByLabel("Bairros das entregas").fill(`Brotas ${tag}`);
-  await load(2).getByLabel("Valor (R$)").fill("200,00");
+  await load(2).getByLabel("Valor da carga (R$)").fill("200,00");
   await page.getByRole("button", { name: "Ver valor total" }).click();
   await expect(page.getByText("R$ 550,00")).toBeVisible();
+  // Por entrega, o valor é multiplicado pelas paradas: 8 x 10 + 5 x 20, mais 10%
+  await page.getByLabel("Forma de pagamento").selectOption({ label: "Por entrega" });
+  await load(1).getByLabel("Valor por entrega (R$)").fill("10,00");
+  await load(2).getByLabel("Valor por entrega (R$)").fill("20,00");
+  await page.getByRole("button", { name: "Ver valor total" }).click();
+  await expect(page.getByText("R$ 198,00")).toBeVisible();
+  await noOverflow(page);
+  await page.getByLabel("Forma de pagamento").selectOption({ label: "Por carga" });
+  await load(1).getByLabel("Valor da carga (R$)").fill("300,00");
+  await load(2).getByLabel("Valor da carga (R$)").fill("200,00");
   await noOverflow(page);
   await page.getByRole("button", { name: "Publicar 2 cargas" }).click();
   await expect(page.getByText("2 cargas publicadas")).toBeVisible();
@@ -554,7 +564,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await load(1).getByLabel("Cidade das entregas").selectOption({ label: "Salvador/BA" });
   await load(1).getByLabel("Paradas").fill("2");
   await load(1).getByLabel("Bairros das entregas").fill("Barra");
-  await load(1).getByLabel("Valor (R$)").fill("150");
+  await load(1).getByLabel("Valor da carga (R$)").fill("150");
   await page.getByRole("button", { name: "Publicar carga" }).click();
   await expect(page.getByText("recebeu o convite e precisa aceitar ou recusar")).toBeVisible();
   const url = page.url();
@@ -563,6 +573,12 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await page.goto("/conta/ofertas?tipo=veiculo");
   const offer = page.getByRole("listitem").filter({ hasText: `Cabula ${tag}` });
   await expect(offer).toContainText("8 paradas em Salvador");
+  await noOverflow(page);
+  await offer.getByRole("button", { name: "Tenho interesse", exact: true }).click();
+  await expect(offer.getByText("Você se candidatou")).toBeVisible();
+  // Quem desiste continua vendo a carga enquanto ela estiver aberta
+  await offer.getByRole("button", { name: "Retirar candidatura" }).click();
+  await expect(offer.getByText("Você retirou a candidatura. A oferta continua aberta se mudar de ideia.")).toBeVisible();
   await noOverflow(page);
   await offer.getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await expect(offer.getByText("Você se candidatou")).toBeVisible();
@@ -653,9 +669,26 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   expect(await (await page.request.get(proof)).text()).toContain("comprovante");
   await page.getByRole("button", { name: "Confirmar serviço" }).click();
   await expect(page.getByText("Informe a nota, de 1 a 5.")).toBeVisible();
-  await page.getByLabel("Nota para o profissional").selectOption("5");
+  await page.getByRole("radio", { name: "5 de 5, Muito bom" }).check({ force: true });
   await page.getByRole("button", { name: "Confirmar serviço" }).click();
   await expect(page.getByText("Valor confirmado, aguardando liberação.")).toBeVisible();
+
+  await switchTo(page, driverEmail);
+  await page.goto("/conta/inicio");
+  await page.getByRole("link", { name: /20 pontos/ }).click();
+  await expect(page.getByRole("heading", { name: "Seus pontos" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "5 de 5 estrelas" })).toBeVisible();
+  await noOverflow(page);
+
+  // Confirmado sem nota, como acontece pelo prazo: a empresa avalia depois
+  sql(`delete from service_reviews where service_id = '${id}'`);
+  await switchTo(page, companyEmail);
+  await page.goto("/conta/inicio");
+  await page.getByRole("link", { name: new RegExp(`Avaliar ${driver}`) }).click();
+  await page.getByRole("radio", { name: "4 de 5, Bom" }).check({ force: true });
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Enviar avaliação" }).click();
+  await expect(page.getByText("Avaliação da empresa: 4 de 5")).toBeVisible();
 
   await switchTo(page, ops);
   await page.getByRole("link", { name: "Serviços", exact: true }).click();
@@ -1034,4 +1067,42 @@ test("proteções do navegador e página inexistente", async ({ page }) => {
   expect(problems).toEqual([]);
   expect((await page.goto("/nao-existe"))!.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+});
+
+test("celular ativa a notificação, recebe o aviso na tela e desliga ao sair", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium");
+  const email = await user(), pid = crypto.randomUUID(), device = createECDH("prime256v1"), endpoint = `https://fcm.googleapis.com/fcm/send/teste-${pid}`;
+  sql(`insert into professionals (id, user_id, kinds, full_name, cpf, status) select '${pid}', id, '{helper}', 'Aparelho Teste', '${newCpf()}', 'approved' from auth.users where email = '${email}'`);
+  // O navegador de teste não fala com o serviço do Google: só a assinatura do aparelho é simulada.
+  const keys = { p256dh: device.generateKeys("base64url"), auth: randomBytes(16).toString("base64url") };
+  await page.context().grantPermissions(["notifications"], { origin: "http://localhost:3000" });
+  await page.addInitScript(({ endpoint, keys }) => {
+    const sub = { endpoint, toJSON: () => ({ endpoint, keys }), unsubscribe: async () => { sessionStorage.removeItem("ligado"); return true; } };
+    PushManager.prototype.subscribe = async function () { sessionStorage.setItem("ligado", "1"); return sub as unknown as PushSubscription; };
+    PushManager.prototype.getSubscription = async () => (sessionStorage.getItem("ligado") ? (sub as unknown as PushSubscription) : null);
+  }, { endpoint, keys });
+  const devices = () => sql(`select count(*) from private.push_subscriptions s join auth.users u on u.id = s.user_id where u.email = '${email}'`).trim();
+  await switchTo(page, email);
+  await page.goto("/conta/inicio");
+  await page.getByRole("button", { name: "Ativar notificações" }).click();
+  await expect(page.getByText("Notificações ligadas.")).toBeVisible();
+  expect(devices()).toBe("1");
+  await noOverflow(page);
+  await page.goto("/conta/avisos");
+  await expect(page.getByRole("heading", { name: "Notificações na tela: ligadas" })).toBeVisible();
+  await page.getByRole("button", { name: "Enviar teste" }).click();
+  await expect(page.getByText(/Bloqueie a tela agora/)).toBeVisible();
+  await page.getByRole("button", { name: "Enviar teste" }).click();
+  await expect(page.getByText(/Aguarde 30 segundos/)).toBeVisible();
+
+  // Entrega de verdade ao service worker, como faz o serviço de notificação
+  const cdp = await page.context().newCDPSession(page);
+  const id = new Promise<string>((ok) => cdp.on("ServiceWorker.workerRegistrationUpdated", (e) => { const r = e.registrations.find((x) => x.scopeURL.startsWith("http://localhost:3000")); if (r) ok(r.registrationId); }));
+  await cdp.send("ServiceWorker.enable");
+  await cdp.send("ServiceWorker.deliverPushMessage", { origin: "http://localhost:3000", registrationId: await id, data: JSON.stringify({ title: "Nova oferta para você", body: "Ajudante em Salvador", path: "/conta/ofertas", tag: "t1" }) });
+  await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => `${n.title}|${n.body}|${n.data.path}`))).toEqual(["Nova oferta para você|Ajudante em Salvador|/conta/ofertas"]);
+
+  await page.getByRole("button", { name: "Sair" }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/login/);
+  expect(devices()).toBe("0");
 });

@@ -35,7 +35,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {roles.some((r) => r !== "operations") && <Link href={`/admin/financeiro/profissional/${id}`} className="mt-4 inline-flex min-h-11 items-center underline">Ver saldo e extrato</Link>}
       {roles.includes("admin") && <TestAccount professional={id} />}
       {ops && !p.user_id && <Card title="Acesso à plataforma"><LinkAccount professionalId={id} /></Card>}
-      <Card title="Desempenho"><Facts items={[["Serviços concluídos", total.done], ["Nota média", total.rating ? `${Number(total.rating).toLocaleString("pt-BR")} em ${total.reviews} avaliações` : "Sem avaliação"], ["Desistências após aceitar", total.left]]} /></Card>
+      <Card title="Desempenho"><Facts items={[["Pontos", total.points], ["Serviços concluídos", total.done], ["Nota média", total.rating ? `${Number(total.rating).toLocaleString("pt-BR")} em ${total.reviews} avaliações` : "Sem avaliação"], ["Desistências após aceitar", total.left]]} /></Card>
       <ServiceHistory rows={services.data!} />
     </div>
   );

@@ -41,7 +41,7 @@ export default function Page() {
           [HandCoins, "Sem desconto no seu valor", "A taxa da MLOG é cobrada da empresa, por fora."],
           [CalendarCheck, "Sua agenda, suas regras", "Aceite só os dias que cabem na sua rotina."],
           [MapPin, "Perto de você", "Você marca as cidades onde quer trabalhar."],
-          [Star, "Seu trabalho aparece", "Boas avaliações ficam no seu perfil para as próximas empresas."],
+          [Star, "Seu trabalho aparece", "Serviços concluídos e boas notas valem pontos. Quem tem mais pontos aparece primeiro para a empresa."],
         ]} />
       </section>
       <section className="panel bg-[#eef4f9]">

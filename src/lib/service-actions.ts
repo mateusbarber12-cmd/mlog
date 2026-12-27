@@ -29,7 +29,7 @@ export async function publishService(_: FormState, form: FormData): Promise<Form
   if (!p.success) return { error: firstError(p.error) };
   const db = await createClient();
   const { data: modality } = await db.from("service_modalities").select("unit").eq("id", p.data.modality_id).maybeSingle();
-  const units = modality?.unit === "per_day" ? Number(p.data.units) : 1;
+  const units = modality?.unit === "per_day" ? Number(p.data.units) : modality?.unit === "per_stop" ? Number(text(form, "stops")) || 1 : 1;
   const vehicle = text(form, "vehicle_id");
   if (form.get("intent") === "preview") {
     const own = vehicle ? (await db.from("vehicles").select("vehicle_type_id").eq("id", vehicle).maybeSingle()).data?.vehicle_type_id : null;
@@ -57,11 +57,12 @@ export async function publishLoads(_: FormState, form: FormData): Promise<FormSt
   try { raw = JSON.parse(text(form, "loads")); } catch { return { error: "Confira as cargas." }; }
   const loads = loadsField.safeParse(raw);
   if (!loads.success) return { error: "Informe de 1 a 30 cargas." };
-  const preview = form.get("intent") === "preview", prices: number[] = [], rows: Record<string, unknown>[] = [];
+  const preview = form.get("intent") === "preview", prices: number[] = [], stops: number[] = [], rows: Record<string, unknown>[] = [];
   for (const [i, l] of loads.data.entries()) {
     const at = loads.data.length > 1 ? `Carga ${i + 1}: ` : "", price = moneyField("valor").safeParse(l.price), weight = decimalText(l.weight);
     if (!price.success || price.data <= 0) return { error: `${at}informe o valor.` };
     prices.push(price.data);
+    stops.push(/^\d{1,3}$/.test(l.stops) ? +l.stops : 0);
     if (preview) continue;
     if (!/^\d{1,9}$/.test(l.city)) return { error: `${at}escolha a cidade das entregas.` };
     if (!/^\d{1,3}$/.test(l.stops) || +l.stops < 1 || +l.stops > 200) return { error: `${at}informe de 1 a 200 paradas.` };
@@ -72,7 +73,7 @@ export async function publishLoads(_: FormState, form: FormData): Promise<FormSt
   const db = await createClient(), company_id = text(form, "company_id"), modality_id = text(form, "modality_id"), units = Number(text(form, "units") || "1"), vehicle_type_id = text(form, "vehicle_type_id") || null;
   if (!z.uuid().safeParse(company_id).success || !/^\d+$/.test(modality_id) || !Number.isInteger(units) || units < 1 || units > 60) return { error: "Confira os campos." };
   if (preview) {
-    const { data, error } = await db.rpc("quote_loads", { p_company: company_id, p_modality: Number(modality_id), p_vehicle_type: Number(vehicle_type_id) || null, p_region: Number(form.get("origin_region_id")) || null, p_units: units, p_prices: prices });
+    const { data, error } = await db.rpc("quote_loads", { p_company: company_id, p_modality: Number(modality_id), p_vehicle_type: Number(vehicle_type_id) || null, p_region: Number(form.get("origin_region_id")) || null, p_units: units, p_prices: prices, p_stops: stops });
     return error ? dbError(error) : { quote: data };
   }
   const starts_at = bahiaTime(text(form, "starts_at")), due_at = bahiaTime(text(form, "due_at"));
@@ -93,6 +94,7 @@ export async function answerChoice(_: FormState, f: FormData): Promise<FormState
 export async function startService(_: FormState, f: FormData) { return run("start_service", { p_service: text(f, "id") }, ""); }
 export async function setCiot(_: FormState, f: FormData) { return run("set_ciot", { p_service: text(f, "id"), p_ciot: text(f, "ciot").replace(/\D/g, "") }, "CIOT registrado."); }
 export async function confirmDelivery(_: FormState, f: FormData) { return run("confirm_delivery", { p_service: text(f, "id"), p_rating: Number(f.get("rating")) || null, p_comment: text(f, "comment") }, ""); }
+export async function reviewService(_: FormState, f: FormData) { return run("review_service", { p_service: text(f, "id"), p_rating: Number(f.get("rating")) || null, p_comment: text(f, "comment") }, ""); }
 export async function cancelService(_: FormState, f: FormData) { return run("cancel_service", { p_service: text(f, "id"), p_reason: text(f, "reason") }, ""); }
 export async function leaveService(_: FormState, f: FormData): Promise<FormState> {
   const state = await run("leave_service", { p_service: text(f, "id"), p_reason: text(f, "reason") }, "");

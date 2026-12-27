@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAccount } from "@/lib/auth";
+import { removePush } from "@/lib/push-actions";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; sent?: boolean; unconfirmed?: boolean; email?: string; setup?: { id: string; qr: string; secret: string } };
@@ -51,6 +52,7 @@ export async function resendConfirmation(_: AuthState, form: FormData): Promise<
 }
 
 export async function signOut() {
+  await removePush(); // o aparelho deixa de receber avisos desta conta
   await (await createClient()).auth.signOut();
   redirect("/login");
 }

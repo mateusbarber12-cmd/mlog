@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { dateTime, money, percent, phone } from "@/lib/format";
-import { answerChoice, cancelService, chooseProfessional, confirmDelivery, leaveService, releasePayment, reportOccurrence, resolveOccurrence, setCiot, setInvoice, startService } from "@/lib/service-actions";
+import { answerChoice, cancelService, chooseProfessional, confirmDelivery, leaveService, releasePayment, reviewService, reportOccurrence, resolveOccurrence, setCiot, setInvoice, startService } from "@/lib/service-actions";
 import { statusLabel } from "@/lib/service-status";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
 import { Card, Input, Select } from "./fields";
 import { Facts } from "./registration";
 import { priceText, Progress, route, StatusBadge, stopsText, type ServiceCard } from "./service-parts";
+import { StarInput } from "./stars";
 import { UploadForm } from "./upload-form";
 import { OperationTag, Reveal, Simulator, Tag } from "./wallet";
 import { openDispute, resolveDispute, retryOperation } from "@/lib/wallet-actions";
@@ -18,12 +19,12 @@ type Detail = Omit<ServiceCard, "professional"> & {
   requires_ciot: boolean; ciot: string | null; payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
   history: { to: string; reason: string | null; at: string }[]; proofs: { id: string; receiver: string; at: string }[]; occurrences: { id: string; severity: string; description: string; resolution: string | null; at: string }[];
 };
-type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; rating: number | null; done: number };
+type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; points: number; rating: number | null; done: number };
 export type Role = "company" | "professional" | "operations" | "finance" | "admin";
 const severities: Record<string, string> = { low: "Baixa", medium: "Média", high: "Alta" };
 const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.status === "in_progress" && s.destination ? `${s.stops ? s.areas!.split(",")[0] : s.destination}, ${s.destination_city}, BA` : `${s.origin}, ${s.origin_city}, BA`)}`;
 const tel = (p: string | null | undefined) => p && <a className="underline" href={`tel:+55${p}`}>{phone(p)}</a>;
-export const score = (c: { rating: number | null; done: number }) => (c.rating ? `nota ${Number(c.rating).toLocaleString("pt-BR")}, ` : "sem avaliação, ") + `${c.done} ${c.done === 1 ? "serviço concluído" : "serviços concluídos"}`;
+export const score = (c: { points: number; rating: number | null; done: number }) => `${c.points} pontos, ` + (c.rating ? `nota ${Number(c.rating).toLocaleString("pt-BR")}, ` : "sem avaliação, ") + `${c.done} ${c.done === 1 ? "serviço concluído" : "serviços concluídos"}`;
 
 export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }) {
   if (!z.uuid().safeParse(id).success) notFound();
@@ -60,9 +61,10 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
       {disputed && <Card title="Serviço em contestação" intro={`Aberta em ${dateTime(m.dispute!.at)}. O pagamento espera a decisão da Mlog.`}><p className="break-words">{m.dispute!.reason}</p>
         {ops && <ActionForm action={resolveDispute} button="Resolver contestação" className="mt-4 grid max-w-md gap-4">{hid}<Select name="outcome" label="Decisão" empty="Escolha" required options={[{ value: "paid", label: "Confirmar o serviço e pagar o profissional" }, { value: "cancelled", label: "Cancelar e devolver o valor à empresa" }]} /><Input id="dispute-note" name="note" label="Explicação para as partes" required minLength={5} maxLength={500} /></ActionForm>}</Card>}
       {(company || (ops && !disputed)) && s.status === "delivered" && (
-        <Card title="Confirmar serviço" intro={company ? `Confira o comprovante antes. A confirmação não pode ser desfeita.${m.confirm_by && !disputed ? ` Sem confirmação nem contestação, o serviço será confirmado em ${dateTime(m.confirm_by)}.` : ""}` : "Use quando a empresa não responder. O motivo fica no histórico."}>
-          <ActionForm action={confirmDelivery} button="Confirmar serviço" className="grid max-w-md gap-4">{hid}{company && <Select name="rating" label="Nota para o profissional" empty="Escolha" options={[5, 4, 3, 2, 1].map((v) => ({ value: v, label: `${v} ${["", "Muito ruim", "Ruim", "Regular", "Bom", "Muito bom"][v]}` }))} />}<Input name="comment" label={company ? "Comentário (opcional)" : "Motivo da confirmação pela MLOG"} required={!company} maxLength={500} /></ActionForm>
+        <Card title={company ? "Confirmar e avaliar" : "Confirmar serviço"} intro={company ? `Confira o comprovante antes. A confirmação não pode ser desfeita.${m.confirm_by && !disputed ? ` Sem confirmação nem contestação, o serviço será confirmado em ${dateTime(m.confirm_by)}.` : ""}` : "Use quando a empresa não responder. O motivo fica no histórico."}>
+          <ActionForm action={confirmDelivery} button="Confirmar serviço" className="grid max-w-md gap-4">{hid}{company && <StarInput />}<Input name="comment" label={company ? "Comentário (opcional)" : "Motivo da confirmação pela MLOG"} required={!company} maxLength={500} /></ActionForm>
           {company && !disputed && <Reveal label="Algo deu errado? Contestar"><ActionForm action={openDispute} button="Abrir contestação" tone="btn-line" className="grid max-w-md gap-3">{hid}<Input id="dispute" name="reason" label="O que aconteceu (o profissional vai ver)" required minLength={5} maxLength={500} /></ActionForm></Reveal>}</Card>)}
+      {company && settled && !s.rating && s.professional && <Card title="Avaliar profissional" intro={`Como foi o serviço de ${s.professional.name}? A nota conta pontos para a pessoa e não pode ser trocada.`}><ActionForm action={reviewService} button="Enviar avaliação" className="grid max-w-md gap-4">{hid}<StarInput /><Input name="comment" label="Comentário (opcional)" maxLength={500} /></ActionForm></Card>}
       {(professional || ops) && (s.status === "delivered" || s.status === "awaiting_payment") && !s.released && s.requires_invoice && <Card title="Nota fiscal" intro={s.invoice ? `Informada: ${s.invoice}` : "Necessária para liberar o valor."}><ActionForm action={setInvoice} button={s.invoice ? "Corrigir número" : "Salvar nota fiscal"} className="grid max-w-md gap-3">{hid}<Input name="number" label="Número da nota fiscal" required maxLength={60} /></ActionForm></Card>}
       {finance && s.status === "awaiting_payment" && !s.released && <Card title="Liberar valor" intro={`${s.requires_invoice ? (s.invoice ? `Confira a nota fiscal ${s.invoice}. ` : "Falta a nota fiscal do profissional. ") : ""}${s.release_days ? `Prazo de ${s.release_days} dias após a confirmação.` : "Sem prazo de espera."}`}>{(!s.requires_invoice || s.invoice) && <ActionForm action={releasePayment} button="Liberar valor" className="hidden">{hid}</ActionForm>}</Card>}
 
@@ -78,7 +80,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
       <Card title="Valores">
         <p className="mb-4 flex flex-wrap items-center gap-2"><Tag of={moneyStages[m.stage]} />{m.test && <span className="text-muted">Conta de teste, sem dinheiro real</span>}</p>
         <dl className="max-w-md">
-          <Line label={s.unit === "per_day" ? priceText(s) : "Valor do profissional"} value={money(s.value_cents)} />
+          <Line label={s.unit !== "per_service" ? priceText(s) : "Valor do profissional"} value={money(s.value_cents)} />
           {s.fee_cents !== null && <><Line label="Taxa MLOG" value={money(s.fee_cents)} /><Line label="Total para a empresa" value={money(s.total_cents!)} strong /></>}
         </dl>
         {settled && <p className="mt-3">{s.payment === "paid" ? "Pagamento concluído." : s.released ? "Valor liberado, aguardando pagamento." : "Valor confirmado, aguardando liberação."}</p>}

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(27);
+select plan(33);
 grant usage on schema extensions to authenticated;
 set local session_replication_role = replica;
 truncate companies, professionals, services, vehicles, contract_versions, minimum_rates cascade;
@@ -22,7 +22,7 @@ insert into professional_regions select p.id, r.id from professionals p, regions
 create temp table ref as select (select id from regions where city = 'Salvador') reg, (select id from vehicle_types where name = 'Bongo ou HR') bongo; grant all on ref to authenticated;
 create temp table ids (n int, id uuid); grant all on ids to authenticated;
 create function pg_temp.d(extra jsonb default '{}') returns jsonb language sql as $$
-  select jsonb_build_object('company_id', 'a0000000-0000-0000-0000-000000000000', 'modality_id', (select id from public.service_modalities where name = 'Veículo com motorista por entrega'), 'origin', 'Rua Teste, 1', 'origin_region_id', reg,
+  select jsonb_build_object('company_id', 'a0000000-0000-0000-0000-000000000000', 'modality_id', (select id from public.service_modalities where name = 'Veículo com motorista por carga'), 'origin', 'Rua Teste, 1', 'origin_region_id', reg,
     'destination_region_id', reg, 'starts_at', now() + interval '2 hours', 'due_at', now() + interval '10 hours', 'vehicle_type_id', bongo, 'unit_price_cents', 30000, 'units', 1, 'stops', 8, 'areas', 'Cabula, Pernambués') || extra from ref $$;
 set local role authenticated;
 select pg_temp.login(1); select record_deposit('a0000000-0000-0000-0000-000000000000', 500000, current_date, 'teste', gen_random_uuid());
@@ -68,5 +68,15 @@ select is(cardinality(publish_loads(pg_temp.c(), (select jsonb_agg(jsonb_build_o
 select throws_ok($$ select publish_loads(pg_temp.c(), '[]') $$, 'P0001', 'invalid_loads', 'exige ao menos uma');
 select pg_temp.login(3);
 select throws_ok($$ select publish_loads(pg_temp.c(), '[{"stops":3,"areas":"Brotas","unit_price_cents":10000}]') $$, '42501', null, 'motorista não publica pela empresa');
+-- Por entrega: valor da parada vezes a quantidade de paradas
+reset role; create temp table stp as select (select id from service_modalities where unit = 'per_stop') m, private.month_units('a0000000-0000-0000-0000-000000000000') before; grant all on stp to authenticated;
+set local role authenticated; select pg_temp.login(2);
+select lives_ok($$ insert into ids select 90, publish_service(pg_temp.d(jsonb_build_object('modality_id', (select m from stp), 'unit_price_cents', 1500, 'units', 1))) $$, 'publica por entrega');
+select is(service_view((select id from ids where n = 90)) ->> 'value_cents', '12000', '8 entregas de R$ 15,00');
+select is((quote_loads('a0000000-0000-0000-0000-000000000000', (select m from stp), (select bongo from ref), (select reg from ref), 1, '{1500,2000}', '{8,5}') ->> 'contracted_cents'), '22000', 'simulação soma por parada');
+select throws_ok($$ select quote_loads('a0000000-0000-0000-0000-000000000000', (select m from stp), (select bongo from ref), (select reg from ref), 1, '{1500,2000}', '{8}') $$, 'P0001', 'invalid_loads', 'cada carga precisa das paradas');
+select throws_ok($$ select quote_loads('a0000000-0000-0000-0000-000000000000', (select m from stp), (select bongo from ref), (select reg from ref), 1, '{1500}', '{0}') $$, 'P0001', 'invalid_stops', 'e pelo menos uma parada');
+reset role;
+select is(private.month_units('a0000000-0000-0000-0000-000000000000') - (select before from stp), 1, 'no volume do mês conta como uma carga');
 select * from finish();
 rollback;

@@ -1,3 +1,4 @@
+import { PushAlerts } from "./push-alerts";
 import { AlertTriangle, CalendarDays, ChartColumn, CheckCircle2, ChevronRight, Clock, ClipboardList, FileSignature, Plus, Truck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { dateTime, money } from "@/lib/format";
@@ -7,7 +8,7 @@ import { route, StatusBadge, type ServiceCard } from "./service-parts";
 import { loadBalances } from "./statement";
 
 type Item = ServiceCard & { candidates?: number; professional?: string | null };
-type Home = { open: number; running: number; late: number; done_month: number; occurrences: number; choose: Item[]; confirm: Item[]; next: Item[] };
+type Home = { open: number; running: number; late: number; done_month: number; occurrences: number; choose: Item[]; confirm: Item[]; review: Item[]; next: Item[] };
 const weekday = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Bahia", weekday: "long", day: "2-digit", month: "2-digit" }).replace("-feira", "");
 
 /** Tela inicial da empresa: o que depende dela, o saldo e os próximos 14 dias. */
@@ -21,6 +22,7 @@ export async function CompanyHome({ companyId, name, email, contact }: { company
   return (
     <>
       {!contact.contact_confirmed_at && <ContactPrompt contact={contact} email={email} />}
+      <PushAlerts compact />
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h1>Olá, {contact.full_name.split(" ")[0] || name}</h1><p className="mt-1 text-muted">{name}</p></div><Link href="/conta/servicos/novo" className="btn-main"><Plus aria-hidden className="size-5" />Contratar profissional</Link></div>
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
         <section aria-label="Saldo" className="rounded-3xl bg-[#0c2a46] p-6 text-white sm:p-7">
@@ -37,11 +39,12 @@ export async function CompanyHome({ companyId, name, email, contact }: { company
       </div>
 
       <h2 className="mt-9">Precisa da sua atenção</h2>
-      {h.choose.length + h.confirm.length + h.occurrences === 0 && !unsigned && <p className="mt-3 bg-white p-6 text-muted">Tudo em dia. Candidatos e entregas para confirmar aparecem aqui.</p>}
+      {h.choose.length + h.confirm.length + h.review.length + h.occurrences === 0 && !unsigned && <p className="mt-3 bg-white p-6 text-muted">Tudo em dia. Candidatos e entregas para confirmar aparecem aqui.</p>}
       <ul className="mt-3 grid gap-3">
         {unsigned && <Todo href="/conta/contrato" title="Aceitar o contrato da Mlog" text="Leia e aceite para publicar serviços." />}
-        {h.confirm.map((s) => <Todo key={s.id} href={`/conta/servicos/${s.id}`} title={`Confirmar o serviço nº ${s.code}`} text={`${s.modality}, ${route(s)}. Confira o comprovante.`} />)}
-        {h.choose.map((s) => <Todo key={s.id} href={`/conta/servicos/${s.id}`} title={s.candidates === 1 ? "1 candidato para avaliar" : `${s.candidates} candidatos para avaliar`} text={`Nº ${s.code}, ${s.modality}, ${route(s)}, ${dateTime(s.starts_at)}`} />)}
+        {h.confirm.map((s) => <Todo key={s.id} href={`/conta/servicos/${s.id}`} title={`Confirmar e avaliar o serviço nº ${s.code}`} text={`${s.modality}, ${route(s)}. Confira o comprovante.`} />)}
+        {h.review.map((s) => <Todo key={s.id} href={`/conta/servicos/${s.id}`} title={`Avaliar ${s.professional}`} text={`Serviço nº ${s.code}, ${s.modality}. A nota conta pontos para a pessoa.`} />)}
+        {h.choose.map((s) => <Todo key={s.id} href={`/conta/servicos/${s.id}`} title={s.candidates === 1 ? "1 candidato para escolher" : `${s.candidates} candidatos para escolher`} text={`Nº ${s.code}, ${s.modality}, ${route(s)}, ${dateTime(s.starts_at)}`} />)}
         {h.occurrences > 0 && <Todo href="/conta/ocorrencias" title={h.occurrences === 1 ? "1 ocorrência em aberto" : `${h.occurrences} ocorrências em aberto`} text="Veja o que foi registrado nos seus serviços." />}
       </ul>
 

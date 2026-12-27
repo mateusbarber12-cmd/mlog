@@ -14,7 +14,7 @@ const MAX = 30;
 /** Publica uma ou várias cargas que saem do mesmo lugar, na mesma data. */
 export function LoadsForm({ companyId, modalities, vehicleTypes, regions, wanted }: { companyId: string; modalities: Modality[]; vehicleTypes: Option[]; regions: Option[]; wanted?: AvailableVehicle | null }) {
   const next = useRef(1), [loads, setLoads] = useState<Load[]>([{ key: 0, city: "", stops: "", areas: "", weight: "", price: "" }]), [modality, setModality] = useState(String(modalities[0]?.id ?? ""));
-  const daily = modalities.find((m) => String(m.id) === modality)?.unit === "per_day";
+  const unit = modalities.find((m) => String(m.id) === modality)?.unit, daily = unit === "per_day", byStop = unit === "per_stop";
   const set = (key: number, change: Partial<Load>) => setLoads((all) => all.map((l) => (l.key === key ? { ...l, ...change } : l)));
   // A nova carga aproveita cidade e valor da anterior, que costumam se repetir.
   const add = () => setLoads((all) => { const last = all[all.length - 1]; return [...all, { key: next.current++, city: last.city, stops: "", areas: "", weight: "", price: last.price }]; });
@@ -28,7 +28,7 @@ export function LoadsForm({ companyId, modalities, vehicleTypes, regions, wanted
           <Select name="origin_region_id" label="Cidade da coleta" empty="Escolha" required options={regions} />
           <Input name="starts_at" label="Início" type="datetime-local" required /><Input name="due_at" label="Término previsto" type="datetime-local" required />
           {!wanted && <Select name="vehicle_type_id" label="Tipo de veículo" empty="Escolha" required options={vehicleTypes} />}
-          <div><label className="label" htmlFor="modality_id">Forma de pagamento</label><select id="modality_id" name="modality_id" className="field" value={modality} onChange={(e) => setModality(e.target.value)}>{modalities.map((m) => <option key={m.id} value={m.id}>{m.unit === "per_day" ? "Por diária" : "Por entrega"}</option>)}</select></div>
+          <div><label className="label" htmlFor="modality_id">Forma de pagamento</label><select id="modality_id" name="modality_id" className="field" value={modality} onChange={(e) => setModality(e.target.value)}>{modalities.map((m) => <option key={m.id} value={m.id}>{m.unit === "per_day" ? "Por diária" : m.unit === "per_stop" ? "Por entrega" : "Por carga"}</option>)}</select><p className="mt-1 text-sm text-muted">{daily ? "Valor por dia de trabalho." : byStop ? "Valor de cada entrega vezes o número de paradas." : "Valor fechado pela carga inteira."}</p></div>
           {daily && <Input name="units" label="Quantidade de diárias" type="number" min={1} max={60} defaultValue="1" required />}
         </div></fieldset>
       <fieldset><legend className="text-lg font-semibold">2. {wanted ? "A carga" : "As cargas"}</legend>
@@ -41,7 +41,7 @@ export function LoadsForm({ companyId, modalities, vehicleTypes, regions, wanted
               <div><label className="label" htmlFor={id("paradas")}>{daily ? "Paradas por dia" : "Paradas"}</label><input id={id("paradas")} type="number" min={1} max={200} required className="field" value={l.stops} onChange={(e) => set(l.key, { stops: e.target.value })} /></div>
               <div><label className="label" htmlFor={id("peso")}>Peso em kg (opcional)</label><input id={id("peso")} inputMode="decimal" maxLength={12} className="field" value={l.weight} onChange={(e) => set(l.key, { weight: e.target.value })} /></div>
               <div className="sm:col-span-2 lg:col-span-3"><label className="label" htmlFor={id("bairros")}>Bairros das entregas</label><input id={id("bairros")} required minLength={3} maxLength={500} placeholder="Cabula, Pernambués, Brotas" className="field" value={l.areas} onChange={(e) => set(l.key, { areas: e.target.value })} /></div>
-              <div className="sm:col-span-2 lg:col-span-1"><label className="label" htmlFor={id("valor")}>{daily ? "Valor da diária (R$)" : "Valor (R$)"}</label><input id={id("valor")} inputMode="decimal" required maxLength={20} className="field" value={l.price} onChange={(e) => set(l.key, { price: e.target.value })} /></div>
+              <div className="sm:col-span-2 lg:col-span-1"><label className="label" htmlFor={id("valor")}>{daily ? "Valor da diária (R$)" : byStop ? "Valor por entrega (R$)" : "Valor da carga (R$)"}</label><input id={id("valor")} inputMode="decimal" required maxLength={20} className="field" value={l.price} onChange={(e) => set(l.key, { price: e.target.value })} /></div>
             </div>
           </li>); })}</ol>
         {!wanted && loads.length < MAX && <button type="button" onClick={add} className="btn-line mt-4"><Plus aria-hidden className="size-5" />Adicionar carga</button>}

@@ -5,6 +5,7 @@ export default defineConfig({
   testDir: "tests",
   workers: 2,
   use: {
+    channel: "chromium", // o navegador completo aceita notificações; o reduzido não
     actionTimeout: 10_000, baseURL: "http://localhost:3000", locale: "pt-BR", timezoneId: "America/Bahia" },
   projects: [
     { name: "computador", use: { ...devices["Desktop Chrome"] } },
