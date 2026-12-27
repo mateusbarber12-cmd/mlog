@@ -803,7 +803,7 @@ test("empresa sem saldo publica, só contrata com saldo, contesta e pede reembol
   await noOverflow(page);
   await page.goto(service);
   await page.getByRole("listitem").filter({ hasText: helper }).getByRole("button", { name: "Convidar" }).click();
-  await expect(page.getByText("Valor reservado")).toBeVisible();
+  await expect(page.getByText("Valor reservado", { exact: true })).toBeVisible();
   await page.goto("/conta/extrato");
   await expect(page.getByText("Reservado em serviços", { exact: true }).locator("..")).toContainText("110,00");
   await page.getByRole("navigation", { name: "Histórico" }).getByRole("link", { name: "Reservas" }).click();
@@ -950,6 +950,46 @@ test("equipe configura duas etapas e administrador controla os acessos", async (
   await page.goto("/admin/auditoria?tipo=staff_roles");
   await expect(page.getByText("Apagou: Papel na equipe").first()).toBeVisible();
   await noOverflow(page);
+});
+
+test("administrador cria contas de teste e a oferta avisa na hora", async ({ browser, page }) => {
+  test.setTimeout(120_000);
+  const [companyEmail, helperEmail, admin] = [await user(), await user(), await user("admin")];
+  await switchTo(page, admin);
+  for (const [email, kind] of [[companyEmail, "Empresa"], [helperEmail, "Ajudante"]]) {
+    await page.goto("/admin/cadastros-incompletos");
+    const row = page.getByRole("listitem").filter({ hasText: email });
+    await row.getByText("Usar como conta de teste").click();
+    await row.getByLabel("Testar como").selectOption({ label: kind });
+    await noOverflow(page);
+    await row.getByRole("button", { name: "Criar conta de teste" }).click();
+    await expect(page.getByRole("heading", { name: "Conta de teste", exact: true })).toBeVisible();
+  }
+  const phone = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  await switchTo(phone, helperEmail);
+  await expect(phone.getByText(/Conta de teste\. Depósitos/)).toBeVisible();
+
+  const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16), place = `Rua ${companyEmail.slice(11, 19)}`;
+  await switchTo(page, companyEmail);
+  await page.goto("/conta/servicos/novo");
+  await page.getByLabel("Modalidade").selectOption({ label: "Ajudante por diária" });
+  await page.getByLabel("Local de trabalho").fill(place);
+  await page.getByLabel("Cidade").selectOption({ label: "Barreiras/BA" });
+  await page.getByLabel("Início").fill(local(30));
+  await page.getByLabel("Término previsto").fill(local(38));
+  await page.getByLabel(/Valor de cada diária/).fill("120");
+  await page.getByLabel("O que será feito").fill("Teste de aviso");
+  await page.getByRole("button", { name: "Publicar serviço" }).click();
+  await expect(page.getByText("Aguardando contratação")).toBeVisible();
+
+  await phone.goto("/conta/avisos");
+  await expect(phone.getByText(/Ajudante por diária em Barreiras/).first()).toBeVisible();
+  await noOverflow(phone);
+  await phone.getByRole("link", { name: /para você/ }).first().click();
+  await phone.getByRole("listitem").filter({ hasText: place }).getByRole("button", { name: "Tenho interesse", exact: true }).click();
+  await expect(phone.getByText("Você se candidatou").first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Escolher/ }).first()).toBeVisible();
 });
 
 test("quem não confirmou o e-mail aparece no painel e recebe outro", async ({ page, request }) => {

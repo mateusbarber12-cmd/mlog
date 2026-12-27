@@ -3,13 +3,15 @@ import { ActionForm } from "@/components/action-form";
 import { requireStaff } from "@/lib/auth";
 import { dateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { resendTo } from "./actions";
+import { Select } from "@/components/fields";
+import { Reveal } from "@/components/wallet";
+import { createTest, resendTo } from "./actions";
 
 export type Unfinished = { id: string; name: string; email: string; kind: "company" | "professional"; confirmed: boolean; created_at: string };
 
 /** Quem criou conta e parou antes de enviar o cadastro para análise. */
 export default async function Page() {
-  await requireStaff("admin", "operations");
+  const { roles } = await requireStaff("admin", "operations");
   const { data, error } = await (await createClient()).rpc("unfinished_signups");
   if (error) throw error;
   const rows = data as Unfinished[];
@@ -27,6 +29,8 @@ export default async function Page() {
             <p><a className="break-all underline" href={`mailto:${x.email}`}>{x.email}</a></p>
             <p className="mt-2 font-medium">{x.confirmed ? "Confirmou o e-mail. Falta entrar e preencher os dados." : "Falta confirmar o e-mail."}</p>
             {!x.confirmed && <ActionForm action={resendTo} button="Reenviar e-mail" tone="btn-line" className="hidden"><input type="hidden" name="id" value={x.id} /></ActionForm>}
+            {x.confirmed && roles.includes("admin") && <Reveal label="Usar como conta de teste"><p className="max-w-3xl">A conta já entra aprovada, sem documentos e com saldo simulado. Ela só trabalha com outras contas de teste e não vira conta real depois.</p>
+              <ActionForm action={createTest} button="Criar conta de teste" className="mt-3 max-w-sm"><input type="hidden" name="id" value={x.id} /><Select id={`k-${x.id}`} name="kind" label="Testar como" required defaultValue={x.kind === "company" ? "company" : "helper"} options={[{ value: "helper", label: "Ajudante" }, { value: "driver", label: "Motorista" }, { value: "carrier", label: "Motorista com veículo próprio" }, { value: "company", label: "Empresa" }]} /></ActionForm></Reveal>}
           </li>
         ))}
       </ul>

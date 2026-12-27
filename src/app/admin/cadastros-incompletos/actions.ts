@@ -1,4 +1,5 @@
 "use server";
+import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { dbError } from "@/lib/db-errors";
 import type { FormState } from "@/lib/parse";
@@ -15,4 +16,12 @@ export async function resendTo(_: FormState, form: FormData): Promise<FormState>
   if (sent.error?.status === 429) return { error: "Aguarde um minuto antes de enviar de novo." };
   if (sent.error) { console.error("resend", sent.error.code); return { error: "Não foi possível enviar agora. Tente de novo em instantes." }; }
   return { ok: "E-mail enviado." };
+}
+
+/** Perfil pronto para teste, sem documentos. Só o administrador cria. */
+export async function createTest(_: FormState, form: FormData): Promise<FormState> {
+  await requireStaff("admin");
+  const kind = String(form.get("kind")), { data, error } = await (await createClient()).rpc("create_test_profile", { p_user: form.get("id"), p_kind: kind });
+  if (error) return dbError(error);
+  redirect(`/admin/${kind === "company" ? "empresas" : "profissionais"}/${data}`);
 }

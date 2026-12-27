@@ -31,7 +31,7 @@ Cálculo: disponível = depósitos confirmados − reservas ativas − reembolso
 
 ## Como testar sem dinheiro
 
-1. Abra o cadastro da empresa e o do profissional no painel e use **Transformar em conta de teste** nos dois.
+1. Crie as contas pelo site e confirme os e-mails. Em **Profissionais, cadastros não terminados**, use **Usar como conta de teste**: elas já entram aprovadas, sem documentos. Contas que já têm cadastro usam **Transformar em conta de teste**, na página delas.
 2. A empresa adiciona saldo e usa **Simular depósito recebido**.
 3. Contrate, inicie, entregue e confirme como em um serviço comum.
 4. Em **Financeiro, Parceiro, Contas de teste**, simule pagamento, recusa, devolução ou valor diferente.
