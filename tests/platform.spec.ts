@@ -23,6 +23,7 @@ async function user(role?: string, twoSteps = true) {
   const email = `${role ?? "sem-perfil"}-${crypto.randomUUID()}@teste.local`;
   const { data, error } = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: "Pessoa de teste" } });
   if (error) throw error;
+  await db.from("profiles").update({ contact_confirmed_at: new Date().toISOString() }).eq("id", data.user.id);
   if (role) expect((await db.from("staff_roles").insert({ user_id: data.user.id, role })).error).toBeNull();
   if (role && twoSteps) sql(`insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret) values (gen_random_uuid(), '${data.user.id}', 'Teste', 'totp', 'verified', now(), now(), '${secret}')`);
   return email;
@@ -300,6 +301,7 @@ test("empresa se cadastra, corrige após recusa e é aprovada", async ({ page, r
   await page.getByRole("button", { name: "Salvar limite" }).click();
   await expect(page.getByText("R$ 1.500,00")).toBeVisible();
   await switchTo(page, email);
+  await page.goto("/conta");
   await expect(page.getByText("Seu cadastro está aprovado.")).toBeVisible();
   await expect(page.getByLabel("Razão social")).toHaveCount(0);
 });
@@ -431,7 +433,7 @@ test("depósito, serviço, bloqueio e estorno aparecem no extrato de cada um", a
   await noOverflow(page);
 
   await switchTo(page, companyEmail);
-  await page.getByRole("link", { name: "Extrato" }).click();
+  await page.getByRole("link", { name: "Finanças" }).click();
   await expect(page.getByText("R$ 450,00").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText("Valor digitado errado").filter({ visible: true })).toBeVisible();
   await expect(page.getByText(/R\$\s50,00/).filter({ visible: true }).first()).toBeVisible();
@@ -505,9 +507,9 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
 
   await switchTo(page, companyEmail);
-  await page.getByRole("link", { name: "Serviços" }).click();
+  await page.getByRole("link", { name: "Serviços", exact: true }).click();
   await page.getByRole("link", { name: "Publicar serviço" }).click();
-  await expect(page.getByText("R$ 2.000,00")).toBeVisible();
+  await expect(page.getByText("R$ 2.000,00").filter({ visible: true }).first()).toBeVisible();
   await page.getByLabel("Modalidade").selectOption({ label: "Motorista por diária" });
   await page.getByLabel("Local de trabalho").fill(place);
   await page.getByLabel("Cidade").selectOption({ label: "Salvador/BA" });
@@ -712,6 +714,59 @@ test("empresa sem crédito não publica e cancelamento devolve a reserva", async
   await expect(page.getByText("Cancelado", { exact: true }).first()).toBeVisible();
   await page.goto("/conta/extrato");
   await expect(page.getByText("Reservado", { exact: true }).locator("..")).toContainText("R$ 0,00");
+});
+
+test("empresa completa o contato, pede crédito e recebe a liberação", async ({ page }) => {
+  const email = await user(), finance = await user("finance"), cid = crypto.randomUUID(), name = `Painel Teste ${cid.slice(0, 8)}`;
+  sql(`insert into companies (id, legal_name, cnpj, status) values ('${cid}', '${name}', '${newCnpj()}', 'approved'); insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${email}';
+    update profiles set contact_confirmed_at = null where id = (select id from auth.users where email = '${email}')`);
+  await switchTo(page, email);
+  const box = page.getByRole("dialog", { name: "Complete seus dados de contato" });
+  await box.getByLabel("WhatsApp com DDD").fill("(71) 99999-0000");
+  await box.getByLabel("Área").selectOption("Logística");
+  await box.getByLabel("Cargo").selectOption("Gerência");
+  await box.getByLabel(/me chamar no WhatsApp/).check();
+  await box.getByRole("button", { name: "Salvar meus dados" }).click();
+  await expect(box).toHaveCount(0);
+  await expect(page.getByText("Tudo em dia.")).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("link", { name: "Adicionar saldo" }).click();
+  const add = page.getByRole("dialog", { name: "Adicionar saldo" });
+  await add.getByLabel("Valor em créditos (R$)").fill("3.000,00");
+  await expect(add.getByText(/R\$\s3\.000,00/).last()).toBeVisible();
+  await add.getByRole("button", { name: "Pedir dados de pagamento" }).click();
+  await expect(page.getByText("Aguardando dados de pagamento")).toBeVisible();
+  await noOverflow(page);
+  await page.goto("/conta/ocorrencias");
+  await expect(page.getByText("Nenhuma ocorrência em aberto.")).toBeVisible();
+  await page.goto("/conta/contrato");
+  await expect(page.getByRole("heading", { name: "Contrato", exact: true })).toBeVisible();
+  await noOverflow(page);
+  await page.goto("/conta/perfil");
+  await expect(page.getByLabel("Cargo")).toHaveValue("Gerência");
+  await noOverflow(page);
+
+  await switchTo(page, finance);
+  await page.goto("/admin/financeiro/pedidos");
+  const row = page.getByRole("listitem").filter({ hasText: name });
+  await row.getByLabel(/Pix, conta/).fill("Pix CNPJ de teste\nRecebedor: Mlog");
+  await row.getByRole("button", { name: "Enviar para a empresa" }).click();
+  await expect(row.getByText("Aguardando depósito")).toBeVisible();
+  await noOverflow(page);
+  await switchTo(page, email);
+  await page.goto("/conta/extrato/saldo");
+  await expect(page.getByText("Recebedor: Mlog")).toBeVisible();
+  await switchTo(page, finance);
+  await page.goto("/admin/financeiro/pedidos");
+  await row.getByLabel("Identificação do comprovante").fill("E2E123");
+  await row.getByRole("button", { name: "Confirmar e liberar crédito" }).click();
+  await expect(row).toHaveCount(0);
+  await switchTo(page, email);
+  await page.goto("/conta/extrato/saldo");
+  await expect(page.getByText("Crédito liberado")).toBeVisible();
+  await expect(page.getByText("Crédito disponível").locator("..")).toContainText("3.000,00");
+  await page.getByRole("button", { name: "Esconder valores" }).click();
+  await expect(page.locator("dd.tabular-nums").first()).toHaveCSS("filter", /blur/);
 });
 
 test("equipe configura duas etapas e administrador controla os acessos", async ({ page }) => {

@@ -15,7 +15,7 @@ export default async function Page() {
     <>
       <h1 className="text-3xl">Publicar serviço</h1>
       {company.data.status !== "approved" ? <p className="mt-4 bg-white p-6 text-lg">A publicação abre quando seu cadastro for aprovado. <Link href="/conta" className="underline">Ver cadastro</Link></p> : (
-        <><p className="mt-2 text-lg">Disponível para publicar: <strong>{money(free)}</strong>. O total fica reservado ao publicar.</p><Card title="Dados do serviço"><Publish companyId={companyId!} /></Card></>)}
+        <><p className="mt-2 text-lg">Disponível para publicar: <strong className="tabular-nums">{money(free)}</strong>. O total fica reservado ao publicar.</p><Card title="Dados do serviço"><Publish companyId={companyId!} /></Card></>)}
     </>
   );
 }

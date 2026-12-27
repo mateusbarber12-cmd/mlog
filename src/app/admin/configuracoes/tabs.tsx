@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const tabs = [["", "Taxas"], ["/condicoes", "Condições"], ["/minimos", "Valores mínimos"], ["/cadastros", "Modalidades, veículos e regiões"]];
+const tabs = [["", "Taxas"], ["/condicoes", "Condições"], ["/contrato", "Contrato"], ["/minimos", "Valores mínimos"], ["/cadastros", "Modalidades, veículos e regiões"]];
 export function Tabs() {
   const path = usePathname();
   return (

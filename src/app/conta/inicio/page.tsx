@@ -1,16 +1,23 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CompanyHome } from "@/components/company-home";
 import { OfferSummary, type ServiceCard, route, StatusBadge } from "@/components/service-parts";
 import { loadBalances } from "@/components/statement";
 import { dateTime, money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { requireMember } from "../access";
+import { loadContact, requireMember } from "../access";
 
 /** Tela inicial do aplicativo: o que tem a receber, o que fazer agora e as ofertas novas. */
 export default async function Page() {
-  const { professionalId } = await requireMember("professional");
+  const { companyId, professionalId, email } = await requireMember();
   const db = await createClient();
+  if (companyId) {
+    const [company, contact] = await Promise.all([db.from("companies").select("legal_name, trade_name, status, credit_limit_cents").eq("id", companyId).single(), loadContact()]);
+    if (company.error) throw company.error;
+    if (company.data.status !== "approved") redirect("/conta");
+    return <CompanyHome companyId={companyId} name={company.data.trade_name || company.data.legal_name} email={email} limit={company.data.credit_limit_cents} contact={contact} />;
+  }
   const [me, offers, services, balance] = await Promise.all([
     db.from("professionals").select("full_name, status").eq("id", professionalId!).single(), db.rpc("my_offers"), db.rpc("list_services", { p_group: "open" }), loadBalances("professional", professionalId!)]);
   for (const x of [me, offers, services]) if (x.error) throw x.error;

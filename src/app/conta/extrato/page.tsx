@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { BalanceCards, companyBalances, loadBalances, professionalBalances, Statement, type StatementQuery } from "@/components/statement";
 import { getAccount } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { FinanceTabs } from "./tabs";
 
 export default async function Page({ searchParams }: { searchParams: Promise<StatementQuery> }) {
   const account = await getAccount();
@@ -18,8 +19,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sta
   }
   return (
     <>
-      <h1 className="text-3xl">{view === "company" ? "Créditos e extrato" : "Meus ganhos"}</h1>
-      <p className="mt-2 text-lg">{view === "company" ? "Para adicionar crédito, fale com a MLOG. O valor aparece aqui depois que a equipe confere o depósito." : "O valor de cada serviço aparece aqui depois que a entrega é confirmada."}</p>
+      <h1 className="text-3xl">{view === "company" ? "Finanças" : "Meus ganhos"}</h1>
+      {view === "company" ? <FinanceTabs /> : <p className="mt-2 text-lg">O valor de cada serviço aparece aqui depois que a entrega é confirmada.</p>}
       <BalanceCards items={view === "company" ? companyBalances(b, limit) : professionalBalances(b)} />
       <Statement view={view} id={id} query={query} />
     </>

@@ -24,7 +24,7 @@ export async function toExcel(doc: Doc): Promise<Buffer> {
 }
 
 // A fonte padrão do PDF só tem os caracteres do português.
-const latin = (s: string) => s.replace(/[\u00a0\u202f]/g, " ").replace(/[–—]/g, "-").replace(/[^\n\x20-\xff]/g, "?");
+export const latin = (s: string) => s.replace(/[\u00a0\u202f]/g, " ").replace(/[–—]/g, "-").replace(/[^\n\x20-\xff]/g, "?");
 export function toPdf(doc: Doc): Buffer {
   const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   pdf.setProperties({ title: latin(doc.title), author: "MLOG" });

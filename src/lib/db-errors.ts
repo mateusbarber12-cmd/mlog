@@ -22,6 +22,10 @@ const messages: Record<string, string> = {
   invalid_file: "O arquivo precisa ter de 1 a 5.000 movimentações.", nothing_new: "Todas as linhas deste arquivo já foram importadas.", match_changed: "Este registro não está mais disponível. Atualize a página.", reconciled: "Este lançamento já foi conciliado. Desfaça a conciliação antes de estornar.",
   staff_account: "Contas da equipe são removidas pelo administrador.", open_services: "Você tem serviço em aberto. Conclua, desista ou cancele antes de excluir a conta.",
   open_balance: "Há saldo na sua conta. Fale com a MLOG para acertar antes de excluir.", files_left: "Alguns documentos ainda não foram apagados. Tente de novo.",
+  invalid_name: "Informe o nome completo.", invalid_phone: "Informe o WhatsApp com DDD.", missing_job: "Escolha a área e o cargo.", invalid_due: "Escolha uma data de hoje até 30 dias.",
+  too_many_requests: "Você já tem 5 pedidos abertos. Conclua ou cancele um deles.", missing_instructions: "Informe os dados de pagamento.", request_changed: "Este pedido já foi concluído ou cancelado. Atualize a página.",
+  invalid_contract: "O contrato precisa de título e de um texto com 200 a 60.000 letras.", no_draft: "Salve o rascunho antes de publicar.", contract_blanks: "Ainda há campos entre colchetes para preencher.", contract_changed: "Saiu uma nova versão do contrato. Atualize a página.",
+  invalid_signer: "Informe o nome completo e a função.", contract_pending: "Aceite o contrato da Mlog antes de publicar. Ele está no menu Contrato.",
   too_long: "Algum campo passou de 200 letras.",
 };
 

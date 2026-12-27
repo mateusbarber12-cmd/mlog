@@ -63,5 +63,5 @@
   .btn-main, .btn-dark, .btn-line { @apply rounded-full px-6 font-medium; }
   .btn-line { @apply border border-[#b9bdc1] bg-white hover:border-ink hover:bg-white hover:text-ink; }
   .field { @apply rounded-xl; }
-  [aria-current="page"] { border-radius: 999px; }
+  [aria-current="page"]:not(.tab) { border-radius: 999px; }
 }

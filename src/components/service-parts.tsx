@@ -59,7 +59,7 @@ export async function ServiceList({ base, query, showCompany, hideProfessional, 
           <li key={s.id}><Link href={`${base}/${s.id}`} className="block bg-white p-5 hover:outline-2 hover:outline-ink">
             <span className="flex flex-wrap items-start justify-between gap-2"><span className="text-lg font-semibold">Nº {s.code}: {route(s)}</span><StatusBadge status={s.status} unit={s.unit} late={s.late} /></span>
             <span className="mt-1 block">{s.modality} · {dateTime(s.starts_at)}</span>
-            <span className="mt-1 block text-muted">{[showCompany && s.company, !hideProfessional && (s.professional ?? "Sem profissional"), money(s.value_cents)].filter(Boolean).join(" · ")}</span></Link></li>
+            <span className="mt-1 block text-muted">{[showCompany && s.company, !hideProfessional && (s.professional ?? "Sem profissional")].filter(Boolean).join(" · ")} · <span className="tabular-nums">{money(s.value_cents)}</span></span></Link></li>
         ))}
       </ul>
       <div className="mt-5 flex justify-between">{page > 1 ? <Link className="btn-line" href={link({ pagina: String(page - 1) })}>Anterior</Link> : <span />}{rows.length > 20 && <Link className="btn-line" href={link({ pagina: String(page + 1) })}>Próxima</Link>}</div>

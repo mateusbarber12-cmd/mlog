@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
+import { ContractText } from "@/components/contract-text";
+import { Card, Input } from "@/components/fields";
+import { cnpj, dateTime } from "@/lib/format";
+import { acceptContract } from "@/lib/panel-actions";
+import { createClient } from "@/lib/supabase/server";
+import { loadContact, requireMember } from "../access";
+
+export default async function Page() {
+  const { companyId } = await requireMember("company"), db = await createClient();
+  const [current, accepted, company, contact] = await Promise.all([
+    db.from("contract_versions").select("id, number, title, body, published_at").not("published_at", "is", null).order("number", { ascending: false }).limit(1).maybeSingle(),
+    db.from("contract_acceptances").select("id, version_id, signer_name, signer_role, accepted_at, body_hash, contract_versions(number, title)").eq("company_id", companyId!).order("accepted_at", { ascending: false }),
+    db.from("companies").select("legal_name, cnpj, status").eq("id", companyId!).single(), loadContact()]);
+  for (const x of [current, accepted, company]) if (x.error) throw x.error;
+  const v = current.data, c = company.data!, list = accepted.data as unknown as { id: string; version_id: string; signer_name: string; signer_role: string; accepted_at: string; body_hash: string; contract_versions: { number: number; title: string } }[];
+  const mine = list.find((a) => a.version_id === v?.id);
+  return (
+    <>
+      <h1>Contrato</h1>
+      {!v ? <p className="mt-4 bg-white p-8 text-muted">O contrato da Mlog ainda não foi publicado. Quando estiver pronto, você recebe um aviso para ler e aceitar aqui.</p> : <>
+        <p className="mt-2 text-muted">{mine ? `Versão ${v.number}, aceita por ${mine.signer_name} em ${dateTime(mine.accepted_at)}.` : `Versão ${v.number}. Leia e aceite para publicar serviços.`}</p>
+        <Card title={v.title} intro={`Contratante: ${c.legal_name}, CNPJ ${cnpj(c.cnpj)}`}>
+          <div tabIndex={0} role="region" aria-label="Texto do contrato" className="max-h-[60dvh] overflow-y-auto rounded-2xl border border-[#dfe2e4] p-5 sm:p-7"><ContractText body={v.body} /></div>
+          <a href="/conta/contrato/pdf" className="mt-3 inline-flex min-h-11 items-center underline underline-offset-4">Baixar em PDF</a>
+        </Card>
+        {!mine && c.status === "approved" && <Card title="Aceitar o contrato" intro="Quem aceita precisa poder assinar pela empresa.">
+          <ActionForm action={acceptContract} button="Aceitar contrato" tone="btn-main" className="grid gap-4 sm:grid-cols-2"><input type="hidden" name="version" value={v.id} />
+            <Input name="signer" label="Nome completo" required minLength={5} maxLength={120} defaultValue={contact.full_name} autoComplete="name" /><Input name="role" label="Função na empresa" required minLength={2} maxLength={60} defaultValue={contact.job_title ?? ""} />
+            <label className="flex min-h-11 items-start gap-3 sm:col-span-2"><input type="checkbox" name="agree" value="1" required className="mt-1 size-5 shrink-0 accent-brand-dark" />Li o contrato, concordo com ele e tenho poderes para representar a empresa.</label></ActionForm>
+        </Card>}
+        {!mine && c.status !== "approved" && <p className="mt-4 bg-white p-6">O aceite abre quando o cadastro da empresa for aprovado. <Link href="/conta" className="underline">Ver cadastro</Link></p>}
+      </>}
+      {list.length > 0 && <Card title="Aceites registrados"><ul className="divide-y divide-line">{list.map((a) => <li key={a.id} className="py-3"><p className="font-semibold">Versão {a.contract_versions.number}: {a.contract_versions.title}</p><p>{a.signer_name}, {a.signer_role}, em {dateTime(a.accepted_at)}</p><p className="break-all text-sm text-muted">Código do texto: {a.body_hash}</p><a href={`/conta/contrato/pdf?aceite=${a.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Baixar esta versão</a></li>)}</ul></Card>}
+    </>
+  );
+}

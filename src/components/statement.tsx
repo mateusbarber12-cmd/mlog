@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dateTime, money, period } from "@/lib/format";
+import { dateTime, money, period, today } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export type View = "mlog" | "company" | "professional";
@@ -31,6 +31,7 @@ export async function Statement({ view, id = null, query, links }: { view: View;
   return (
     <section id="extrato" className="mt-4 bg-white p-5 sm:p-6">
       <h2 className="text-2xl">Extrato</h2>
+      <nav aria-label="Período rápido" className="mt-4 flex flex-wrap gap-2">{[7, 30, 90].map((n) => { const start = new Date(Date.parse(today()) - n * 864e5).toISOString().slice(0, 10); return <Link key={n} scroll={false} href={`?${new URLSearchParams({ de: start, ate: today(), tipo: kind })}`} aria-current={from === start && to === today() ? "true" : undefined} className="flex min-h-11 items-center rounded-full border border-[#cfd3d6] px-4 text-[0.95rem] aria-[current=true]:border-brand-dark aria-[current=true]:bg-peach aria-[current=true]:font-semibold">Últimos {n} dias</Link>; })}</nav>
       <form className="mt-4 flex flex-wrap items-end gap-3">
         <div><label className="label" htmlFor="de">De</label><input id="de" name="de" type="date" defaultValue={from} className="field" /></div>
         <div><label className="label" htmlFor="ate">Até</label><input id="ate" name="ate" type="date" defaultValue={to} className="field" /></div>

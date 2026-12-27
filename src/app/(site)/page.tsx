@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import equipe from "@/assets/equipe.jpg";
 import motorista from "@/assets/motorista-recorte.png";
-import portal from "@/assets/portal-servicos.png";
+import portal from "@/assets/portal-empresa.png";
 import { Checks, Closing, Faq, HeroPhoto, OfferCard, Steps } from "@/components/site-blocks";
 import { APP_NAME } from "@/lib/brand";
 import { siteServices } from "@/lib/site-services";
@@ -46,8 +46,8 @@ export default function Home() {
       <section className="panel bg-[#eef4f9]">
         <div className="wrap band grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <figure className="max-lg:order-2">
-            <div className="rounded-3xl bg-[#0c2a46] p-2.5 shadow-[0_30px_60px_-24px_rgb(12_42_70/0.55)] md:p-3.5"><Image src={portal} alt="Tela do portal da empresa, com os serviços publicados e a situação de cada um" sizes="(min-width: 1024px) 640px, 100vw" className="h-auto w-full rounded-2xl" /></div>
-            <figcaption className="mt-4 text-sm text-muted">Portal da empresa, com dados de exemplo</figcaption>
+            <div className="rounded-3xl bg-[#0c2a46] p-2.5 shadow-[0_30px_60px_-24px_rgb(12_42_70/0.55)] md:p-3.5"><Image src={portal} alt="Tela inicial do painel da empresa, com saldo, serviços abertos e próximos dias" sizes="(min-width: 1024px) 640px, 100vw" className="h-auto w-full rounded-2xl" /></div>
+            <figcaption className="mt-4 text-sm text-muted">Painel da empresa, com dados de exemplo</figcaption>
           </figure>
           <div>
             <h2>Contrate <span className="hl">motoristas e ajudantes</span> sem perder o controle</h2>

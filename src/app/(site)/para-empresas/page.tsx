@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import equipeGalpao from "@/assets/equipe-galpao.jpg";
-import portal from "@/assets/portal-servicos.png";
+import portal from "@/assets/portal-empresa.png";
 import { Checks, Closing, Faq, HeroPhoto, Steps } from "@/components/site-blocks";
 
 export const metadata: Metadata = { title: "Contratar motorista e ajudante na Bahia", description: "Publique o serviço e escolha motoristas e ajudantes com MEI ou CNPJ em toda a Bahia." };
@@ -33,13 +33,13 @@ export default function Page() {
       <section className="panel bg-peach">
         <div className="wrap band grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <div>
-            <h2>Tudo no <span className="hl">seu portal</span></h2>
+            <h2>Tudo no <span className="hl">seu painel</span></h2>
             <p className="lead">Da publicação ao comprovante, cada serviço tem o próprio registro.</p>
             <Checks items={["Candidatos com nota e serviços concluídos", "Etapas do serviço atualizadas pelo profissional", "Extrato com filtro, Excel e PDF", "Avisos por e-mail do que precisa da sua atenção"]} />
           </div>
           <figure>
-            <div className="rounded-3xl bg-[#0c2a46] p-2.5 shadow-[0_30px_60px_-24px_rgb(12_42_70/0.55)] md:p-3.5"><Image src={portal} alt="Tela do portal da empresa, com os serviços publicados e a situação de cada um" sizes="(min-width: 1024px) 640px, 100vw" className="h-auto w-full rounded-2xl" /></div>
-            <figcaption className="mt-4 text-sm text-muted">Portal da empresa, com dados de exemplo</figcaption>
+            <div className="rounded-3xl bg-[#0c2a46] p-2.5 shadow-[0_30px_60px_-24px_rgb(12_42_70/0.55)] md:p-3.5"><Image src={portal} alt="Tela inicial do painel da empresa, com saldo, serviços abertos e próximos dias" sizes="(min-width: 1024px) 640px, 100vw" className="h-auto w-full rounded-2xl" /></div>
+            <figcaption className="mt-4 text-sm text-muted">Painel da empresa, com dados de exemplo</figcaption>
           </figure>
         </div>
       </section>

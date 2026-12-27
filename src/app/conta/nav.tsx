@@ -1,20 +1,24 @@
 "use client";
-import { Bell, Briefcase, ChartColumn, ClipboardList, House, Search, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Bell, Briefcase, Building2, ChartColumn, CircleDollarSign, ClipboardList, Eye, EyeOff, FileSignature, House, Search, UserPlus, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 
-const professionalItems: [string, string, LucideIcon][] = [["/conta/inicio", "Início", House], ["/conta/ofertas", "Ofertas", Search], ["/conta/servicos", "Serviços", Briefcase], ["/conta/extrato", "Ganhos", Wallet], ["/conta", "Perfil", UserRound]];
-const companyItems: [string, string, LucideIcon][] = [["/conta/servicos", "Serviços", ClipboardList], ["/conta/extrato", "Extrato", Wallet], ["/conta/relatorios", "Relatórios", ChartColumn], ["/conta", "Cadastro", UserRound]];
+type Item = [string, string, LucideIcon];
+const professionalItems: Item[] = [["/conta/inicio", "Início", House], ["/conta/ofertas", "Ofertas", Search], ["/conta/servicos", "Serviços", Briefcase], ["/conta/extrato", "Ganhos", Wallet], ["/conta", "Perfil", UserRound]];
+/** Os cinco marcados aparecem no menu do celular. O resto fica na tela inicial. */
+const companyItems: [...Item, boolean][] = [["/conta/inicio", "Início", House, true], ["/conta/servicos/novo", "Contratar", UserPlus, true], ["/conta/servicos", "Serviços", ClipboardList, true], ["/conta/ocorrencias", "Ocorrências", AlertTriangle, false], ["/conta/extrato", "Finanças", CircleDollarSign, true], ["/conta/contrato", "Contrato", FileSignature, false], ["/conta/relatorios", "Relatórios", ChartColumn, false], ["/conta", "Empresa", Building2, true], ["/conta/perfil", "Meu perfil", UserRound, false]];
+const isCurrent = (path: string, href: string) => (href === "/conta" || href === "/conta/servicos/novo" ? path === href : path.startsWith(href) && !(href === "/conta/servicos" && path === "/conta/servicos/novo"));
 
 /** No celular fica fixo embaixo, como em um aplicativo. No computador, vira uma linha no topo. */
-export function AccountNav({ professional }: { professional: boolean }) {
+export function AccountNav() {
   const path = usePathname();
   return (
     <nav aria-label="Minha conta" className="fixed inset-x-0 bottom-0 z-20 border-t border-[#e6e6e6] bg-white pb-[env(safe-area-inset-bottom)] md:static md:border-t-0 md:pb-3">
       <ul className="mx-auto flex max-w-5xl md:gap-1 md:px-4">
-        {(professional ? professionalItems : companyItems).map(([href, label, Icon]) => (
+        {professionalItems.map(([href, label, Icon]) => (
           <li key={href} className="flex-1 md:flex-none">
-            <Link href={href} aria-current={(href === "/conta" ? path === href : path.startsWith(href)) ? "page" : undefined}
+            <Link href={href} aria-current={isCurrent(path, href) ? "page" : undefined}
               className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark md:min-h-11 md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-base md:aria-[current=page]:bg-peach">
               <span className="rounded-full px-4 py-1 group-aria-[current=page]:bg-peach md:p-0"><Icon aria-hidden className="size-5.5 md:size-5" strokeWidth={1.8} /></span>{label}
             </Link>
@@ -23,6 +27,36 @@ export function AccountNav({ professional }: { professional: boolean }) {
       </ul>
     </nav>
   );
+}
+
+/** Menu do painel da empresa: lateral no computador, embaixo no celular. */
+export function CompanyNav() {
+  const path = usePathname();
+  return (
+    <nav aria-label="Painel da empresa" className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:border-[#e6e6e6] max-lg:bg-white max-lg:pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-19 lg:p-4">
+      <ul className="flex lg:flex-col lg:gap-1">
+        {companyItems.map(([href, label, Icon, main]) => (
+          <li key={href} className={main ? "max-lg:flex-1" : "max-lg:hidden"}>
+            <Link href={href} aria-current={isCurrent(path, href) ? "page" : undefined}
+              className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-2xl! lg:px-4 lg:text-[0.95rem] lg:hover:bg-[#f6f6f7] lg:aria-[current=page]:bg-peach">
+              <span className="rounded-full px-3 py-1 group-aria-[current=page]:bg-peach lg:p-0"><Icon aria-hidden className="size-5.5" strokeWidth={1.8} /></span>{label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+const KEY = "mlog-ocultar-valores", listeners = new Set<() => void>();
+let memory = false;
+const read = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return memory; } };
+const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+/** Esconde os valores na tela, para mostrar o painel a outra pessoa. A escolha fica só neste aparelho. */
+export function HideValues() {
+  const hidden = useSyncExternalStore(subscribe, read, () => false);
+  const toggle = () => { memory = !hidden; try { localStorage.setItem(KEY, hidden ? "0" : "1"); } catch { /* vale só nesta visita */ } listeners.forEach((f) => f()); };
+  return <><button type="button" onClick={toggle} aria-pressed={hidden} aria-label="Esconder valores" className="grid size-12 place-items-center rounded-full text-brand-dark hover:bg-[#f3f3f3]">{hidden ? <EyeOff aria-hidden strokeWidth={1.8} /> : <Eye aria-hidden strokeWidth={1.8} />}</button>{hidden && <style>{".app .tabular-nums{filter:blur(.45em);user-select:none}"}</style>}</>;
 }
 
 export function NoticeBell({ unread }: { unread: number }) {
