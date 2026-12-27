@@ -512,7 +512,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
     insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${companyEmail}';
     insert into professionals (id, user_id, kinds, full_name, cpf, status, cnh_category, cnh_expires_on, phone, rntrc) select '${pid}', id, '{carrier}', '${name} Teste', '${newCpf()}', 'approved', 'B', '2099-12-31', '71988887777', '123' from auth.users where email = '${driverEmail}';
     insert into professional_regions select '${pid}', id from regions where city = 'Salvador';
-    insert into vehicles (id, vehicle_type_id, plate, capacity_kg, body, owner_professional_id) select '${vid}', id, 'BNG${random(1)[0]}A${random(2).join("")}', 1500, 'Baú', '${pid}' from vehicle_types where name = 'Bongo ou HR';
+    insert into vehicles (id, vehicle_type_id, plate, capacity_kg, body, owner_professional_id) select '${vid}', id, '${random(3).map((n) => "ABCDEFGHIJ"[n]).join("")}${random(1)[0]}A${random(2).join("")}', 1500, 'Baú', '${pid}' from vehicle_types where name = 'Bongo ou HR';
     insert into vehicle_documents (vehicle_id, kind, storage_path, status) values ('${vid}', 'CRLV', 'teste/${vid}', 'approved');
     select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${finance}'), 'role', 'authenticated', 'aal', 'aal2')::text, false);
     select record_deposit('${cid}', 200000, current_date - 1, 'teste', gen_random_uuid());`);
@@ -527,11 +527,22 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await page.getByLabel("Término previsto").fill(local(9));
   await page.getByLabel("Tipo de veículo").selectOption({ label: "Bongo ou HR" });
   const load = (n: number) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: `Carga ${n}`, exact: true }) });
+  const terms = async () => {
+    await page.getByLabel("Combustível").selectOption({ label: "Motorista, já incluído no valor" });
+    await page.getByLabel("Pedágio").selectOption({ label: "Empresa paga à parte" });
+    await page.getByLabel("Quem descarrega").selectOption({ label: "Cliente que recebe" });
+  };
   await load(1).getByLabel("Cidade das entregas").selectOption({ label: "Salvador/BA" });
   await load(1).getByLabel("Paradas").fill("8");
   await load(1).getByLabel("Bairros das entregas").fill(`Cabula ${tag}`);
   await load(1).getByLabel("Valor da carga (R$)").fill("300,00");
+  await load(1).getByLabel("KM estimado").fill("45");
+  await load(1).getByLabel("Carga dedicada").check();
+  await load(1).getByLabel("Entrega com agendamento").check();
+  await load(1).getByLabel("Horário de cada parada").fill("1ª parada: 8h, Cabula");
+  await terms();
   await page.getByRole("button", { name: "Adicionar carga" }).click();
+  await load(2).getByLabel("KM estimado").fill("20");
   await expect(load(2).getByLabel("Valor da carga (R$)")).toHaveValue("300,00");
   await load(2).getByLabel("Paradas").fill("5");
   await load(2).getByLabel("Bairros das entregas").fill(`Brotas ${tag}`);
@@ -564,6 +575,8 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await load(1).getByLabel("Cidade das entregas").selectOption({ label: "Salvador/BA" });
   await load(1).getByLabel("Paradas").fill("2");
   await load(1).getByLabel("Bairros das entregas").fill("Barra");
+  await load(1).getByLabel("KM estimado").fill("30");
+  await terms();
   await load(1).getByLabel("Valor da carga (R$)").fill("150");
   await page.getByRole("button", { name: "Publicar carga" }).click();
   await expect(page.getByText("recebeu o convite e precisa aceitar ou recusar")).toBeVisible();
@@ -573,6 +586,10 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await page.goto("/conta/ofertas?tipo=veiculo");
   const offer = page.getByRole("listitem").filter({ hasText: `Cabula ${tag}` });
   await expect(offer).toContainText("8 paradas em Salvador");
+  await expect(offer.getByText("Dedicada", { exact: true })).toBeVisible();
+  await expect(offer).toContainText("45 km, cerca de R$");
+  await expect(offer).toContainText("1ª parada: 8h, Cabula");
+  await expect(offer).toContainText("Cliente que recebe");
   await noOverflow(page);
   await offer.getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await expect(offer.getByText("Você se candidatou")).toBeVisible();
@@ -583,6 +600,8 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await offer.getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await expect(offer.getByText("Você se candidatou")).toBeVisible();
   await page.goto(url);
+  await expect(page.getByText("Ao aceitar, você concorda com este combinado.")).toBeVisible();
+  await noOverflow(page);
   await page.getByRole("button", { name: "Aceitar serviço" }).click();
   await expect(page.getByText("Falta a MLOG registrar o CIOT desta carga.")).toBeVisible();
 });

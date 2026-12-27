@@ -8,6 +8,7 @@ import { ActionForm } from "./action-form";
 import { Card, Input, Select } from "./fields";
 import { Facts } from "./registration";
 import { priceText, Progress, route, StatusBadge, stopsText, type ServiceCard } from "./service-parts";
+import { LoadTags, TermList } from "./load-terms";
 import { StarInput } from "./stars";
 import { UploadForm } from "./upload-form";
 import { OperationTag, Reveal, Simulator, Tag } from "./wallet";
@@ -39,7 +40,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
   const canCancel = (company && (open || s.status === "professional_selected" || s.status === "awaiting_pickup")) || (ops && (open || s.status === "professional_selected" || active));
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl">Serviço nº {s.code}</h1><StatusBadge status={s.status} unit={s.unit} late={s.late} /></div>
+      <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl">Serviço nº {s.code}</h1><StatusBadge status={s.status} unit={s.unit} late={s.late} /><LoadTags service={s as unknown as ServiceCard} /></div>
       <p className="mt-1 text-lg">{s.modality}: {route(s)}</p>
       <Progress status={s.status} unit={s.unit} />
       {professional && (s.status === "awaiting_pickup" || s.status === "in_progress") && (
@@ -76,6 +77,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           ...(s.professional ? [["Profissional", s.professional.name], ...(s.professional.phone ? [["Telefone do profissional", tel(s.professional.phone)]] : [])] as [string, React.ReactNode][] : []),
           ...(!company && s.company_contact?.phone ? [["Contato na empresa", <span key="c">{s.company_contact.name}, {tel(s.company_contact.phone)}</span>]] as [string, React.ReactNode][] : []), ...(s.notes ? [["Observações", <span key="n" className="whitespace-pre-line">{s.notes}</span>]] as [string, React.ReactNode][] : []),
         ]} />
+        {!(professional && s.status === "professional_selected") && <TermList service={s as unknown as ServiceCard} />}
       </Card>
       <Card title="Valores">
         <p className="mb-4 flex flex-wrap items-center gap-2"><Tag of={moneyStages[m.stage]} />{m.test && <span className="text-muted">Conta de teste, sem dinheiro real</span>}</p>
@@ -124,6 +126,7 @@ async function Answer({ service: s, ops }: { service: Detail; ops: boolean }) {
   if (error) throw error;
   return (
     <Card title={ops ? "Responder pelo profissional" : "Você foi escolhido"} intro={ops ? "Use só depois de falar com a pessoa." : "Confira os detalhes abaixo antes de responder."}>
+      {s.distance_km && <div className="mb-5"><TermList service={s as unknown as ServiceCard} /><p className="mt-3">Ao aceitar, você concorda com este combinado. Ficou em dúvida? Fale com a empresa ou com a Mlog antes.</p></div>}
       <div className="flex flex-wrap items-end gap-4">
         <ActionForm action={answerChoice} button="Aceitar serviço" className="grid gap-3"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="true" />{freight && <Select name="vehicle_id" label="Veículo que vai usar" defaultValue={chosen} options={data!.map((v) => ({ value: v.id, label: v.plate }))} />}</ActionForm>
         <ActionForm action={answerChoice} button="Recusar serviço" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="false" /></ActionForm>

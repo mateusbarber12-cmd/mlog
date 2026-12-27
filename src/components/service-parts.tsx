@@ -1,16 +1,18 @@
+import type { LoadTerms } from "@/lib/load-terms";
+import { LoadTags } from "./load-terms";
 import Link from "next/link";
 import { dateTime, money } from "@/lib/format";
 import { serviceStatus, statusLabel } from "@/lib/service-status";
 import { createClient } from "@/lib/supabase/server";
 
-export type ServiceCard = { id: string; code: number; status: string; late: boolean; modality: string; kind: string; unit: "per_day" | "per_service" | "per_stop"; company: string; origin: string; origin_city: string; destination: string | null; destination_city: string | null; starts_at: string; due_at: string; vehicle_type: string | null; cnh: string | null; weight_kg: number | null; volume_m3: number | null; unit_price_cents: number; units: number; value_cents: number; notes: string | null; stops: number | null; areas: string | null; professional?: string | null; application?: string | null };
+export type ServiceCard = { id: string; code: number; status: string; late: boolean; modality: string; kind: string; unit: "per_day" | "per_service" | "per_stop"; company: string; origin: string; origin_city: string; destination: string | null; destination_city: string | null; starts_at: string; due_at: string; vehicle_type: string | null; cnh: string | null; weight_kg: number | null; volume_m3: number | null; unit_price_cents: number; units: number; value_cents: number; notes: string | null; stops: number | null; areas: string | null; professional?: string | null; application?: string | null } & LoadTerms;
 export const route = (s: Pick<ServiceCard, "origin_city" | "destination_city">) => (s.destination_city && s.destination_city !== s.origin_city ? `${s.origin_city} para ${s.destination_city}` : s.origin_city);
 export const priceText = (s: Pick<ServiceCard, "unit" | "units" | "unit_price_cents" | "kind">) => (s.unit === "per_day" ? `${s.units} ${s.units === 1 ? "diária" : "diárias"} de ${money(s.unit_price_cents)}` : s.unit === "per_stop" ? `${s.units} ${s.units === 1 ? "entrega" : "entregas"} de ${money(s.unit_price_cents)}` : s.kind === "freight" ? "Valor da carga" : "Valor da viagem");
 export const stopsText = (s: Pick<ServiceCard, "stops" | "unit">) => (s.stops ? `${s.stops} ${s.stops === 1 ? "parada" : "paradas"}${s.unit === "per_day" ? " por dia" : ""}` : "");
 /** Resumo de uma oferta: função, trajeto e valor. */
 export function OfferSummary({ service: s, heading }: { service: ServiceCard; heading?: boolean }) {
   const Title = heading ? "h2" : "span";
-  return <><span className="inline-block self-start rounded-full bg-peach px-3 py-1 text-sm font-medium text-brand-dark">{s.modality}</span><Title className="mt-3 block text-xl font-semibold">{route(s)}</Title><span className="mt-2 block text-2xl font-semibold tabular-nums">{money(s.value_cents)}</span><span className="block text-muted">{priceText(s)}{!heading && `, ${dateTime(s.starts_at)}`}</span>{!heading && s.stops && <span className="mt-1 block break-words">{stopsText(s)}: {s.areas}</span>}</>;
+  return <><span className="flex flex-wrap gap-2"><span className="inline-block rounded-full bg-peach px-3 py-1 text-sm font-medium text-brand-dark">{s.modality}</span><LoadTags service={s} /></span><Title className="mt-3 block text-xl font-semibold">{route(s)}</Title><span className="mt-2 block text-2xl font-semibold tabular-nums">{money(s.value_cents)}</span><span className="block text-muted">{priceText(s)}{!heading && `, ${dateTime(s.starts_at)}`}</span>{!heading && s.stops && <span className="mt-1 block break-words">{stopsText(s)}{s.distance_km ? `, ${s.distance_km.toLocaleString("pt-BR")} km${s.unit === "per_day" ? " por dia" : ""}` : ""}: {s.areas}</span>}</>;
 }
 const stages: [string, string, string][] = [["awaiting_pickup", "Aceito", "Aceito"], ["in_progress", "Em viagem", "Em serviço"], ["delivered", "Entregue", "Concluído"], ["awaiting_payment", "Confirmado", "Confirmado"], ["paid", "Pago", "Pago"]];
 /** Mostra em que etapa o serviço está, depois do aceite. */

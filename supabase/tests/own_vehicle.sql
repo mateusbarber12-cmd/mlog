@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(33);
+select plan(40);
 grant usage on schema extensions to authenticated;
 set local session_replication_role = replica;
 truncate companies, professionals, services, vehicles, contract_versions, minimum_rates cascade;
@@ -23,7 +23,7 @@ create temp table ref as select (select id from regions where city = 'Salvador')
 create temp table ids (n int, id uuid); grant all on ids to authenticated;
 create function pg_temp.d(extra jsonb default '{}') returns jsonb language sql as $$
   select jsonb_build_object('company_id', 'a0000000-0000-0000-0000-000000000000', 'modality_id', (select id from public.service_modalities where name = 'Veículo com motorista por carga'), 'origin', 'Rua Teste, 1', 'origin_region_id', reg,
-    'destination_region_id', reg, 'starts_at', now() + interval '2 hours', 'due_at', now() + interval '10 hours', 'vehicle_type_id', bongo, 'unit_price_cents', 30000, 'units', 1, 'stops', 8, 'areas', 'Cabula, Pernambués') || extra from ref $$;
+    'destination_region_id', reg, 'starts_at', now() + interval '2 hours', 'due_at', now() + interval '10 hours', 'vehicle_type_id', bongo, 'unit_price_cents', 30000, 'units', 1, 'distance_km', 30, 'fuel', 'driver', 'toll', 'none', 'unloading', 'recipient', 'stops', 8, 'areas', 'Cabula, Pernambués') || extra from ref $$;
 set local role authenticated;
 select pg_temp.login(1); select record_deposit('a0000000-0000-0000-0000-000000000000', 500000, current_date, 'teste', gen_random_uuid());
 select pg_temp.login(3);
@@ -64,7 +64,7 @@ create function pg_temp.c(extra jsonb default '{}') returns jsonb language sql a
 select is((quote_loads('a0000000-0000-0000-0000-000000000000', (pg_temp.d() ->> 'modality_id')::bigint, (select bongo from ref), (select reg from ref), 1, '{20000,30000}') ->> 'total_cents')::int, 55000, 'soma as cargas com a taxa');
 select throws_ok($$ select publish_loads(pg_temp.c(), '[{"stops":3,"areas":"Brotas","unit_price_cents":10000},{"stops":0,"areas":"Barra","unit_price_cents":10000}]') $$, 'P0001', 'invalid_stops', 'uma carga errada');
 select is((select count(*)::int from services), (select n from n0), 'não publica nenhuma quando uma falha');
-select is(cardinality(publish_loads(pg_temp.c(), (select jsonb_agg(jsonb_build_object('stops', i, 'areas', 'Bairro ' || i, 'unit_price_cents', 10000)) from generate_series(1, 5) i))), 5, 'publica cinco cargas');
+select is(cardinality(publish_loads(pg_temp.c(), (select jsonb_agg(jsonb_build_object('distance_km', 30, 'fuel', 'driver', 'toll', 'none', 'unloading', 'recipient', 'stops', i, 'areas', 'Bairro ' || i, 'unit_price_cents', 10000)) from generate_series(1, 5) i))), 5, 'publica cinco cargas');
 select throws_ok($$ select publish_loads(pg_temp.c(), '[]') $$, 'P0001', 'invalid_loads', 'exige ao menos uma');
 select pg_temp.login(3);
 select throws_ok($$ select publish_loads(pg_temp.c(), '[{"stops":3,"areas":"Brotas","unit_price_cents":10000}]') $$, '42501', null, 'motorista não publica pela empresa');
@@ -78,5 +78,16 @@ select throws_ok($$ select quote_loads('a0000000-0000-0000-0000-000000000000', (
 select throws_ok($$ select quote_loads('a0000000-0000-0000-0000-000000000000', (select m from stp), (select bongo from ref), (select reg from ref), 1, '{1500}', '{0}') $$, 'P0001', 'invalid_stops', 'e pelo menos uma parada');
 reset role;
 select is(private.month_units('a0000000-0000-0000-0000-000000000000') - (select before from stp), 1, 'no volume do mês conta como uma carga');
+-- Combinado da carga
+select pg_temp.login(2);
+set local role authenticated;
+select throws_ok($$ select publish_service(pg_temp.d('{"distance_km":""}')) $$, 'P0001', 'invalid_distance', 'exige o KM');
+select throws_ok($$ select publish_service(pg_temp.d('{"fuel":""}')) $$, 'P0001', 'missing_terms', 'exige dizer quem paga o combustível');
+select throws_ok($$ select publish_service(pg_temp.d('{"toll":"driver"}')) $$, 'P0001', 'missing_terms', 'pedágio não pode ir para o motorista');
+select throws_ok($$ select publish_service(pg_temp.d('{"appointment":"8"}')) $$, 'P0001', 'invalid_appointment', 'agendamento precisa dos horários');
+select lives_ok($$ insert into ids select 91, publish_service(pg_temp.d('{"dedicated":true,"appointment":"1ª parada: 8h","distance_km":45}')) $$, 'publica dedicada com agendamento');
+select is((select array[x ->> 'dedicated', x ->> 'appointment', x ->> 'distance_km', x ->> 'fuel'] from service_view((select id from ids where n = 91)) x), array['true', '1ª parada: 8h', '45', 'driver'], 'e o combinado aparece no serviço');
+reset role;
+select ok((select private.offer_line(s) like '%45 km, dedicada, com agendamento%' from services s where id = (select id from ids where n = 91)), 'e na notificação');
 select * from finish();
 rollback;

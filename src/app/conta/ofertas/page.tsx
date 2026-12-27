@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin, Route, Truck, Weight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { TermList } from "@/components/load-terms";
 import { OfferSummary, stopsText, type ServiceCard } from "@/components/service-parts";
 import { dateTime } from "@/lib/format";
 import { answerOffer } from "@/lib/service-actions";
@@ -35,6 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
               {s.vehicle_type && <Line icon={Truck} label="Veículo">{s.vehicle_type}</Line>}
               {s.weight_kg && <Line icon={Weight} label="Peso">{Number(s.weight_kg).toLocaleString("pt-BR")} kg</Line>}
             </dl>
+            <TermList service={s} />
             {s.notes && <p className="mt-3 whitespace-pre-line break-words">{s.notes}</p>}
             <p className="mt-3 text-sm text-muted">Empresa: {s.company}</p>
             <div className="mt-auto pt-1 [&_button]:w-full">
