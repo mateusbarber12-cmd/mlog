@@ -1110,7 +1110,7 @@ test("administrador cria contas de teste e a oferta avisa na hora", async ({ bro
   await page.getByLabel(/Valor de cada diária/).fill("120");
   await page.getByLabel("O que será feito").fill("Teste de aviso");
   await page.getByLabel("Calça comprida").check();
-  await page.getByLabel("Colete refletivo").check();
+  await expect(page.getByText("Sapato fechado e colete refletivo: sempre obrigatórios")).toBeVisible();
   await page.getByLabel("Outra exigência (opcional)").fill("Crachá na portaria");
   await page.getByRole("button", { name: "Publicar serviço" }).click();
   await expect(page.getByText("Aguardando contratação")).toBeVisible();
@@ -1119,7 +1119,7 @@ test("administrador cria contas de teste e a oferta avisa na hora", async ({ bro
   await expect(phone.getByText(/Ajudante por diária em Barreiras/).first()).toBeVisible();
   await noOverflow(phone);
   await phone.getByRole("link", { name: /para você/ }).first().click();
-  await expect(phone.getByRole("listitem").filter({ hasText: place }).getByText("Calça comprida, Colete refletivo")).toBeVisible();
+  await expect(phone.getByRole("listitem").filter({ hasText: place }).getByText("Calça comprida, Sapato fechado, Colete refletivo")).toBeVisible();
   await expect(phone.getByText("Crachá na portaria").first()).toBeVisible();
   await phone.getByRole("listitem").filter({ hasText: place }).getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await expect(phone.getByText("Você se candidatou").first()).toBeVisible();

@@ -7,13 +7,15 @@ export const tollOptions = { none: "Não há pedágio no trajeto", company: "Emp
 export const unloadingOptions = { recipient: "Cliente que recebe", company: "Ajudante da empresa", driver: "Motorista" } as const;
 /** Vestimenta e equipamentos. As chaves são as mesmas conferidas no banco. */
 export const dressOptions = { trousers: "Calça comprida", closed_shoes: "Sapato fechado", boots: "Botina de segurança", vest: "Colete refletivo", helmet: "Capacete", gloves: "Luvas" } as const;
+/** Exigidos em todo serviço. O banco acrescenta estes itens ao publicar. */
+export const baseDress = ["closed_shoes", "vest"];
 export type LoadTerms = { dress: (keyof typeof dressOptions)[] | null; dress_note: string | null; distance_km: number | null; dedicated: boolean; appointment: string | null; fuel: keyof typeof fuelOptions | null; toll: keyof typeof tollOptions | null; unloading: keyof typeof unloadingOptions | null };
 
 type Priced = LoadTerms & { unit: string; unit_price_cents: number; value_cents: number };
 /** Linhas para a oferta, o convite e o detalhe. Vazio nas cargas publicadas antes deste recurso. */
 export function termRows(s: Priced): [string, string][] {
   const dress = Object.entries(dressOptions).filter(([k]) => s.dress?.includes(k as keyof typeof dressOptions)).map(([, v]) => v).join(", ");
-  const wear: [string, string][] = dress || s.dress_note ? [["Vestimenta exigida", [dress, s.dress_note].filter(Boolean).join("\n")]] : [];
+  const wear: [string, string][] = dress || s.dress_note ? [["Vestimenta obrigatória", [dress, s.dress_note].filter(Boolean).join("\n")]] : [];
   if (!s.distance_km) return wear;
   const daily = s.unit === "per_day", km = `${s.distance_km.toLocaleString("pt-BR")} km${daily ? " por dia" : ""}, cerca de ${money(Math.round((daily ? s.unit_price_cents : s.value_cents) / s.distance_km))} por km`;
   return [...wear, ["Distância estimada", km], ...(s.dedicated ? [["Carga dedicada", "Veículo só para esta carga"]] as [string, string][] : []), ["Agendamento", s.appointment ?? "Sem hora marcada"],
