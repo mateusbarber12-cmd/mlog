@@ -27,6 +27,7 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 5.4. Respeitar os limites legais de jornada, de direção e de descanso.
 5.5. Quando o veículo for dela, pagar combustível, pedágio, estacionamento e outras despesas do serviço, salvo se a publicação disser o contrário. Na carga com veículo do Profissional, o valor é fechado pela carga realizada e já inclui combustível, ajudante e descarga. O pedágio segue a lei do vale-pedágio.
 5.6. Conferir o comprovante e confirmar ou contestar o serviço em até 72 horas depois da entrega, ou no prazo mostrado na página do serviço. Sem resposta, e havendo comprovante, o serviço é confirmado automaticamente depois de um aviso.
+5.7. Informar na publicação a vestimenta e os equipamentos exigidos além do sapato fechado e do colete refletivo, que são obrigatórios em todo serviço.
 
 6. OBRIGAÇÕES DA MLOG
 6.1. Conferir os documentos do Profissional no cadastro e suspender quem descumprir as regras.
@@ -108,6 +109,7 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 6.2. O motorista respeita as leis de trânsito, os limites de direção e o descanso obrigatório. Ninguém pode exigir o contrário.
 6.3. O Profissional pode parar o serviço se houver risco grave, carga proibida ou ordem ilegal, e deve avisar a Contratante e a Mlog.
 6.4. Problemas, acidentes e atrasos devem ser registrados na plataforma assim que possível, com fotos e documentos.
+6.5. O Profissional usa sapato fechado e colete refletivo em todo serviço, além da vestimenta e dos equipamentos informados na oferta que aceitou.
 
 7. VEÍCULO, CARGA E DESPESAS
 7.1. Quando o veículo for da Contratante, o Profissional confere o estado dele na retirada e na devolução e usa somente para o serviço.
