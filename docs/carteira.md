@@ -76,12 +76,25 @@ Migrações `20261228000100_wallet_kind.sql` e `20261228000200_wallet.sql`.
 
 Comandos: `npm run test:db`, `npm run test:race` e `npx playwright test`.
 
-## Para ligar um parceiro
+## Asaas, ambiente de teste
 
-1. Contratar instituição autorizada que ofereça saldo em nome das empresas, Pix de entrada, Pix de saída para terceiros, devolução, webhook assinado e consulta de saldo. Perguntar também sobre pagamento eletrônico de frete e CIOT.
-2. Implementar o contrato `FinancialPartner` em `src/lib/partner` e a rotina que envia as operações com situação `pending`. **Essa rotina ainda não existe**, porque depende da API escolhida.
-3. Criar a mesma chave em dois lugares: `PARTNER_WEBHOOK_KEY` na Vercel e `partner_webhook_key` no Vault do Supabase. O endereço do webhook é `/api/parceiro/webhook`.
-4. Validar no ambiente de homologação do parceiro e só então preencher `payment_settings.provider`, por migração.
+Só contas de teste usam. O código recusa chave de produção e contas reais seguem bloqueadas.
+
+1. O pedido entra na fila (`partner_operations`). O site envia na hora ou pela rotina `mlog-parceiro`, a cada minuto.
+2. Depósito vira cobrança Pix com QR Code. Pagamento e reembolso viram transferência para uma chave Pix fictícia do Banco Central. Nenhum dado de cadastro é enviado.
+3. O resultado chega por aviso (`/api/parceiro/webhook`) ou pela consulta da rotina. Nos dois casos, valor e situação são lidos de novo no Asaas. Repetição é ignorada.
+4. Se o Asaas não responder, a próxima tentativa procura o pedido antes de criar outro.
+
+Configuração: `ASAAS_API_KEY` e `PARTNER_WEBHOOK_KEY` na Vercel; `partner_webhook_key` (a mesma chave) e `partner_url` (`https://…/api/parceiro/enviar`) no Vault. Ligar em **Financeiro, Parceiro, Contas de teste**.
+
+O Asaas desconta a tarifa do Pix do saldo. Por isso, a conferência de saldo mostra essa diferença.
+A transferência pode ficar aguardando autorização no painel do Asaas, conforme a configuração de segurança da conta.
+
+## Para operar com dinheiro real
+
+1. Aprovação do Asaas para o modelo, do advogado e do contador.
+2. Aceitar a chave de produção, enviar o CNPJ da empresa e a chave Pix verdadeira do profissional, e tratar a escolha da conta pelo TAC.
+3. Testar com um valor pequeno e só então preencher `payment_settings.provider`, por migração.
 
 Antes da integração existe o **registro manual**, desligado. Ele serve para a equipe registrar o que um parceiro já contratado confirmou. Não use com conta comum da Mlog.
 

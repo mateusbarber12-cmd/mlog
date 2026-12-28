@@ -44,7 +44,7 @@ export function AddCredit({ min, max, initial, start, test }: { test?: boolean; 
   );
 }
 
-export function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text, label = "Copiar dados" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
-  return <button type="button" className="btn-line" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); } catch { setDone(false); } }}>{done ? "Copiado" : "Copiar dados"}</button>;
+  return <button type="button" className="btn-line" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); } catch { setDone(false); } }}>{done ? "Copiado" : label}</button>;
 }

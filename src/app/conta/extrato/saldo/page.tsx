@@ -1,6 +1,6 @@
 import { ActionForm } from "@/components/action-form";
 import { AddCredit, CopyButton } from "@/components/credit-form";
-import { Blocked, loadWallet, Simulator, WalletHead } from "@/components/wallet";
+import { Blocked, loadWallet, PixCharge, Simulator, WalletHead } from "@/components/wallet";
 import { creditStatus, type CreditRequest } from "@/lib/credit";
 import { dateTime, day, money, today } from "@/lib/format";
 import { cancelCredit } from "@/lib/panel-actions";
@@ -13,7 +13,7 @@ const plus = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86
 export default async function Page({ searchParams }: { searchParams: Promise<{ adicionar?: string }> }) {
   const { companyId } = await requireMember("company"), db = await createClient();
   const [w, company, list, query, bills] = await Promise.all([loadWallet(companyId!), db.from("companies").select("status").eq("id", companyId!).single(),
-    db.from("credit_requests").select("*, partner_operations(id, code, kind, environment, status)").eq("company_id", companyId!).order("created_at", { ascending: false }).limit(50), searchParams,
+    db.from("credit_requests").select("*, partner_operations(id, code, kind, environment, status, provider, pix_code, last_error)").eq("company_id", companyId!).order("created_at", { ascending: false }).limit(50), searchParams,
     db.from("client_invoices").select("id, number, amount_cents, created_at").eq("company_id", companyId!).is("replaced_at", null).order("created_at", { ascending: false }).limit(100)]);
   for (const x of [company, list, bills]) if (x.error) throw x.error;
   const rows = list.data as (CreditRequest & { partner_operations: Operation | null })[], now = today();
@@ -30,6 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
               <span className={`rounded-full px-3 py-1 text-sm font-semibold ${creditStatus[r.status][1]}`}>{creditStatus[r.status][0]}</span></div>
             {r.status === "waiting_payment" && r.instructions && <div className="mt-4 rounded-2xl bg-[#eef4f9] p-5"><p className="font-semibold">Como pagar</p><p className="mt-2 whitespace-pre-wrap break-words">{r.instructions}</p><div className="mt-4 flex flex-wrap items-center gap-4"><CopyButton text={r.instructions} /><p className="text-sm text-muted">Antes de pagar, confira se o recebedor é o parceiro financeiro da Mlog.</p></div></div>}
             {r.partner_operations && <Simulator op={r.partner_operations} />}
+            {r.partner_operations && r.status === "waiting_payment" && <PixCharge op={r.partner_operations} />}
             {r.cancel_reason && <p className="mt-3">Motivo: {r.cancel_reason}</p>}
             {(r.status === "open" || r.status === "waiting_payment") && <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center text-muted underline underline-offset-4">Cancelar pedido</summary><ActionForm action={cancelCredit} button="Confirmar cancelamento" tone="btn-line" className="hidden"><input type="hidden" name="id" value={r.id} /></ActionForm></details>}
           </li>

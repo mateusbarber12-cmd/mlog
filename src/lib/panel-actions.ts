@@ -5,6 +5,7 @@ import { requireStaff } from "./auth";
 import { drafts } from "./contract-draft";
 import { dbError } from "./db-errors";
 import { firstError, moneyField, type FormState } from "./parse";
+import { syncPartner } from "./partner";
 import { createClient } from "./supabase/server";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -21,7 +22,11 @@ export async function saveContact(_: FormState, f: FormData) {
 }
 export async function requestCredit(_: FormState, f: FormData): Promise<FormState> {
   const p = z.object({ amount, due_on: z.iso.date("Informe a data.") }).safeParse({ amount: text(f, "amount"), due_on: text(f, "due_on") });
-  return p.success ? run("request_credit", { p_amount_cents: p.data.amount, p_due_on: p.data.due_on }, "Pedido enviado.") : { error: firstError(p.error) };
+  if (!p.success) return { error: firstError(p.error) };
+  const r = await run("request_credit", { p_amount_cents: p.data.amount, p_due_on: p.data.due_on }, "Pedido enviado.");
+  // O pedido já está salvo. Se o parceiro demorar, a rotina de um minuto tenta de novo.
+  if (r?.ok) await syncPartner().catch((e) => console.error("parceiro", (e as Error).message));
+  return r;
 }
 export async function cancelCredit(_: FormState, f: FormData) { return run("cancel_credit_request", { p_id: text(f, "id"), p_reason: text(f, "reason") || null }, ""); }
 export async function sendInstructions(_: FormState, f: FormData) {

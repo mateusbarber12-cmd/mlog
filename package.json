@@ -15,8 +15,7 @@
     "test:e2e": "playwright test --trace off",
     "admin:invite": "node --env-file=.env.local scripts/invite-staff.mjs",
     "backup": "node --env-file=.env.backup scripts/run.mjs backup.sh",
-    "restore": "node --env-file=.env.backup scripts/run.mjs restore.sh",
-    "prebuild": "node scripts/asaas-teste.mjs"
+    "restore": "node --env-file=.env.backup scripts/run.mjs restore.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

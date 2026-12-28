@@ -1,19 +1,23 @@
-import { createHmac } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
-import { partner } from "@/lib/partner";
+import { applyOutcome, validToken } from "@/lib/partner";
+import { asaasReady, outcomeOf } from "@/lib/partner/asaas";
 
-/** Avisos do parceiro financeiro. Fica fechado enquanto não houver parceiro e chave configurados. */
+/** Avisos do Asaas. O aviso só diz o que conferir: valor e situação são lidos de novo direto no Asaas. */
 export async function POST(request: Request) {
-  const p = partner(), key = process.env.PARTNER_WEBHOOK_KEY;
-  if (!p || !key) return Response.json({ error: "Nenhum parceiro financeiro configurado." }, { status: 503 });
+  if (!asaasReady()) return Response.json({ error: "Nenhum parceiro financeiro configurado." }, { status: 503 });
+  if (!validToken(request.headers.get("asaas-access-token"))) return Response.json({ error: "Não autorizado." }, { status: 401 });
   const raw = await request.text();
   if (raw.length > 100_000) return Response.json({ error: "Aviso muito grande." }, { status: 413 });
-  const event = await p.readWebhook(raw, request.headers);
-  if (!event) return Response.json({ error: "Assinatura inválida." }, { status: 401 });
-  const body = JSON.stringify({ ...event, provider: p.name, sent_at: new Date().toISOString() });
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
-  const { error } = await db.rpc("receive_partner_event", { p_body: body, p_signature: createHmac("sha256", key).update(body).digest("hex") });
-  // Com erro 500 o parceiro envia de novo. O aviso repetido não gera lançamento duplicado.
-  if (error) { console.error("webhook parceiro", error.code); return Response.json({ error: "Tente de novo." }, { status: 500 }); }
-  return Response.json({ ok: true });
+  let body: { payment?: { id?: string }; transfer?: { id?: string } };
+  try { body = JSON.parse(raw); } catch { return Response.json({ error: "Aviso inválido." }, { status: 400 }); }
+  const kind = body?.payment?.id ? "payment" : "transfer", id = body?.payment?.id ?? body?.transfer?.id;
+  if (typeof id !== "string") return Response.json({ ok: true });
+  try {
+    const result = await outcomeOf(kind, id);
+    if (result) await applyOutcome(result);
+    return Response.json({ ok: true });
+  } catch (e) {
+    // Com erro 500 o Asaas envia de novo. O aviso repetido não gera lançamento duplicado.
+    console.error("webhook parceiro", (e as Error).message);
+    return Response.json({ error: "Tente de novo." }, { status: 500 });
+  }
 }

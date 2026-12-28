@@ -1,0 +1,63 @@
+-- Asaas de teste: fila, assinatura, repetição, recusa, nova tentativa e separação das contas reais.
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+select plan(27);
+grant usage on schema extensions to anon, authenticated;
+update partner_operations set status = 'cancelled' where status in ('pending', 'processing'); -- sobras locais
+update payment_settings set partner_name = null, manual_enabled = false, provider = null, test_provider = null;
+delete from vault.secrets where name = 'partner_webhook_key';
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'pa@teste.local'), ('00000000-0000-0000-0000-0000000000a2', 'pb@teste.local'), ('00000000-0000-0000-0000-0000000000a3', 'pc@teste.local'), ('00000000-0000-0000-0000-0000000000a4', 'pd@teste.local');
+insert into staff_roles values ('00000000-0000-0000-0000-0000000000a1', 'admin'), ('00000000-0000-0000-0000-0000000000a4', 'finance');
+insert into companies (id, legal_name, cnpj, status, is_test) values ('a1000000-0000-0000-0000-000000000000', 'Teste', 'TESTE900000001', 'approved', true), ('a2000000-0000-0000-0000-000000000000', 'Real', '11444777000161', 'approved', false);
+insert into company_members (company_id, user_id) values ('a1000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a2'), ('a2000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a3');
+create function pg_temp.login(i text) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
+create function pg_temp.body(b jsonb, at timestamptz default now()) returns text language sql as $$ select (jsonb_build_object('provider', 'asaas-teste', 'sent_at', at) || b)::text $$;
+create function pg_temp.sig(b text) returns text language sql as $$ select encode(extensions.hmac(b, 'chave-de-teste', 'sha256'), 'hex') $$;
+create function pg_temp.ask(f text, b jsonb) returns text language plpgsql as $$ declare t text := pg_temp.body(b); r text; begin execute format('select public.%I($1, $2)::text', f) into r using t, pg_temp.sig(t); return r; end $$;
+create temp table op (id uuid); grant all on op to anon, authenticated;
+
+set local role authenticated; select pg_temp.login('a1');
+select throws_ok($$ select set_test_partner(true) $$, 'P0001', 'partner_missing', 'sem a chave de assinatura não liga');
+reset role; select vault.create_secret('chave-de-teste', 'partner_webhook_key');
+set local role authenticated; select pg_temp.login('a4');
+select throws_ok($$ select set_test_partner(true) $$, '42501', null, 'só o administrador liga');
+select pg_temp.login('a1'); select lives_ok($$ select set_test_partner(true) $$, 'administrador liga o ambiente de teste');
+select pg_temp.login('a3'); select throws_ok($$ select request_credit(30000, current_date + 1) $$, 'P0001', 'partner_missing', 'empresa real continua bloqueada');
+select pg_temp.login('a2'); select lives_ok($$ select request_credit(30000, current_date + 1) $$, 'empresa de teste pede depósito');
+insert into op select id from partner_operations where company_id = 'a1000000-0000-0000-0000-000000000000';
+select is((select provider || ' ' || status from partner_operations where id = (select id from op)), 'asaas-teste pending', 'vai para a fila do Asaas de teste');
+select throws_ok($$ select simulate_partner((select id from op), 'succeeded') $$, 'P0001', 'invalid_stage', 'o simulador não confirma o que está no Asaas');
+select throws_ok($$ select claim_partner_operations('{}', 'x') $$, '42501', null, 'usuário não lê a fila');
+
+set local role anon; select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select throws_ok($$ select claim_partner_operations(pg_temp.body('{}'), 'errada') $$, '42501', null, 'assinatura errada não lê a fila');
+select throws_ok($$ select claim_partner_operations(pg_temp.body('{}'), null) $$, '42501', null, 'sem assinatura também não');
+select throws_ok($$ select claim_partner_operations(b, pg_temp.sig(b)) from pg_temp.body('{}', now() - interval '1 hour') b $$, '42501', null, 'pedido antigo não vale');
+select is(pg_temp.ask('claim_partner_operations', '{}')::jsonb #>> '{send,0,amount_cents}', '30000', 'o servidor recebe o que enviar');
+select is(jsonb_array_length(pg_temp.ask('claim_partner_operations', '{}')::jsonb -> 'send'), 0, 'dois servidores não enviam o mesmo pedido');
+reset role; update partner_operations set sending_at = now() - interval '3 minutes' where id = (select id from op); set local role anon;
+select is(pg_temp.ask('claim_partner_operations', '{}')::jsonb #>> '{send,0,retry}', 'true', 'sem resposta, volta à fila avisando que pode já existir');
+select lives_ok($$ select pg_temp.ask('partner_operation_sent', jsonb_build_object('operation_id', (select id from op), 'attempt', 1, 'ref', 'pay_1', 'pix_code', '000201')) $$, 'guarda a cobrança e o Pix');
+select is(pg_temp.ask('claim_partner_operations', '{}')::jsonb #>> '{check,0,ref}', 'pay_1', 'passa a ser conferida');
+select is(pg_temp.ask('partner_operation_refused', jsonb_build_object('operation_id', (select id from op), 'attempt', 1, 'event_id', 'r1', 'amount_cents', 30000, 'detail', 'x')), 'ignored', 'recusa fora de hora é ignorada');
+select is(pg_temp.ask('receive_partner_event', jsonb_build_object('operation_id', (select id from op), 'event_id', 'pay_0:failed', 'outcome', 'failed', 'amount_cents', 30000, 'external_id', 'pay_0')), 'ignored', 'falha de outra cobrança não derruba a atual');
+select is(pg_temp.ask('receive_partner_event', jsonb_build_object('operation_id', (select id from op), 'event_id', 'pay_1:succeeded', 'outcome', 'succeeded', 'amount_cents', 30000, 'external_id', 'pay_1')), 'processed', 'pagamento confirmado');
+select is(pg_temp.ask('receive_partner_event', jsonb_build_object('operation_id', (select id from op), 'event_id', 'pay_1:succeeded', 'outcome', 'succeeded', 'amount_cents', 30000, 'external_id', 'pay_1')), 'duplicate', 'aviso repetido não credita de novo');
+set local role authenticated; select pg_temp.login('a2');
+select is((wallet('a1000000-0000-0000-0000-000000000000') ->> 'available')::bigint, 30000::bigint, 'saldo entra uma vez');
+select is((select status::text from credit_requests where company_id = 'a1000000-0000-0000-0000-000000000000'), 'paid', 'pedido fica pago');
+-- Recusa antes de criar e nova tentativa
+select lives_ok($$ select request_credit(500, current_date + 1) $$, 'novo pedido');
+delete from op; insert into op select id from partner_operations where amount_cents = 500 and company_id = 'a1000000-0000-0000-0000-000000000000';
+set local role anon;
+select is(pg_temp.ask('partner_operation_refused', jsonb_build_object('operation_id', (select id from op), 'attempt', 1, 'event_id', 'r2', 'amount_cents', 500, 'detail', 'Valor mínimo')), 'processed', 'recusa do Asaas encerra o pedido');
+reset role;
+select is((select last_error from partner_operations where id = (select id from op)), 'Valor mínimo', 'com o motivo');
+update partner_operations set status = 'processing' where id = (select id from op);
+select is((select status || coalesce(partner_ref, '') from partner_operations where id = (select id from op)), 'pending', 'nova tentativa volta para a fila sem referência antiga');
+update payment_settings set test_provider = null;
+set local role authenticated; select pg_temp.login('a2'); select request_credit(700, current_date + 1);
+select is((select provider || ' ' || status from partner_operations where amount_cents = 700 and company_id = 'a1000000-0000-0000-0000-000000000000'), 'simulador processing', 'desligado, volta ao simulador');
+select * from finish();
+rollback;

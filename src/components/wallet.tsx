@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ActionForm } from "./action-form";
+import QRCode from "qrcode";
+import { CopyButton } from "./credit-form";
 import { Input } from "./fields";
 import { money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { simulate } from "@/lib/wallet-actions";
+import { payTestPix, simulate } from "@/lib/wallet-actions";
 import { operationStatus, type Operation, type Wallet } from "@/lib/wallet";
 import { FinanceTabs } from "@/app/conta/extrato/tabs";
 
@@ -36,8 +38,8 @@ export const Blocked = ({ staff }: { staff?: boolean }) => <div role="note" clas
 
 const send = (id: string, outcome: string) => <><input type="hidden" name="id" value={id} /><input type="hidden" name="outcome" value={outcome} /></>;
 /** Botões do simulador. Só aparecem em operações de contas de teste. */
-export function Simulator({ op, staff }: { op: Pick<Operation, "id" | "code" | "status" | "environment"> & { kind?: string }; staff?: boolean }) {
-  if (op.environment !== "simulation" || (op.status !== "processing" && !(staff && op.status === "succeeded" && op.kind !== "deposit"))) return null;
+export function Simulator({ op, staff }: { op: Pick<Operation, "id" | "code" | "status" | "environment" | "provider"> & { kind?: string }; staff?: boolean }) {
+  if (op.environment !== "simulation" || op.provider !== "simulador" || (op.status !== "processing" && !(staff && op.status === "succeeded" && op.kind !== "deposit"))) return null;
   return (
     <div className="mt-4 rounded-2xl border-2 border-dashed border-[#0c2a46]/40 p-4">
       <p className="font-semibold">Simulador <span className="font-normal text-muted">(operação nº {op.code}, sem dinheiro real)</span></p>
@@ -47,6 +49,23 @@ export function Simulator({ op, staff }: { op: Pick<Operation, "id" | "code" | "
         {staff && op.status === "succeeded" && <ActionForm action={simulate} button="Simular devolução do banco" tone="btn-line" className="hidden">{send(op.id, "returned")}</ActionForm>}
       </div>
       {staff && op.status === "processing" && <Reveal label="Simular valor diferente do pedido"><ActionForm action={simulate} button="Enviar aviso com este valor" tone="btn-line" className="max-w-xs">{send(op.id, "succeeded")}<Input id={`dif-${op.id}`} name="amount" label="Valor do aviso (R$)" inputMode="decimal" required /></ActionForm></Reveal>}
+    </div>
+  );
+}
+/** Pix do depósito no ambiente de teste do Asaas. */
+export async function PixCharge({ op }: { op: Pick<Operation, "id" | "provider" | "status" | "pix_code"> }) {
+  if (op.provider !== "asaas-teste" || (op.status !== "pending" && op.status !== "processing")) return null;
+  if (!op.pix_code) return <p role="status" className="mt-4 rounded-2xl bg-[#eef4f9] p-5">Preparando o Pix. Atualize a página em um minuto.</p>;
+  const qr = await QRCode.toDataURL(op.pix_code, { margin: 1, width: 360 });
+  return (
+    <div className="mt-4 rounded-2xl border-2 border-dashed border-[#0c2a46]/40 bg-[#eef4f9] p-5">
+      <p className="font-semibold">Pix de teste do Asaas <span className="font-normal text-muted">(não pague com o seu banco)</span></p>
+      <div className="mt-4 flex flex-wrap items-center gap-5">
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagem gerada na hora, dentro da página */}
+        <img src={qr} alt="QR Code do Pix de teste" width={168} height={168} className="rounded-xl bg-white" />
+        <div className="min-w-0 flex-1 basis-60"><p className="text-sm text-muted">Pix copia e cola</p><p className="mt-1 line-clamp-3 break-all select-all">{op.pix_code}</p><div className="mt-3"><CopyButton text={op.pix_code} label="Copiar Pix" /></div></div>
+      </div>
+      <ActionForm action={payTestPix} button="Pagar com dinheiro de teste" className="hidden"><input type="hidden" name="id" value={op.id} /></ActionForm>
     </div>
   );
 }

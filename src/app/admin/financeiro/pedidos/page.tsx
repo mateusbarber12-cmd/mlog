@@ -13,7 +13,7 @@ type Row = CreditRequest & { partner_operations: Operation | null; companies: { 
 export default async function Page({ searchParams }: { searchParams: Promise<{ situacao?: string }> }) {
   const all = (await searchParams).situacao === "todos";
   const db = await createClient();
-  let q = db.from("credit_requests").select("*, companies(legal_name, trade_name), partner_operations(id, code, kind, environment, status)").order("created_at", { ascending: !all }).limit(100);
+  let q = db.from("credit_requests").select("*, companies(legal_name, trade_name), partner_operations(id, code, kind, environment, status, provider)").order("created_at", { ascending: !all }).limit(100);
   if (!all) q = q.in("status", ["open", "waiting_payment"]);
   // O último texto enviado já vem preenchido, para a equipe só conferir.
   const [{ data, error }, last] = await Promise.all([q, db.from("credit_requests").select("instructions").not("instructions", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle()]);

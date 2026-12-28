@@ -14,7 +14,7 @@ const open = ["requested", "under_review", "approved", "processing"];
 export default async function Page({ searchParams }: { searchParams: Promise<{ situacao?: string }> }) {
   const { roles } = await requireStaff("admin", "finance");
   const all = (await searchParams).situacao === "todos";
-  let q = (await createClient()).from("refund_requests").select("*, refund_history(status, note, changed_at), companies(legal_name, trade_name, is_test), company_accounts(id, company_id, holder_name, pix_type, masked, status, review_note), partner_operations(id, code, kind, environment, status, last_error)").order("created_at", { ascending: !all }).order("id", { referencedTable: "refund_history" }).limit(100);
+  let q = (await createClient()).from("refund_requests").select("*, refund_history(status, note, changed_at), companies(legal_name, trade_name, is_test), company_accounts(id, company_id, holder_name, pix_type, masked, status, review_note), partner_operations(id, code, kind, environment, status, provider, last_error)").order("created_at", { ascending: !all }).order("id", { referencedTable: "refund_history" }).limit(100);
   if (!all) q = q.in("status", open);
   const { data, error } = await q;
   if (error) throw error;
