@@ -1285,6 +1285,8 @@ test("celular ativa a notificação, recebe o aviso na tela e desliga ao sair", 
   // Entrega de verdade ao service worker, como faz o serviço de notificação
   const cdp = await page.context().newCDPSession(page);
   const id = new Promise<string>((ok) => cdp.on("ServiceWorker.workerRegistrationUpdated", (e) => { const r = e.registrations.find((x) => x.scopeURL.startsWith("http://localhost:3000")); if (r) ok(r.registrationId); }));
+  // Sem o service worker ativo, o navegador descarta a entrega.
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.ready).active?.state)).toBe("activated");
   await cdp.send("ServiceWorker.enable");
   await cdp.send("ServiceWorker.deliverPushMessage", { origin: "http://localhost:3000", registrationId: await id, data: JSON.stringify({ title: "Nova oferta para você", body: "Ajudante em Salvador", path: "/conta/ofertas", tag: "t1" }) });
   await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => `${n.title}|${n.body}|${n.data.path}`))).toEqual(["Nova oferta para você|Ajudante em Salvador|/conta/ofertas"]);
