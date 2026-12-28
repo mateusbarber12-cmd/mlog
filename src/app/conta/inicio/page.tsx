@@ -12,6 +12,7 @@ import { loadBalances } from "@/components/statement";
 import { dateTime, money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { loadContact, requireMember } from "../access";
+import { loadPreview } from "../ofertas/preview";
 import { loadStart } from "../start";
 
 /** Tela inicial do aplicativo: o que tem a receber, o que fazer agora e as ofertas novas. */
@@ -31,13 +32,14 @@ export default async function Page() {
     { title: "Integração", text: `${finished} de ${start.lessons.length} lições. As empresas veem quem concluiu.`, href: "/conta/integracao", done: finished === start.lessons.length },
     { title: "Foto de perfil", text: start.photo ? "Enviada" : "Ajuda a empresa a reconhecer você na chegada.", href: "/conta/foto", done: !!start.photo }];
   if (start.status !== "approved") {
-    const pending = await pendingItems(start.id), stopped = start.status === "suspended" || start.status === "rejected";
+    const [pending, preview] = await Promise.all([pendingItems(start.id), loadPreview()]), stopped = start.status === "suspended" || start.status === "rejected";
     return (
       <>
         <PushAlerts compact />
         <h1 className="text-3xl">Olá, {first}</h1>
         <section className="mt-5 rounded-3xl bg-[#0c2a46] p-6 text-white"><h2>Já posso me candidatar?</h2><p className="mt-2">{start.status === "suspended" ? "Seu cadastro está suspenso. Fale com a Mlog para regularizar." : start.status === "rejected" ? "Ainda não. Corrija os dados do cadastro e envie de novo." : pending.length ? "Ainda não. Complete os passos abaixo para a Mlog aprovar seu cadastro." : "Falta pouco. Está tudo enviado, e a Mlog dará a aprovação final."}</p></section>
-        <StartSteps title="Seus primeiros passos" intro="As ofertas abrem quando o cadastro for aprovado." steps={[...steps, { title: "Dados e documentos", text: stopped ? "Veja o motivo no cadastro." : pending.length ? `${pending.length} ${pending.length === 1 ? "item pendente" : "itens pendentes"}` : "Tudo enviado", href: "/conta/cadastro", done: !stopped && !pending.length }]} />
+        {!stopped && <Link href="/conta/ofertas" className="mt-5 flex items-center justify-between gap-3 rounded-3xl bg-white p-5"><span><span className="block text-lg font-semibold">{preview.total ? `${preview.total} ${preview.total === 1 ? "serviço aberto" : "serviços abertos"} na sua região` : preview.cities ? "Nenhum serviço aberto na sua região agora" : "Veja serviços na sua região"}</span><span className="text-muted">{preview.total ? "Veja a prévia: função, cidade, data e valor." : preview.cities ? "Você pode atender mais cidades." : "Escolha as cidades que você atende."}</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>}
+        <StartSteps title="Seus primeiros passos" intro="A candidatura abre quando o cadastro for aprovado." steps={[...steps, { title: "Dados e documentos", text: stopped ? "Veja o motivo no cadastro." : pending.length ? `${pending.length} ${pending.length === 1 ? "item pendente" : "itens pendentes"}` : "Tudo enviado", href: "/conta/cadastro", done: !stopped && !pending.length }]} />
         <Help />
       </>
     );

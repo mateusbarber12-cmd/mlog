@@ -1243,3 +1243,29 @@ test("profissional envia a foto e só a empresa em que se candidatou vê", async
   await page.getByRole("button", { name: "Remover foto" }).click();
   await expect(page.getByAltText(`Foto de ${name}`)).toHaveCount(0);
 });
+
+test("profissional em análise vê a prévia das ofertas sem a empresa", async ({ page }) => {
+  const email = await user(), pid = crypto.randomUUID(), cid = crypto.randomUUID(), tag = cid.slice(0, 8), company = `Sigilosa ${tag}`;
+  sql(`insert into professionals (id, user_id, kinds, full_name, cpf, status) select '${pid}', id, '{helper}', 'Prévia ${tag}', '${newCpf()}', 'pending' from auth.users where email = '${email}';
+    insert into companies (id, legal_name, cnpj, status) values ('${cid}', '${company}', '${newCnpj()}', 'approved')`);
+  await switchTo(page, email);
+  await page.goto("/conta/ofertas");
+  await expect(page.getByRole("link", { name: "Escolher cidades" })).toBeVisible();
+  sql(`insert into professional_regions select '${pid}', id from regions where city = 'Valença';
+    insert into services (company_id, modality_id, origin, origin_region_id, starts_at, due_at, unit_price_cents, units, notes) select '${cid}', m.id, 'Rua Secreta ${tag}', r.id, now() + interval '2 days', now() + interval '3 days', 13700, 2, 'Procurar a ${company}' from service_modalities m, regions r where m.worker_kind = 'helper' and m.unit = 'per_day' and m.active and r.city = 'Valença' limit 1`);
+  await page.goto("/conta/inicio");
+  await page.getByRole("link", { name: /na sua região/ }).click();
+  await expect(page.getByRole("heading", { name: "Ofertas na sua região" })).toBeVisible();
+  await expect(page.getByText("R$ 274,00").first()).toBeVisible();
+  const html = await page.content();
+  expect(html).not.toContain(company);
+  expect(html).not.toContain(`Rua Secreta ${tag}`);
+  await expect(page.getByRole("button", { name: "Tenho interesse" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Ver o que falta" }).first().click();
+  await expect(page.getByText("Documento com foto: falta enviar")).toBeVisible();
+  await noOverflow(page);
+  sql(`update professionals set status = 'approved' where id = '${pid}'`);
+  await page.goto("/conta/ofertas");
+  await expect(page.getByText(`Rua Secreta ${tag}`)).toBeVisible();
+  sql(`update services set status = 'cancelled' where company_id = '${cid}'`);
+});
