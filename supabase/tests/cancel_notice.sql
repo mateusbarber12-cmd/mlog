@@ -19,7 +19,7 @@ set local role authenticated; select pg_temp.login('b1');
 select lives_ok($$ select cancel_service('d1000000-0000-0000-0000-000000000000', 'Motivo interno da empresa') $$, 'empresa cancela');
 select lives_ok($$ select cancel_service('d2000000-0000-0000-0000-000000000000', 'Horário passou') $$, 'cancela serviço vencido');
 reset role;
-select is((select count(*) from notifications where user_id = 'c1000000-0000-0000-0000-000000000000' and service_id is null and title like '%cancelado' and private.notice_path(title, service_id) = '/conta/avisos'), 1::bigint, 'candidato recebe um aviso');
+select is((select count(*) from notifications where user_id = 'c1000000-0000-0000-0000-000000000000' and service_id is null and title like '%cancelado' and private.notice_path(title, service_id) = '/conta'), 1::bigint, 'candidato recebe um aviso');
 select ok((select body not like '%Motivo interno%' and body like '%Não precisa ir%' from notifications where user_id = 'c1000000-0000-0000-0000-000000000000'  ), 'sem o motivo da empresa');
 select is((select count(*) from notifications where user_id = 'c2000000-0000-0000-0000-000000000000'), 0::bigint, 'quem retirou a candidatura não recebe');
 select is((select count(*) from notifications where user_id = 'c1000000-0000-0000-0000-000000000000'), 1::bigint, 'horário vencido não gera aviso');
