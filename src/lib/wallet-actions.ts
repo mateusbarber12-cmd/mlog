@@ -90,6 +90,26 @@ export async function saveLiveLimits(_: FormState, f: FormData): Promise<FormSta
   const max = toCents(text(f, "max"));
   return max === null ? { error: "Informe um valor válido." } : run("set_live_limits", { p_paused: f.get("paused") === "on", p_max_cents: max, p_carrier: f.get("carrier") === "on" }, "Limites salvos.");
 }
+/** Piloto: dinheiro real só para as empresas escolhidas, com limite no total. */
+export async function startPilot(_: FormState, f: FormData): Promise<FormState> {
+  await requireStaff("admin");
+  const max = toCents(text(f, "max")), total = toCents(text(f, "total"));
+  if (max === null || total === null) return { error: "Informe valores válidos." };
+  if (!text(f, "company")) return { error: "Escolha a empresa." };
+  if (f.get("ack") !== "on") return { error: "Confirme que a Mlog assume o piloto." };
+  const why = await connect(LIVE);
+  return why ? { error: why } : run("start_pilot", { p_company: text(f, "company"), p_max_cents: max, p_total_cents: total, p_carrier: f.get("carrier") === "on", p_ack: true }, "Piloto ligado.");
+}
+export async function savePilotLimits(_: FormState, f: FormData): Promise<FormState> {
+  await requireStaff("admin");
+  const max = toCents(text(f, "max")), total = toCents(text(f, "total"));
+  return max === null || total === null ? { error: "Informe valores válidos." } : run("set_pilot_limits", { p_paused: f.get("paused") === "on", p_max_cents: max, p_total_cents: total, p_carrier: f.get("carrier") === "on" }, "Limites salvos.");
+}
+export async function setPilotCompany(_: FormState, f: FormData): Promise<FormState> {
+  await requireStaff("admin");
+  const on = f.get("on") === "true";
+  return run("set_pilot_company", { p_company: text(f, "company"), p_on: on }, on ? "Empresa incluída." : "Empresa retirada.");
+}
 /** Compara o saldo do Asaas com o histórico da plataforma, sem digitar nada. */
 export async function checkWithPartner(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin", "finance");

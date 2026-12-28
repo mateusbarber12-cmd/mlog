@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
-import { Card, Input } from "@/components/fields";
+import { Card, Input, Select } from "@/components/fields";
 import { OperationTag, Reveal, Simulator } from "@/components/wallet";
 import { requireStaff } from "@/lib/auth";
 import { dateTime, money } from "@/lib/format";
 import { LIVE, ready } from "@/lib/partner/asaas";
 import { createClient } from "@/lib/supabase/server";
-import { activateLive, checkBalance, checkWithPartner, retryOperation, reviewEvent, saveLiveLimits, savePartner, setTestPartner } from "@/lib/wallet-actions";
+import { activateLive, checkBalance, checkWithPartner, retryOperation, reviewEvent, saveLiveLimits, savePartner, savePilotLimits, setPilotCompany, setTestPartner, startPilot } from "@/lib/wallet-actions";
 import { eventErrors, operationKind, type Operation } from "@/lib/wallet";
 
 type Issue = { type: "event" | "failed" | "stale" | "dispute" | "balance"; id: string; at: string; error: string | null; amount_cents: number | null; outcome: string | null; kind: Operation["kind"] | null; code: number | null; expected: number | null; service_id: string | null; who: string | null; acceptable: boolean };
@@ -16,13 +16,19 @@ const titles: Record<Issue["type"], string> = { event: "Aviso não aplicado", fa
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ teste?: string }> }) {
   const { roles } = await requireStaff("admin", "finance"), test = (await searchParams).teste === "1", env = test ? "simulation" : "live", db = await createClient();
-  const [settings, issues, ops, checks, totals, terms] = await Promise.all([db.from("payment_settings").select("partner_name, manual_enabled, provider, test_provider, live_paused, live_max_deposit_cents, live_carrier, live_since").single(), db.rpc("list_divergences", { p_simulated: test }),
+  const [settings, issues, ops, checks, totals, terms, chosen, real] = await Promise.all([db.from("payment_settings").select("partner_name, manual_enabled, provider, test_provider, live_paused, live_max_deposit_cents, live_carrier, live_since, pilot, pilot_total_cents").single(), db.rpc("list_divergences", { p_simulated: test }),
     db.from("partner_operations").select("*, companies(legal_name, trade_name), professionals(full_name), partner_attempts(outcome, detail, created_at)").eq("environment", env).order("created_at", { ascending: false }).order("id", { referencedTable: "partner_attempts" }).limit(50),
-    db.from("balance_checks").select("*").eq("environment", env).order("id", { ascending: false }).limit(10), db.rpc("wallet_totals", { p_simulated: test }), db.from("contract_versions").select("audience").not("published_at", "is", null)]);
-  for (const x of [settings, issues, ops, checks, totals, terms]) if (x.error) throw x.error;
+    db.from("balance_checks").select("*").eq("environment", env).order("id", { ascending: false }).limit(10), db.rpc("wallet_totals", { p_simulated: test }), db.from("contract_versions").select("audience").not("published_at", "is", null),
+    db.from("pilot_companies").select("company_id, companies(legal_name, trade_name)").order("created_at"), db.from("companies").select("id, legal_name, trade_name").eq("status", "approved").eq("is_test", false).order("legal_name").limit(500)]);
+  for (const x of [settings, issues, ops, checks, totals, terms, chosen, real]) if (x.error) throw x.error;
   const s = settings.data!, inside = (totals.data as { partner: number }).partner;
   const has = (a: string) => terms.data!.some((t) => t.audience === a);
   const steps: [boolean, string][] = [[ready(LIVE), "Chave da conta real do Asaas guardada na Vercel"], [has("company"), "Contrato da empresa publicado"], [has("professional"), "Contrato do motorista e ajudante publicado"]];
+  type Name = { legal_name: string; trade_name: string | null };
+  const nameOf = (c: Name) => c.trade_name || c.legal_name, reais = (v: number) => (v / 100).toFixed(2).replace(".", ","), pilots = chosen.data as unknown as { company_id: string; companies: Name }[];
+  const free = real.data!.filter((c) => !pilots.some((p) => p.company_id === c.id)).map((c) => ({ value: c.id, label: nameOf(c) }));
+  const limits = <><Input name="max" label="Maior valor por depósito (R$)" inputMode="decimal" required defaultValue={reais(s.live_max_deposit_cents)} /><Input name="total" label="Total de depósitos no piloto (R$)" inputMode="decimal" required defaultValue={reais(s.pilot_total_cents)} />
+    <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="carrier" defaultChecked={s.live_carrier} className="size-5 accent-brand-dark" />Incluir carga com veículo do motorista</label></>;
   return (
     <>
       <h1 className="text-3xl">Parceiro financeiro</h1>
@@ -30,12 +36,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       <nav aria-label="Ambiente" className="mt-4 flex gap-1">{[["", "Contas reais"], ["1", "Contas de teste"]].map(([v, l]) => <Link key={v} href={v ? "?teste=1" : "/admin/financeiro/parceiro"} aria-current={(v === "1") === test ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-[#0c2a46] aria-[current=page]:text-white">{l}</Link>)}</nav>
       {test && <p className="mt-4 bg-[#0c2a46] p-4 text-white">Ambiente de teste: nenhuma operação daqui movimenta dinheiro real.</p>}
 
-      {!test && <Card title="Situação" intro={s.provider ? `Dinheiro real ligado pelo ${s.partner_name}${s.live_since ? ` desde ${dateTime(s.live_since)}` : ""}.${s.live_paused ? " PAUSADO: nenhum depósito novo e nenhum pagamento sai." : ""}` : s.manual_enabled ? `Sem integração. A equipe registra o que o parceiro ${s.partner_name} confirma.` : "Nenhum parceiro ligado. Depósitos, pagamentos e reembolsos reais estão bloqueados."}>
+      {!test && <Card title="Situação" intro={s.provider ? `${s.pilot ? "PILOTO: só as empresas escolhidas depositam. " : ""}Dinheiro real ligado pelo ${s.partner_name}${s.live_since ? ` desde ${dateTime(s.live_since)}` : ""}.${s.live_paused ? " PAUSADO: nenhum depósito novo e nenhum pagamento sai." : ""}` : s.manual_enabled ? `Sem integração. A equipe registra o que o parceiro ${s.partner_name} confirma.` : "Nenhum parceiro ligado. Depósitos, pagamentos e reembolsos reais estão bloqueados."}>
         {roles.includes("admin") && !s.provider && <Reveal label="Configurar registro manual"><p className="max-w-3xl">Ligue só depois de contratar uma instituição autorizada e de o advogado validar o modelo. A equipe passa a registrar o que o parceiro já confirmou. Não use para dinheiro em conta comum da Mlog.</p>
           <ActionForm key={JSON.stringify(s)} action={savePartner} button="Salvar configuração" className="mt-4 grid max-w-md gap-4"><Input name="partner" label="Nome do parceiro contratado" maxLength={80} defaultValue={s.partner_name ?? ""} /><label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="manual" defaultChecked={s.manual_enabled} className="size-5 accent-brand-dark" />Permitir registro manual com este parceiro</label></ActionForm></Reveal>}
       </Card>}
 
-      {!test && roles.includes("admin") && (s.provider ? (
+      {!test && roles.includes("admin") && (s.pilot || !s.provider) && (
+        <Card title="Piloto com dinheiro real" intro={s.pilot ? "As outras empresas continuam bloqueadas. Retirar uma empresa impede depósitos e publicações novas, mas o que já entrou continua sendo pago." : "Comece com uma empresa combinada e poucos profissionais, sem abrir para os outros clientes."}>
+          {s.pilot ? <>
+            <ul className="divide-y divide-line">{pilots.map((x) => <li key={x.company_id} className="flex flex-wrap items-center justify-between gap-3 py-2"><strong>{nameOf(x.companies)}</strong><ActionForm action={setPilotCompany} button="Retirar" tone="btn-line" className="hidden"><input type="hidden" name="company" value={x.company_id} /><input type="hidden" name="on" value="false" /></ActionForm></li>)}</ul>
+            {pilots.length === 0 && <p className="text-muted">Nenhuma empresa no piloto.</p>}
+            {free.length > 0 && <Reveal label="Incluir empresa"><ActionForm action={setPilotCompany} button="Incluir no piloto" className="mt-3 grid max-w-md gap-4"><input type="hidden" name="on" value="true" /><Select name="company" label="Empresa" options={free} /></ActionForm></Reveal>}
+            <ActionForm key={JSON.stringify(s)} action={savePilotLimits} button="Salvar limites" className="mt-6 grid max-w-md gap-4">{limits}
+              <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="paused" defaultChecked={s.live_paused} className="size-5 accent-brand-dark" />Pausar depósitos e pagamentos</label></ActionForm>
+          </> : !ready(LIVE) ? <p>Falta guardar a chave da conta real do Asaas na Vercel.</p> : free.length === 0 ? <p>Falta uma empresa real aprovada. Contas de teste não entram no piloto.</p> : <>
+            {!(has("company") && has("professional")) && <p className="mb-4 max-w-3xl rounded-2xl bg-peach p-4">Ainda não há contratos publicados. Sem eles, nenhuma das partes aceita as regras da Mlog no aplicativo.</p>}
+            <ActionForm action={startPilot} button="Ligar piloto" className="grid max-w-2xl gap-4"><Select name="company" label="Empresa do piloto" options={free} />{limits}
+              <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="ack" required className="size-5 shrink-0 accent-brand-dark" />A Mlog assume este piloto. As respostas do Asaas, do advogado e do contador ainda podem estar pendentes, e as partes sabem que é um piloto.</label></ActionForm>
+          </>}
+        </Card>)}
+      {!test && roles.includes("admin") && (s.provider && !s.pilot ? (
         <Card title="Limites e pausa" intro="Comece com um valor pequeno e aumente depois de conferir o primeiro pagamento completo.">
           <ActionForm key={JSON.stringify(s)} action={saveLiveLimits} button="Salvar limites" className="grid max-w-md gap-4"><Input name="max" label="Maior valor por depósito (R$)" inputMode="decimal" required defaultValue={(s.live_max_deposit_cents / 100).toFixed(2).replace(".", ",")} />
             <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="paused" defaultChecked={s.live_paused} className="size-5 accent-brand-dark" />Pausar depósitos e pagamentos</label>
