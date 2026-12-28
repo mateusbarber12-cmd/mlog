@@ -1,5 +1,5 @@
--- Piloto com dinheiro real: só as empresas escolhidas pelo administrador, com limite por depósito e no total.
--- O piloto não afirma que o parceiro, o advogado ou o contador validaram nada: registra que a Mlog decidiu começar sem isso.
+-- Dinheiro real: o administrador abre para todas as empresas ou só para as escolhidas, com limite.
+-- Ligar não afirma que o parceiro, o advogado ou o contador validaram nada: registra que a Mlog decidiu começar sem isso.
 alter table public.payment_settings add column pilot boolean not null default false, add column pilot_since timestamptz, add column pilot_total_cents bigint not null default 20000 check (pilot_total_cents > 0);
 create table public.pilot_companies (company_id uuid primary key references public.companies(id) on delete cascade, added_by uuid references auth.users(id) on delete set null default auth.uid(), created_at timestamptz not null default now());
 alter table public.pilot_companies enable row level security;
@@ -23,27 +23,36 @@ begin
   else delete from public.pilot_companies where company_id = p_company; end if;
 end $$;
 
-create function public.start_pilot(p_company uuid, p_max_cents bigint, p_total_cents bigint, p_carrier boolean, p_ack boolean) returns void language plpgsql security definer set search_path = '' as $$
+-- Sem empresa, vale para todas. Com empresa, começa só com ela e tem limite no total.
+create function public.start_live(p_company uuid, p_max_cents bigint, p_total_cents bigint, p_carrier boolean, p_ack boolean) returns void language plpgsql security definer set search_path = '' as $$
 begin
   perform private.require_admin();
   if not coalesce(p_ack, false) then perform private.fail('pilot_ack'); end if;
-  if p_max_cents is null or p_total_cents is null or p_max_cents not between 500 and 1000000 or p_total_cents not between p_max_cents and 5000000 then perform private.fail('pilot_amount'); end if;
+  if p_max_cents is null or p_max_cents not between 500 and 100000000 then perform private.fail('invalid_amount'); end if;
+  if p_company is not null and (p_total_cents is null or p_total_cents not between p_max_cents and 100000000) then perform private.fail('pilot_amount'); end if;
   if not exists (select 1 from vault.decrypted_secrets where name = 'partner_webhook_key') then perform private.fail('partner_missing'); end if;
-  perform public.set_pilot_company(p_company, true);
-  update public.payment_settings set provider = 'asaas', partner_name = 'Asaas', manual_enabled = false, live_paused = false, live_since = coalesce(live_since, now()), pilot = true, pilot_since = now(),
-    live_max_deposit_cents = p_max_cents, pilot_total_cents = p_total_cents, live_carrier = coalesce(p_carrier, false), updated_at = now() where id and provider is null;
+  if p_company is not null then perform public.set_pilot_company(p_company, true); end if;
+  update public.payment_settings set provider = 'asaas', partner_name = 'Asaas', manual_enabled = false, live_paused = false, live_since = coalesce(live_since, now()), pilot = p_company is not null, pilot_since = case when p_company is not null then now() end,
+    live_max_deposit_cents = p_max_cents, pilot_total_cents = coalesce(p_total_cents, pilot_total_cents), live_carrier = coalesce(p_carrier, false), updated_at = now() where id and provider is null;
+  if not found then perform private.fail('request_changed'); end if;
+end $$;
+
+create function public.open_to_all() returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.require_admin();
+  update public.payment_settings set pilot = false, updated_at = now() where id and pilot and provider = 'asaas';
   if not found then perform private.fail('request_changed'); end if;
 end $$;
 
 create function public.set_pilot_limits(p_paused boolean, p_max_cents bigint, p_total_cents bigint, p_carrier boolean) returns void language plpgsql security definer set search_path = '' as $$
 begin
   perform private.require_admin();
-  if p_max_cents is null or p_total_cents is null or p_max_cents not between 500 and 1000000 or p_total_cents not between p_max_cents and 5000000 then perform private.fail('pilot_amount'); end if;
+  if p_max_cents is null or p_total_cents is null or p_max_cents not between 500 and 100000000 or p_total_cents not between p_max_cents and 100000000 then perform private.fail('pilot_amount'); end if;
   update public.payment_settings set live_paused = coalesce(p_paused, true), live_max_deposit_cents = p_max_cents, pilot_total_cents = p_total_cents, live_carrier = coalesce(p_carrier, false), updated_at = now() where id and pilot;
   if not found then perform private.fail('request_changed'); end if;
 end $$;
-revoke all on function public.set_pilot_company(uuid, boolean), public.start_pilot(uuid, bigint, bigint, boolean, boolean), public.set_pilot_limits(boolean, bigint, bigint, boolean) from public, anon;
-grant execute on function public.set_pilot_company(uuid, boolean), public.start_pilot(uuid, bigint, bigint, boolean, boolean), public.set_pilot_limits(boolean, bigint, bigint, boolean) to authenticated;
+revoke all on function public.set_pilot_company(uuid, boolean), public.start_live(uuid, bigint, bigint, boolean, boolean), public.open_to_all(), public.set_pilot_limits(boolean, bigint, bigint, boolean) from public, anon;
+grant execute on function public.set_pilot_company(uuid, boolean), public.start_live(uuid, bigint, bigint, boolean, boolean), public.open_to_all(), public.set_pilot_limits(boolean, bigint, bigint, boolean) to authenticated;
 
 CREATE OR REPLACE FUNCTION public.can_publish(p_company uuid)
  RETURNS boolean
@@ -141,4 +150,17 @@ begin
   if not exists (select 1 from vault.decrypted_secrets where name = 'partner_webhook_key') then perform private.fail('partner_missing'); end if;
   update public.payment_settings set provider = 'asaas', partner_name = 'Asaas', manual_enabled = false, live_paused = false, pilot = false, live_since = coalesce(live_since, now()), updated_at = now() where id and (provider is null or pilot);
   if not found then perform private.fail('request_changed'); end if;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.set_live_limits(p_paused boolean, p_max_cents bigint, p_carrier boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  perform private.require_admin();
+  if p_max_cents is null or p_max_cents not between 500 and 100000000 then perform private.fail('invalid_amount'); end if;
+  update public.payment_settings set live_paused = coalesce(p_paused, true), live_max_deposit_cents = p_max_cents, live_carrier = coalesce(p_carrier, false), updated_at = now() where id and provider = 'asaas';
+  if not found then perform private.fail('partner_missing'); end if;
 end $function$;

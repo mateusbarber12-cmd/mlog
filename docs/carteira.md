@@ -123,8 +123,7 @@ Antes da integração existe o **registro manual**, desligado. Ele serve para a 
 - Na confirmação, o valor sai de "reservado" para "em pagamento", antes de o pagamento terminar, porque já é devido ao profissional.
 - Devolução de Pix depois do pagamento reabre a cobrança e exige nova tentativa da equipe.
 
-## Piloto com dinheiro real
-- O administrador liga em Financeiro, Parceiro, escolhendo a empresa, o limite por depósito, o total e se inclui carga com veículo do motorista.
-- Só as empresas do piloto depositam e publicam. As outras continuam bloqueadas.
-- O piloto não registra validações que não aconteceram: a Mlog assume que começa com respostas pendentes.
+## Ligar o dinheiro real
+- O administrador liga em Financeiro, Parceiro, para todas as empresas ou começando por uma, com limite por depósito e no total.
+- Ligar não registra validações que não aconteceram: a Mlog assume que pode haver respostas pendentes.
 - Retirar uma empresa ou chegar ao limite não impede pagar ou reembolsar o que já entrou. A pausa impede.

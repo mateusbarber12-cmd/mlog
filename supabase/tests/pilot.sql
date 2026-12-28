@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(19);
+select plan(25);
 grant usage on schema extensions to anon, authenticated;
 update partner_operations set status = 'cancelled' where status in ('pending', 'processing'); -- sobras locais
 update payment_settings set partner_name = null, manual_enabled = false, provider = null, test_provider = null;
@@ -29,13 +29,13 @@ insert into services (id, company_id, modality_id, origin, origin_region_id, sta
 insert into companies (id, legal_name, cnpj, status, is_test) values ('a9000000-0000-0000-0000-000000000000', 'Fora', '12ABC34501DE35', 'approved', false);
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a9', 'fora@teste.local'); insert into company_members (company_id, user_id) values ('a9000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a9');
 set local role authenticated; select pg_temp.login('a4');
-select throws_ok($$ select start_pilot('a2000000-0000-0000-0000-000000000000', 10000, 15000, true, true) $$, '42501', null, 'só o administrador liga');
+select throws_ok($$ select start_live('a2000000-0000-0000-0000-000000000000', 10000, 15000, true, true) $$, '42501', null, 'só o administrador liga');
 select pg_temp.login('a1');
-select throws_ok($$ select start_pilot('a2000000-0000-0000-0000-000000000000', 10000, 15000, true, false) $$, 'P0001', 'pilot_ack', 'exige assumir');
-select throws_ok($$ select start_pilot('a1000000-0000-0000-0000-000000000000', 10000, 15000, true, true) $$, 'P0001', 'pilot_company', 'conta de teste não entra');
-select throws_ok($$ select start_pilot('a2000000-0000-0000-0000-000000000000', 10000, 9000, true, true) $$, 'P0001', 'pilot_amount', 'total menor que um depósito');
-select lives_ok($$ select start_pilot('a2000000-0000-0000-0000-000000000000', 10000, 15000, true, true) $$, 'liga o piloto sem contrato publicado');
-select throws_ok($$ select start_pilot('a2000000-0000-0000-0000-000000000000', 10000, 15000, true, true) $$, 'P0001', 'request_changed', 'não liga duas vezes');
+select throws_ok($$ select start_live('a2000000-0000-0000-0000-000000000000', 10000, 15000, true, false) $$, 'P0001', 'pilot_ack', 'exige assumir');
+select throws_ok($$ select start_live('a1000000-0000-0000-0000-000000000000', 10000, 15000, true, true) $$, 'P0001', 'pilot_company', 'conta de teste não entra');
+select throws_ok($$ select start_live('a2000000-0000-0000-0000-000000000000', 10000, 9000, true, true) $$, 'P0001', 'pilot_amount', 'total menor que um depósito');
+select lives_ok($$ select start_live('a2000000-0000-0000-0000-000000000000', 10000, 15000, true, true) $$, 'liga o piloto sem contrato publicado');
+select throws_ok($$ select start_live('a2000000-0000-0000-0000-000000000000', 10000, 15000, true, true) $$, 'P0001', 'request_changed', 'não liga duas vezes');
 select pg_temp.login('a9');
 select is(can_publish('a9000000-0000-0000-0000-000000000000'), false, 'empresa de fora não publica');
 select throws_ok($$ select request_credit(5000, current_date + 1) $$, 'P0001', 'partner_missing', 'nem deposita');
@@ -52,6 +52,14 @@ select lives_ok($$ select set_pilot_limits(false, 10000, 30000, false) $$, 'admi
 select lives_ok($$ select set_pilot_company('a2000000-0000-0000-0000-000000000000', false) $$, 'retira a empresa');
 select pg_temp.login('a3');
 select throws_ok($$ select request_credit(5000, current_date + 1) $$, 'P0001', 'partner_missing', 'retirada, não deposita mais');
+select pg_temp.login('a1'); select lives_ok($$ select open_to_all() $$, 'abre para todas');
+select throws_ok($$ select open_to_all() $$, 'P0001', 'request_changed', 'só uma vez');
+select lives_ok($$ select set_live_limits(false, 200000, true) $$, 'aumenta o limite e libera o agregado');
+select pg_temp.login('a9');
+select lives_ok($$ select request_credit(200000, current_date + 1) $$, 'outra empresa deposita, sem limite total');
+reset role; update payment_settings set provider = null, partner_name = null where id; set local role authenticated; select pg_temp.login('a1');
+select lives_ok($$ select start_live(null, 300000, null, true, true) $$, 'liga direto para todas');
+select pg_temp.login('a3'); select is(can_publish('a2000000-0000-0000-0000-000000000000'), true, 'todas publicam');
 reset role;
 select is(private.money_mode(false), 'live', 'o que já entrou continua podendo ser pago');
 select * from finish();

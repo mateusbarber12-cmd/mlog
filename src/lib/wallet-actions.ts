@@ -78,28 +78,21 @@ export async function setTestPartner(_: FormState, f: FormData): Promise<FormSta
   const on = f.get("on") === "true", why = on ? await connect(TEST) : null;
   return why ? { error: why } : run("set_test_partner", { p_on: on }, on ? "Asaas de teste ligado." : "Asaas de teste desligado.");
 }
-export async function activateLive(_: FormState, f: FormData): Promise<FormState> {
-  await requireStaff("admin");
-  const marks = ["partner_ok", "lawyer_ok", "accountant_ok"].map((k) => f.get(k) === "on");
-  if (marks.includes(false)) return { error: "Marque as três confirmações." };
-  const why = await connect(LIVE);
-  return why ? { error: why } : run("activate_live_partner", { p_partner_ok: marks[0], p_lawyer_ok: marks[1], p_accountant_ok: marks[2] }, "Dinheiro real ligado.");
-}
 export async function saveLiveLimits(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");
   const max = toCents(text(f, "max"));
   return max === null ? { error: "Informe um valor válido." } : run("set_live_limits", { p_paused: f.get("paused") === "on", p_max_cents: max, p_carrier: f.get("carrier") === "on" }, "Limites salvos.");
 }
-/** Piloto: dinheiro real só para as empresas escolhidas, com limite no total. */
-export async function startPilot(_: FormState, f: FormData): Promise<FormState> {
+/** Liga o dinheiro real para todas as empresas ou começa por uma, com limite no total. */
+export async function startLive(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");
-  const max = toCents(text(f, "max")), total = toCents(text(f, "total"));
-  if (max === null || total === null) return { error: "Informe valores válidos." };
-  if (!text(f, "company")) return { error: "Escolha a empresa." };
-  if (f.get("ack") !== "on") return { error: "Confirme que a Mlog assume o piloto." };
+  const company = text(f, "company"), max = toCents(text(f, "max")), total = company ? toCents(text(f, "total")) : null;
+  if (max === null || (company && total === null)) return { error: "Informe valores válidos." };
+  if (f.get("ack") !== "on") return { error: "Confirme que a Mlog assume a responsabilidade." };
   const why = await connect(LIVE);
-  return why ? { error: why } : run("start_pilot", { p_company: text(f, "company"), p_max_cents: max, p_total_cents: total, p_carrier: f.get("carrier") === "on", p_ack: true }, "Piloto ligado.");
+  return why ? { error: why } : run("start_live", { p_company: company || null, p_max_cents: max, p_total_cents: total, p_carrier: f.get("carrier") === "on", p_ack: true }, "Dinheiro real ligado.");
 }
+export async function openToAll(): Promise<FormState> { await requireStaff("admin"); return run("open_to_all", {}, "Aberto para todas as empresas."); }
 export async function savePilotLimits(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");
   const max = toCents(text(f, "max")), total = toCents(text(f, "total"));
@@ -108,7 +101,7 @@ export async function savePilotLimits(_: FormState, f: FormData): Promise<FormSt
 export async function setPilotCompany(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");
   const on = f.get("on") === "true";
-  return run("set_pilot_company", { p_company: text(f, "company"), p_on: on }, on ? "Empresa incluída." : "Empresa retirada.");
+  return run("set_pilot_company", { p_company: text(f, "company"), p_on: on }, on ? "Empresa liberada." : "Empresa retirada.");
 }
 /** Compara o saldo do Asaas com o histórico da plataforma, sem digitar nada. */
 export async function checkWithPartner(_: FormState, f: FormData): Promise<FormState> {
