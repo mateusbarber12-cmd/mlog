@@ -92,7 +92,7 @@ A transferência pode ficar aguardando autorização no painel do Asaas, conform
 
 ## Asaas, dinheiro real
 
-Pronto e **desligado**. A chave fica em `ASAAS_LIVE_KEY`, na Vercel. Cada ambiente só aceita a própria chave.
+Pronto e **desligado**. A chave é guardada pelo administrador em Financeiro, Parceiro (cifrada, no cofre do banco) ou em `ASAAS_LIVE_KEY`, na Vercel, que tem prioridade. Cada ambiente só aceita a própria chave.
 
 1. Asaas, advogado e contador confirmam o modelo.
 2. Publicar os contratos da empresa e do profissional.

@@ -8,7 +8,8 @@ import { dbError } from "./db-errors";
 import { cnpj } from "./format";
 import { firstError, moneyField, toCents, type FormState } from "./parse";
 import { syncPartner, webhookToken } from "./partner";
-import { balanceCents, ensureWebhook, LIVE, payTestCharge, ready, TEST, type Provider } from "./partner/asaas";
+import { balanceCents, ensureWebhook, forgetKey, LIVE, payTestCharge, ready, TEST, type Provider } from "./partner/asaas";
+import { seal, signed } from "./partner/signed";
 import { createClient } from "./supabase/server";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -70,8 +71,21 @@ export async function savePartner(_: FormState, f: FormData) { await requireStaf
 /** Confere a chave e liga os avisos do Asaas para este site. Devolve o motivo quando não dá. */
 async function connect(p: Provider): Promise<string | null> {
   const site = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!ready(p) || !site?.startsWith("https://")) return `A chave ${p === LIVE ? "da conta real" : "de teste"} do Asaas não está configurada no site.`;
+  if (!(await ready(p)) || !site?.startsWith("https://")) return `A chave ${p === LIVE ? "da conta real" : "de teste"} do Asaas não está configurada no site.`;
   try { await balanceCents(p); await ensureWebhook(p, `${site.replace(/\/$/, "")}/api/parceiro/webhook${p === LIVE ? "?ambiente=real" : ""}`, webhookToken(p)); return null; } catch (e) { return `O Asaas não aceitou a ligação: ${(e as Error).message}.`; }
+}
+/** Guarda a chave real pelo painel. Só entra se o Asaas aceitar, e nunca volta para a tela. */
+export async function savePartnerKey(_: FormState, f: FormData): Promise<FormState> {
+  await requireStaff("admin");
+  const key = text(f, "partner_key").replace(/\s/g, "");
+  if (key.startsWith("$aact_hmlg_")) return { error: "Esta é a chave de teste. Gere a da conta real, sem a etiqueta SANDBOX." };
+  if (!/^\$aact_prod_[\w+/=:.-]{40,500}$/.test(key)) return { error: "Esta não parece a chave de API. Ela é bem comprida e começa com $aact_prod_." };
+  if (!process.env.PARTNER_WEBHOOK_KEY) return { error: "A assinatura do parceiro não está configurada no site." };
+  try { await balanceCents(LIVE, key); } catch (e) { return { error: `O Asaas não aceitou a chave: ${(e as Error).message}.` }; }
+  try { await signed(LIVE, "save_partner_key", { sealed: seal(key) }, await createClient()); } catch { return { error: "Não foi possível guardar a chave. Tente de novo." }; }
+  forgetKey();
+  revalidatePath("/admin/financeiro/parceiro");
+  return { ok: "Chave guardada. O Asaas aceitou." };
 }
 export async function setTestPartner(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");

@@ -1,4 +1,5 @@
 import "server-only";
+import { signed, unseal } from "./signed";
 
 /**
  * Cliente do Asaas, com dois ambientes que não se misturam. Cada um só aceita a própria chave:
@@ -7,23 +8,38 @@ import "server-only";
 export type Provider = "asaas-teste" | "asaas";
 export const TEST: Provider = "asaas-teste", LIVE: Provider = "asaas";
 const ENVS = {
-  "asaas-teste": { base: "https://api-sandbox.asaas.com/v3/", prefix: "$aact_hmlg_", key: () => process.env.ASAAS_API_KEY },
-  asaas: { base: "https://api.asaas.com/v3/", prefix: "$aact_prod_", key: () => process.env.ASAAS_LIVE_KEY },
+  "asaas-teste": { base: "https://api-sandbox.asaas.com/v3/", prefix: "$aact_hmlg_" },
+  asaas: { base: "https://api.asaas.com/v3/", prefix: "$aact_prod_" },
 };
 /** Empresa e chave Pix fictícias. Nenhum dado de cadastro da Mlog vai para o ambiente de teste. */
 const TEST_CUSTOMER = { name: "Empresa de teste Mlog", cnpj: "11222333000181" };
 const TEST_PIX = { pixAddressKey: "cliente-a00001@pix.bcb.gov.br", pixAddressKeyType: "EMAIL" };
 const PIX_TYPES: Record<string, string> = { cpf: "CPF", cnpj: "CNPJ", email: "EMAIL", phone: "PHONE", random: "EVP" };
 
-export const ready = (p: Provider) => !!ENVS[p].key()?.startsWith(ENVS[p].prefix) && !!process.env.PARTNER_WEBHOOK_KEY;
+/** A chave real vem da Vercel ou do painel, onde fica cifrada. Guardada em memória por um minuto. */
+let live: { key: string; until: number } | null = null;
+async function keyOf(p: Provider): Promise<string | null> {
+  if (!process.env.PARTNER_WEBHOOK_KEY) return null;
+  let key = p === LIVE ? process.env.ASAAS_LIVE_KEY : process.env.ASAAS_API_KEY;
+  if (p === LIVE && !key) {
+    if (live && live.until > Date.now()) return live.key;
+    const sealed = await signed(LIVE, "partner_key", { purpose: "key" }).catch(() => null);
+    try { key = sealed ? unseal(sealed) : undefined; } catch { key = undefined; }
+    live = key ? { key, until: Date.now() + 60_000 } : null;
+  }
+  return key?.startsWith(ENVS[p].prefix) ? key : null;
+}
+export const forgetKey = () => { live = null; };
+export const ready = async (p: Provider) => !!(await keyOf(p));
 /** `refused`: o Asaas analisou e recusou. Nos outros erros não se sabe se o pedido chegou. */
 export class AsaasError extends Error { constructor(message: string, public refused: boolean) { super(message); } }
 
-async function call<T>(p: Provider, method: string, path: string, body?: unknown): Promise<T> {
-  if (!ready(p)) throw new AsaasError("Asaas não configurado", false);
+async function call<T>(p: Provider, method: string, path: string, body?: unknown, given?: string): Promise<T> {
+  const key = given ?? await keyOf(p);
+  if (!key) throw new AsaasError("Asaas não configurado", false);
   let r: Response;
   try {
-    r = await fetch(ENVS[p].base + path, { method, headers: { access_token: ENVS[p].key()!, "User-Agent": "Mlog", "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    r = await fetch(ENVS[p].base + path, { method, headers: { access_token: key, "User-Agent": "Mlog", "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: AbortSignal.timeout(10_000) });
   } catch { throw new AsaasError("O Asaas não respondeu", false); }
   const data = await r.json().catch(() => null);
   if (!r.ok) throw new AsaasError(String(data?.errors?.[0]?.description ?? `Erro ${r.status}`).slice(0, 300), [400, 403, 404, 422].includes(r.status));
@@ -81,7 +97,7 @@ export async function outcomeOf(p: Provider, kind: "payment" | "transfer", id: s
 
 /** Só existe no ambiente de teste. */
 export const payTestCharge = (id: string) => call(TEST, "POST", `sandbox/payment/${id}/confirm`);
-export const balanceCents = async (p: Provider) => Math.round((await call<{ balance: number }>(p, "GET", "finance/balance")).balance * 100);
+export const balanceCents = async (p: Provider, key?: string) => Math.round((await call<{ balance: number }>(p, "GET", "finance/balance", undefined, key)).balance * 100);
 
 const EVENTS = ["PAYMENT_RECEIVED", "PAYMENT_DELETED", "PAYMENT_REFUNDED", "TRANSFER_DONE", "TRANSFER_FAILED", "TRANSFER_CANCELLED"];
 /** Liga os avisos automáticos do Asaas para este site, se ainda não estiverem ligados. */

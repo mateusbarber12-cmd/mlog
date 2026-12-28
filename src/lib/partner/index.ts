@@ -1,7 +1,7 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
+import { timingSafeEqual } from "node:crypto";
 import { AsaasError, createCharge, createTransfer, deleteCharge, LIVE, outcomeOf, ready, TEST, type Outcome, type Payer, type PixKey, type Provider } from "./asaas";
+import { mac, signed } from "./signed";
 
 /**
  * Camada do parceiro financeiro. O banco decide o que enviar e só ele lança dinheiro; aqui o pedido é entregue ao parceiro
@@ -11,17 +11,10 @@ type ToSend = { id: string; kind: "deposit" | "payout" | "refund"; code: number;
 type ToCheck = { id: string; kind: ToSend["kind"]; ref: string };
 type Claim = { send: ToSend[]; check: ToCheck[]; drop: { id: string; ref: string }[] };
 
-async function signed(p: Provider, name: string, body: Record<string, unknown>) {
-  const p_body = JSON.stringify({ ...body, provider: p, sent_at: new Date().toISOString() });
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
-  const { data, error } = await db.rpc(name, { p_body, p_signature: createHmac("sha256", process.env.PARTNER_WEBHOOK_KEY!).update(p_body).digest("hex") });
-  if (error) throw new Error(`${name} ${error.code}`);
-  return data;
-}
 export const applyOutcome = (p: Provider, o: Outcome) => signed(p, "receive_partner_event", o);
 
 /** Senha que o Asaas repete em cada aviso. Sai da nossa chave, então não precisa ser guardada em outro lugar. */
-export const webhookToken = (p: Provider) => createHmac("sha256", process.env.PARTNER_WEBHOOK_KEY!).update(p === LIVE ? "asaas-webhook-real" : "asaas-webhook").digest("hex");
+export const webhookToken = (p: Provider) => mac(p === LIVE ? "asaas-webhook-real" : "asaas-webhook");
 export function validToken(p: Provider, given: string | null) {
   const a = Buffer.from(given ?? ""), b = Buffer.from(webhookToken(p));
   return a.length === b.length && timingSafeEqual(a, b);
@@ -58,7 +51,7 @@ async function sync(p: Provider) {
 }
 /** Envia o que está na fila e confere o que está em andamento, em cada ambiente configurado. Devolve null quando não há nenhum. */
 export async function syncPartner(): Promise<true | null> {
-  const on = [TEST, LIVE].filter(ready);
+  const set = await Promise.all([TEST, LIVE].map(ready)), on = [TEST, LIVE].filter((_, i) => set[i]);
   if (!on.length) return null;
   // Um ambiente com problema não para o outro.
   const bad = (await Promise.allSettled(on.map(sync))).filter((r) => r.status === "rejected");

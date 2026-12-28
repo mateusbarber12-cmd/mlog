@@ -6,7 +6,7 @@ import { requireStaff } from "@/lib/auth";
 import { dateTime, money } from "@/lib/format";
 import { LIVE, ready } from "@/lib/partner/asaas";
 import { createClient } from "@/lib/supabase/server";
-import { checkBalance, checkWithPartner, openToAll, retryOperation, reviewEvent, saveLiveLimits, savePartner, savePilotLimits, setPilotCompany, setTestPartner, startLive } from "@/lib/wallet-actions";
+import { checkBalance, checkWithPartner, openToAll, retryOperation, reviewEvent, saveLiveLimits, savePartner, savePartnerKey, savePilotLimits, setPilotCompany, setTestPartner, startLive } from "@/lib/wallet-actions";
 import { eventErrors, operationKind, type Operation } from "@/lib/wallet";
 
 type Issue = { type: "event" | "failed" | "stale" | "dispute" | "balance"; id: string; at: string; error: string | null; amount_cents: number | null; outcome: string | null; kind: Operation["kind"] | null; code: number | null; expected: number | null; service_id: string | null; who: string | null; acceptable: boolean };
@@ -16,7 +16,7 @@ const titles: Record<Issue["type"], string> = { event: "Aviso não aplicado", fa
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ teste?: string }> }) {
   const { roles } = await requireStaff("admin", "finance"), test = (await searchParams).teste === "1", env = test ? "simulation" : "live", db = await createClient();
-  const [settings, issues, ops, checks, totals, terms, chosen, real] = await Promise.all([db.from("payment_settings").select("partner_name, manual_enabled, provider, test_provider, live_paused, live_max_deposit_cents, live_carrier, live_since, pilot, pilot_total_cents").single(), db.rpc("list_divergences", { p_simulated: test }),
+  const [settings, issues, ops, checks, totals, terms, chosen, real] = await Promise.all([db.from("payment_settings").select("partner_name, manual_enabled, provider, test_provider, live_paused, live_max_deposit_cents, live_carrier, live_since, pilot, pilot_total_cents, live_key_at").single(), db.rpc("list_divergences", { p_simulated: test }),
     db.from("partner_operations").select("*, companies(legal_name, trade_name), professionals(full_name), partner_attempts(outcome, detail, created_at)").eq("environment", env).order("created_at", { ascending: false }).order("id", { referencedTable: "partner_attempts" }).limit(50),
     db.from("balance_checks").select("*").eq("environment", env).order("id", { ascending: false }).limit(10), db.rpc("wallet_totals", { p_simulated: test }), db.from("contract_versions").select("audience").not("published_at", "is", null),
     db.from("pilot_companies").select("company_id, companies(legal_name, trade_name)").order("created_at"), db.from("companies").select("id, legal_name, trade_name").eq("status", "approved").eq("is_test", false).order("legal_name").limit(500)]);
@@ -28,6 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const free = real.data!.filter((c) => !pilots.some((p) => p.company_id === c.id)).map((c) => ({ value: c.id, label: nameOf(c) }));
   const limits = <><Input name="max" label="Maior valor por depósito (R$)" inputMode="decimal" required defaultValue={reais(s.live_max_deposit_cents)} /><Input name="total" label="Total de depósitos permitido (R$)" hint={s.pilot ? undefined : "Só vale quando você escolhe uma empresa."} inputMode="decimal" required defaultValue={reais(s.pilot_total_cents)} />
     <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="carrier" defaultChecked={s.live_carrier} className="size-5 accent-brand-dark" />Incluir carga com veículo do motorista</label></>;
+  const hasKey = await ready(LIVE), keyForm = <ActionForm action={savePartnerKey} button="Guardar chave" resetOnOk className="grid max-w-xl gap-4"><Input name="partner_key" type="password" label="Chave de API da conta real" required maxLength={600} autoComplete="off" hint="Fica cifrada e não aparece de novo. Não envie por mensagem." /></ActionForm>;
   return (
     <>
       <h1 className="text-3xl">Parceiro financeiro</h1>
@@ -49,7 +50,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             {free.length > 0 && <Reveal label="Liberar outra empresa"><ActionForm action={setPilotCompany} button="Liberar empresa" className="mt-3 grid max-w-md gap-4"><input type="hidden" name="on" value="true" /><Select name="company" label="Empresa" options={free} /></ActionForm></Reveal>}
             <ActionForm key={JSON.stringify(s)} action={savePilotLimits} button="Salvar limites" className="mt-6 grid max-w-md gap-4">{limits}
               <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="paused" defaultChecked={s.live_paused} className="size-5 accent-brand-dark" />Pausar depósitos e pagamentos</label></ActionForm>
-          </> : !ready(LIVE) ? <p>Falta guardar a chave da conta real do Asaas na Vercel.</p> : <>
+          </> : !hasKey ? <>
+            <ol className="mb-5 list-decimal space-y-1 pl-5"><li>Entre em asaas.com, na conta da Mlog, sem a etiqueta SANDBOX.</li><li>Clique no bonequinho, em Integrações e em Chaves de API.</li><li>Gere uma chave, copie e cole aqui.</li></ol>{keyForm}
+          </> : <>
             {!(has("company") && has("professional")) && <p className="mb-4 max-w-3xl rounded-2xl bg-peach p-4">Ainda não há contratos publicados. Sem eles, nenhuma das partes aceita as regras da Mlog no aplicativo.</p>}
             <ActionForm action={startLive} button="Ligar dinheiro real" className="grid max-w-2xl gap-4"><Select name="company" label="Quem pode usar" empty="Todas as empresas aprovadas" options={free} />{limits}
               <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="ack" required className="size-5 shrink-0 accent-brand-dark" />A Mlog decidiu começar e assume a responsabilidade, mesmo que as respostas do Asaas, do advogado e do contador ainda estejam pendentes.</label></ActionForm>
@@ -62,6 +65,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="carrier" defaultChecked={s.live_carrier} className="size-5 accent-brand-dark" />Liberar carga com veículo do agregado</label></ActionForm>
         </Card>
       )}
+      {!test && roles.includes("admin") && hasKey && <Card title="Chave do Asaas" intro={s.live_key_at ? `Guardada pelo painel em ${dateTime(s.live_key_at)}.` : "Guardada na Vercel."}>{s.live_key_at && <Reveal label="Trocar chave">{keyForm}</Reveal>}</Card>}
       {test && <Card title="Asaas de teste" intro={s.test_provider ? "Ligado. Novos depósitos e pagamentos das contas de teste passam pelo ambiente de teste do Asaas." : "Desligado. As contas de teste usam o simulador da própria plataforma."}>
         {roles.includes("admin") && <ActionForm key={String(s.test_provider)} action={setTestPartner} button={s.test_provider ? "Voltar para o simulador" : "Ligar Asaas de teste"} tone={s.test_provider ? "btn-line" : undefined} className="hidden"><input type="hidden" name="on" value={String(!s.test_provider)} /></ActionForm>}
       </Card>}
