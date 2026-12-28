@@ -22,7 +22,7 @@ type Detail = Omit<ServiceCard, "professional"> & {
   requires_ciot: boolean; ciot: string | null; payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
   history: { to: string; reason: string | null; at: string }[]; proofs: { id: string; receiver: string; at: string }[]; occurrences: (Incident & { id: string; description: string; resolution: string | null; at: string; files: string[] })[];
 };
-type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; points: number; rating: number | null; done: number };
+type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; onboarded: boolean; points: number; rating: number | null; done: number };
 export type Role = "company" | "professional" | "operations" | "finance" | "admin";
 const severities: Record<string, string> = { low: "Baixa", medium: "Média", high: "Alta" };
 const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.status === "in_progress" && s.destination ? `${s.stops ? s.areas!.split(",")[0] : s.destination}, ${s.destination_city}, BA` : `${s.origin}, ${s.origin_city}, BA`)}`;
@@ -111,7 +111,7 @@ async function Candidates({ id }: { id: string }) {
   if (error) throw error;
   const all = data as Candidate[];
   const list = (rows: Candidate[], button: string) => <ul className="divide-y divide-line">{rows.map((c) => (
-    <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-lg font-semibold">{c.name}</p><p className="text-muted">{[c.city, c.vehicle ?? (c.cnh && `CNH ${c.cnh}`), score(c)].filter(Boolean).join(" · ")}</p></div>
+    <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-lg font-semibold">{c.name}{c.onboarded && <span className="ml-2 inline-block rounded-full bg-[#d9efe6] px-3 py-0.5 text-sm font-medium text-[#0b6455]">Integração feita</span>}</p><p className="text-muted">{[c.city, c.vehicle ?? (c.cnh && `CNH ${c.cnh}`), score(c)].filter(Boolean).join(" · ")}</p></div>
       <ActionForm action={chooseProfessional} button={button} className="hidden"><input type="hidden" name="id" value={id} /><input type="hidden" name="professional_id" value={c.id} /></ActionForm></li>))}</ul>;
   const applied = all.filter((c) => c.applied), others = all.filter((c) => !c.applied);
   return (

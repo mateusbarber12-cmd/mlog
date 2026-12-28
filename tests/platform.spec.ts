@@ -385,6 +385,7 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   await expect(page.getByRole("heading", { name: "Olá, Motorista" })).toBeVisible();
   await noOverflow(page);
   await page.getByRole("link", { name: "Perfil" }).click();
+  await page.getByRole("link", { name: "Dados, documentos e veículos" }).click();
   await expect(page.getByText("Seu cadastro está aprovado.")).toBeVisible();
 });
 
@@ -465,6 +466,7 @@ test("profissional exclui a própria conta e os documentos", async ({ page }) =>
   sql(`insert into professionals (id, user_id, kinds, full_name, cpf, status) select '${pid}', id, '{helper}', 'Exclusão Teste', '${newCpf()}', 'pending' from auth.users where email = '${email}'`);
   expect((await db.storage.from("documents").upload(path, Buffer.from("%PDF-1.4 teste"), { contentType: "application/pdf" })).error).toBeNull();
   await switchTo(page, email);
+  await page.goto("/conta");
   await page.getByRole("link", { name: "Excluir minha conta" }).click();
   await noOverflow(page);
   await page.getByLabel("Sua senha").fill("senha-errada-1");
@@ -963,7 +965,7 @@ test("empresa completa o contato, pede crédito e recebe a liberação", async (
   await page.goto("/conta/ocorrencias");
   await expect(page.getByText("Nenhuma ocorrência em aberto.")).toBeVisible();
   await page.goto("/conta/contrato");
-  await expect(page.getByRole("heading", { name: "Contrato", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Contrato e privacidade" })).toBeVisible();
   await noOverflow(page);
   await page.goto("/conta/perfil");
   await expect(page.getByLabel("Cargo")).toHaveValue("Gerência");
@@ -1164,5 +1166,41 @@ test("administrador preenche os contratos com os dados da Mlog", async ({ page }
   await expect(page.getByLabel("Texto do contrato").getByText(/Mlog Teste Ltda, CNPJ 11\.222\.333\/0001-81, com sede em Rua de Teste/)).toBeVisible();
   await page.getByRole("link", { name: "Motoristas, ajudantes e agregados" }).click();
   await expect(page.getByLabel("Texto do contrato").getByText(/foro de Salvador\/BA/)).toBeVisible();
+  await noOverflow(page);
+});
+
+test("profissional faz a integração e consulta a ajuda", async ({ page }) => {
+  const email = await user(), pid = crypto.randomUUID();
+  sql(`insert into professionals (id, user_id, kinds, full_name, cpf, status) select '${pid}', id, '{helper}', 'Integra Teste', '${newCpf()}', 'pending' from auth.users where email = '${email}'`);
+  signContract(pid);
+  await switchTo(page, email);
+  await page.goto("/conta/inicio");
+  await expect(page.getByRole("heading", { name: "Já posso me candidatar?" })).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("link", { name: /Integração.*0 de 6/ }).click();
+  await page.getByRole("link", { name: "Começar" }).click();
+  await page.getByLabel("É descontada dos R$ 200").check();
+  await page.getByRole("button", { name: "Responder" }).click();
+  await expect(page.getByText("Ainda não. Leia os pontos de novo")).toBeVisible();
+  for (const answer of ["É cobrada da empresa, por fora", "Quando a empresa me escolhe e eu aceito", "Envio o comprovante pelo aplicativo", "Chamar o socorro", "O valor fica aguardando a nota", "Desisto pelo aplicativo e digo o motivo"]) {
+    await page.getByLabel(answer).check();
+    await noOverflow(page);
+    await page.getByRole("button", { name: "Responder" }).click();
+  }
+  await expect(page.getByText("Integração concluída. Bom trabalho!")).toBeVisible();
+  await page.goto("/conta/integracao/veiculo");
+  await expect(page.getByRole("heading", { name: "Veículo e carga" })).toHaveCount(0);
+  sql(`update professionals set status = 'approved' where id = '${pid}'`);
+  await page.goto("/conta");
+  await expect(page.getByText("Novo na Mlog")).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("link", { name: "Central de ajuda" }).click();
+  await page.getByLabel("Qual é a sua dúvida?").fill("nota fiscal prefeitura");
+  await page.getByText("Como informo a nota fiscal?").click();
+  await expect(page.getByText("Valor igual ao do serviço")).toBeVisible();
+  await expect(page.getByText("Como ganho pontos?")).toHaveCount(0);
+  await noOverflow(page);
+  await page.goto("/conta/privacidade");
+  await expect(page.getByRole("heading", { name: "Seus direitos" })).toBeVisible();
   await noOverflow(page);
 });

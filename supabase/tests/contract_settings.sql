@@ -1,4 +1,5 @@
 begin;
+set local timezone to 'America/Bahia';
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 select plan(18);

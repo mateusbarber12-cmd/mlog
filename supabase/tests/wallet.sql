@@ -1,5 +1,6 @@
 -- Carteira pré-paga: os 14 casos pedidos, permissões e separação entre teste e real.
 begin;
+set local timezone to 'America/Bahia';
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 select plan(93);

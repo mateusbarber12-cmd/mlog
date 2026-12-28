@@ -154,7 +154,7 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 14.4. A Mlog pode suspender o cadastro em caso de fraude, documento irregular, risco a pessoas ou descumprimento deste contrato, informando o motivo e ouvindo o Profissional.
 
 15. ACEITE ELETRÔNICO E FORO
-15.1. O aceite na plataforma registra nome, CNPJ, e-mail, data, hora e código do texto. As partes reconhecem esse registro como prova da contratação.
+15.1. O aceite na plataforma registra nome, CPF ou CNPJ, e-mail, data, hora e código do texto. As partes reconhecem esse registro como prova da contratação.
 15.2. Fica eleito o foro de [CIDADE]/BA para resolver conflitos deste contrato, respeitado o foro que a lei garantir ao Profissional.` };
 
 export type Audience = "company" | "professional";

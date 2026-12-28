@@ -1,0 +1,2 @@
+import Link from "next/link";
+export const TermsTabs = ({ current }: { current: "contrato" | "privacidade" }) => <nav aria-label="Documentos" className="mt-4 flex gap-2">{([["contrato", "Contrato"], ["privacidade", "Privacidade"]] as const).map(([k, l]) => <Link key={k} href={`/conta/${k}`} aria-current={k === current ? "page" : undefined} className="flex min-h-11 items-center rounded-full border border-[#d9d9d9] bg-white px-5 aria-[current=page]:border-brand aria-[current=page]:bg-peach aria-[current=page]:font-semibold">{l}</Link>)}</nav>;

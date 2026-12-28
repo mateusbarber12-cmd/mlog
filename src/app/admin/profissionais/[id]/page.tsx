@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { Card } from "@/components/fields";
 import { drives, Documents, Facts, pendingItems, professionalFacts, ProfessionalForm, Regions, Vehicles, type Professional } from "@/components/registration";
 import { requireStaff } from "@/lib/auth";
+import { lessonsFor } from "@/lib/onboarding";
 import { createClient } from "@/lib/supabase/server";
 import { revealAccount } from "../../review-actions";
 import { DocumentReview, LinkAccount, RegistrationReview, ServiceHistory, StatusTitle } from "../../review-blocks";
@@ -21,6 +22,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const p = pro.data as Professional, ops = roles.some((r) => r !== "finance"), pending = await pendingItems(id);
   const { data: total, error } = await db.rpc("professional_score", { p_id: id });
   if (error) throw error;
+  const learned = await db.from("onboarding_lessons").select("lesson", { count: "exact", head: true }).eq("professional_id", id);
+  if (learned.error) throw learned.error;
   return (
     <div className="mx-auto max-w-5xl">
       <Link href="/admin/profissionais" className="inline-flex min-h-11 items-center underline">Profissionais</Link>
@@ -35,7 +38,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {roles.some((r) => r !== "operations") && <Link href={`/admin/financeiro/profissional/${id}`} className="mt-4 inline-flex min-h-11 items-center underline">Ver saldo e extrato</Link>}
       {roles.includes("admin") && <TestAccount professional={id} />}
       {ops && !p.user_id && <Card title="Acesso à plataforma"><LinkAccount professionalId={id} /></Card>}
-      <Card title="Desempenho"><Facts items={[["Pontos", total.points], ["Serviços concluídos", total.done], ["Nota média", total.rating ? `${Number(total.rating).toLocaleString("pt-BR")} em ${total.reviews} avaliações` : "Sem avaliação"], ["Desistências após aceitar", total.left]]} /></Card>
+      <Card title="Desempenho"><Facts items={[["Pontos", total.points], ["Serviços concluídos", total.done], ["Nota média", total.rating ? `${Number(total.rating).toLocaleString("pt-BR")} em ${total.reviews} avaliações` : "Sem avaliação"], ["Desistências após aceitar", total.left], ["Integração", `${learned.count} de ${lessonsFor(p.kinds).length} lições`]]} /></Card>
       <ServiceHistory rows={services.data!} />
     </div>
   );
