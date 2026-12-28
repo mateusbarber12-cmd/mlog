@@ -8,10 +8,10 @@ type Item = [string, string, LucideIcon];
 const professionalItems: Item[] = [["/conta/inicio", "Início", House], ["/conta/ofertas", "Ofertas", Search], ["/conta/servicos", "Serviços", Briefcase], ["/conta/treinalog", "TreinaLog", GraduationCap], ["/conta/extrato", "Ganhos", Wallet]];
 /** Menu do painel da empresa. No celular ficam só os cinco de `companyMain`; o resto aparece na tela inicial. */
 const companyMain: Item[] = [["/conta/inicio", "Início", House], ["/conta/servicos/novo", "Contratar", UserPlus], ["/conta/servicos", "Serviços", ClipboardList], ["/conta/extrato", "Carteira", CircleDollarSign], ["/conta", "Empresa", Building2]];
+const companyReports: Item = ["/conta/relatorios", "Relatórios", ChartColumn];
 const companyGroups: [string, LucideIcon, [string, string][]][] = [
   ["Operacional", ClipboardList, [["/conta/servicos", "Serviços"], ["/conta/veiculos", "Veículos disponíveis"], ["/conta/favoritos", "Favoritos"], ["/conta/ocorrencias", "Ocorrências"]]],
-  ["Financeiro", CircleDollarSign, [["/conta/extrato", "Extrato"], ["/conta/extrato/saldo", "Depósitos e notas"], ["/conta/extrato/reembolsos", "Reembolsos"], ["/conta/simulador", "Simular custo"]]],
-  ["Relatórios", ChartColumn, [["/conta/relatorios", "Serviços e valores"]]],
+  ["Financeiro", CircleDollarSign, [["/conta/extrato", "Carteira"], ["/conta/extrato/saldo", "Depósitos e notas"], ["/conta/extrato/reembolsos", "Reembolsos"], ["/conta/simulador", "Simular custo"]]],
   ["Empresa", Building2, [["/conta", "Dados da empresa"], ["/conta/contrato", "Contrato"], ["/conta/perfil", "Meu perfil"]]],
 ];
 const isCurrent = (path: string, href: string) => (href === "/conta" || href === "/conta/servicos/novo" ? path === href : path.startsWith(href) && !(href === "/conta/servicos" && path === "/conta/servicos/novo"));
@@ -39,12 +39,12 @@ export function AccountNav() {
 export function CompanyNav() {
   const path = usePathname();
   // O endereço mais específico ganha: em Depósitos, Extrato não fica marcado.
-  const at = [...companyMain.map(([h]) => h), ...companyGroups.flatMap(([, , l]) => l.map(([h]) => h))].filter((h) => isCurrent(path, h)).sort((a, b) => b.length - a.length)[0];
+  const at = [...companyMain, companyReports].map(([h]) => h).concat( ...companyGroups.flatMap(([, , l]) => l.map(([h]) => h))).filter((h) => isCurrent(path, h)).sort((a, b) => b.length - a.length)[0];
   const single = "flex min-h-12 items-center gap-3 rounded-2xl! px-4 font-medium hover:bg-[#f6f6f7] aria-[current=page]:bg-peach aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark";
   return (
     <>
       <nav aria-label="Painel da empresa" className="sticky top-19 hidden max-h-[calc(100dvh-4.75rem)] overflow-y-auto p-4 text-[0.95rem] lg:block">
-        {companyMain.slice(0, 2).map(([href, label, Icon]) => <Link key={href} href={href} aria-current={at === href ? "page" : undefined} className={single}><Icon aria-hidden className="size-5.5" strokeWidth={1.8} />{label}</Link>)}
+        {[...companyMain.slice(0, 2), companyReports].map(([href, label, Icon]) => <Link key={href} href={href} aria-current={at === href ? "page" : undefined} className={single}><Icon aria-hidden className="size-5.5" strokeWidth={1.8} />{label}</Link>)}
         {companyGroups.map(([name, Icon, links]) => (
           <details key={name} open className="group/menu mt-2 border-t border-[#eaeaea] pt-2">
             <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 font-medium hover:bg-[#f6f6f7] [&::-webkit-details-marker]:hidden"><Icon aria-hidden className="size-5.5" strokeWidth={1.8} />{name}<ChevronDown aria-hidden className="ml-auto size-4 transition-transform group-open/menu:rotate-180 motion-reduce:transition-none" /></summary>
