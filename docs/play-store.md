@@ -20,19 +20,21 @@ cd android && MLOG_KEYSTORE=/caminho/mlog-upload.jks MLOG_KEYSTORE_PASSWORD=... 
 ## Ficha da loja
 
 - **Nome:** MotoristaLog
-- **Descrição curta:** Diárias e viagens para motoristas e ajudantes com MEI ou CNPJ na Bahia.
+- **Descrição curta:** Diárias, viagens e cargas para motoristas e ajudantes na Bahia.
 - **Categoria:** Negócios. **Gratuito**, sem anúncios nem compras.
 - **Política de privacidade:** https://mlogsolucoes.com.br/privacidade
 - **Exclusão de conta:** https://mlogsolucoes.com.br/excluir-conta
 
 **Descrição completa:**
 
-> O MotoristaLog conecta motoristas e ajudantes autônomos a empresas que precisam de diárias e viagens na Bahia.
+> O MotoristaLog conecta motoristas e ajudantes autônomos a empresas que precisam de diárias, viagens e cargas na Bahia.
 >
 > • Veja local, datas e valor antes de se candidatar
-> • Receba ofertas das cidades que você atende
+> • Receba no celular as ofertas das cidades que você atende
+> • Agregue seu veículo e receba cargas como transportador autônomo (TAC)
 > • Registre o início e envie o comprovante pelo celular
 > • Acompanhe o que foi liberado e o que falta receber
+> • Veja suas diárias feitas, seus pontos e suas avaliações
 >
 > Para participar, crie sua conta, envie os documentos e aguarde a análise da MLOG. É preciso ter MEI ou CNPJ. Motoristas precisam de CNH válida na categoria do veículo.
 >
@@ -44,13 +46,19 @@ Dados coletados, todos ligados à pessoa e usados para o funcionamento do aplica
 
 | Tipo | O quê | Obrigatório |
 |---|---|---|
-| Informações pessoais | nome, e-mail, telefone, cidade, CPF, CNPJ, CNH | sim |
+| Informações pessoais | nome, e-mail, telefone, cidade, CPF, CNPJ, CNH, RNTRC e placa do veículo | sim |
 | Informações financeiras | chave Pix, histórico de serviços e repasses | sim |
 | Fotos e arquivos | documentos e comprovantes enviados | sim |
+| Fotos | foto de perfil | não |
+| Identificador do aparelho | endereço de envio das notificações, se a pessoa ativar | não |
 
 - Dados cifrados em trânsito: sim. A pessoa pode pedir a exclusão: sim.
-- Compartilhamento: a empresa contratante vê nome, telefone e CNH de quem aceitou o serviço dela.
+- Compartilhamento: a empresa contratante vê nome, foto, avaliações e categoria da CNH de quem se candidata, e o telefone e a placa de quem aceitou o serviço dela.
 - Não coleta localização, contatos nem dados de publicidade.
+
+## Notificações
+
+O pacote pede a permissão de notificações do Android e entrega os avisos do site com o nome e o ícone do aplicativo (`DelegationService`).
 
 ## Antes de enviar
 
