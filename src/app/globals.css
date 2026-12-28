@@ -117,3 +117,26 @@ html:has(.pro) { background: #0c2a46; overscroll-behavior-y: none; }
   .step-back { animation: step-in 260ms ease-out; --from: -40px; }
 }
 @keyframes step-in { from { translate: var(--from); opacity: 0; } }
+
+/* Tela de abertura do aplicativo instalado. */
+.splash { display: none; }
+html[data-splash] .splash {
+  @apply fixed inset-0 z-100 flex flex-col items-center justify-center overflow-hidden bg-[#0c2a46] text-white;
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  animation: splash-out 0.35s ease-in 2.1s forwards;
+}
+.splash-logo { animation: splash-logo 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.splash-road { @apply relative mt-16 h-14 w-full; }
+.splash-road::after { content: ""; @apply absolute inset-x-0 bottom-0 h-[3px]; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.45) 0 26px, transparent 26px 48px); animation: splash-road 0.32s linear infinite; }
+.splash-truck { @apply absolute bottom-1 left-1/2 -ml-12 h-12; animation: splash-in 0.6s ease-out both, splash-go 0.5s ease-in 1.75s forwards; }
+.splash-wheel { transform-box: fill-box; transform-origin: center; animation: splash-turn 0.45s linear infinite; }
+@keyframes splash-logo { from { transform: scale(0.82); opacity: 0; } }
+@keyframes splash-road { to { background-position-x: -48px; } }
+@keyframes splash-in { from { transform: translateX(-70vw); } }
+@keyframes splash-go { to { transform: translateX(80vw); } }
+@keyframes splash-turn { to { transform: rotate(360deg); } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .splash *, .splash-road::after { animation: none; }
+  html[data-splash] .splash { animation-delay: 0.9s; }
+}

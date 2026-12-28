@@ -1547,3 +1547,16 @@ test("recupera a senha pelo CPF sem revelar o e-mail", async ({ page, request })
   await page.goto(await mailLink(request, email));
   await expect(page).toHaveURL(/nova-senha|auth\/confirm/);
 });
+
+test("aplicativo instalado mostra a abertura uma vez, e o site não", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.locator(".splash")).toBeHidden();
+  await page.addInitScript(() => { const real = window.matchMedia.bind(window); window.matchMedia = (q) => (q === "(display-mode: standalone)" ? ({ matches: true } as MediaQueryList) : real(q)); });
+  await page.goto("/login");
+  await expect(page.locator(".splash")).toBeVisible();
+  await expect(page.locator(".splash")).toBeHidden();
+  await page.reload();
+  await expect(page.locator(".splash")).toBeHidden();
+  const image = await page.locator('link[rel="apple-touch-startup-image"]').first().getAttribute("href");
+  expect((await page.request.get(image!)).headers()["content-type"]).toBe("image/png");
+});
