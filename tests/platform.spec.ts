@@ -607,6 +607,8 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await expect(page.getByText("2 cargas publicadas")).toBeVisible();
   await expect(page.getByText(`8 paradas: Cabula ${tag}`)).toBeVisible();
 
+  // A lista mostra 60 veículos: tira os que sobraram de execuções antigas no banco local
+  sql(`update vehicles set active = false where active and owner_professional_id in (select id from professionals where (full_name ~ '^(Zeca|Nina)[0-9a-f]{8} Teste$' or full_name like 'Transportador %') and created_at < now() - interval '10 minutes')`);
   await page.goto("/conta/veiculos");
   await noOverflow(page);
   await page.getByRole("listitem").filter({ hasText: name }).getByRole("link", { name: "Escolher este veículo" }).click();
@@ -1488,10 +1490,23 @@ test("agregado propõe outro valor, empresa aceita e salva nos favoritos", async
   await expect(page.getByText(/Novo na rota, 0 pontos/)).toBeVisible();
   await noOverflow(page);
 
+  // Conta de teste já gera o contrato do serviço, com a marca de teste
+  const sid = url.split("/").pop();
+  sql(`update companies set is_test = true where id = (select company_id from services where id = '${sid}'); update professionals set is_test = true where id = (select professional_id from services where id = '${sid}')`);
   await switchTo(page, driverEmail);
   await page.goto(url);
+  const paper = page.getByRole("region", { name: "Texto do contrato do serviço" });
+  await expect(paper).toContainText("TESTE, SEM VALIDADE");
+  await expect(paper).toContainText("Total: R$ 400,00.");
+  await noOverflow(page);
+  await page.getByLabel("Li e aceito o contrato deste serviço.").check();
   await page.getByRole("button", { name: "Aceitar serviço" }).click();
   await expect(page.getByText("Falta a Mlog registrar o CIOT e o motorista informar o seguro.")).toBeVisible();
+  await page.getByText(/Contrato do serviço, aceito em/).click();
+  await expect(page.getByText("Código do texto", { exact: true })).toBeVisible();
+  await noOverflow(page);
+  const file = await page.request.get(`/exportar/contrato-servico/${sid}`);
+  expect(file.headers()["content-type"]).toBe("application/pdf");
   await page.getByLabel("Seguradora").fill("Seguradora Teste");
   await page.getByLabel("Número da apólice").fill("AP-9");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();

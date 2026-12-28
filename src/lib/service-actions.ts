@@ -115,7 +115,9 @@ export async function publishLoads(_: FormState, form: FormData): Promise<FormSt
 export async function answerOffer(_: FormState, f: FormData) { const yes = f.get("yes") === "true"; return run("answer_offer", { p_service: text(f, "id"), p_interested: yes }, yes ? "Candidatura enviada." : ""); }
 export async function chooseProfessional(_: FormState, f: FormData) { return run("choose_professional", { p_service: text(f, "id"), p_professional: text(f, "professional_id") }, ""); }
 export async function answerChoice(_: FormState, f: FormData): Promise<FormState> {
-  const yes = f.get("yes") === "true", state = await run("answer_choice", { p_service: text(f, "id"), p_accept: yes, p_vehicle: text(f, "vehicle_id") || null }, "");
+  const yes = f.get("yes") === "true";
+  if (yes && f.get("contract") === "1" && f.get("agree") !== "1") return { error: "Leia o contrato do serviço e marque que aceita." };
+  const state = await run("answer_choice", { p_service: text(f, "id"), p_accept: yes, p_vehicle: text(f, "vehicle_id") || null }, "");
   if (!state.error && !yes && !(await getAccount())?.roles.length) redirect("/conta/ofertas");
   return state;
 }

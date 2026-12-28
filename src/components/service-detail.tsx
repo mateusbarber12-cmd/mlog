@@ -10,7 +10,9 @@ import { answerChoice, cancelService, chooseProfessional, confirmDelivery, leave
 import { statusLabel } from "@/lib/service-status";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
+import { ContractText } from "./contract-text";
 import { FavoriteButton } from "./favorite";
+import { contractRecord, type ServiceContract } from "@/lib/service-contract";
 import { levelOf } from "@/lib/levels";
 import { Card, Input, Select } from "./fields";
 import { Facts } from "./registration";
@@ -40,9 +42,11 @@ export const score = (c: { points: number; rating: number | null } & Work) => `$
 export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }) {
   if (!z.uuid().safeParse(id).success) notFound();
   const db = await createClient();
-  const [{ data, error }, cash] = await Promise.all([db.rpc("service_view", { p_id: id }), db.rpc("service_money", { p_id: id })]);
+  const [{ data, error }, cash, paper] = await Promise.all([db.rpc("service_view", { p_id: id }), db.rpc("service_money", { p_id: id }), db.rpc("service_contract", { p_service: id })]);
   if (error) throw error;
   if (cash.error) throw cash.error;
+  if (paper.error) throw paper.error;
+  const contract = paper.data as ServiceContract | null;
   if (!data) notFound();
   const m = cash.data as ServiceMoney, disputed = !!m.dispute && !m.dispute.resolution, s = data as Detail, company = roles.includes("company"), professional = roles.includes("professional"), ops = roles.includes("operations") || roles.includes("admin"), finance = roles.includes("finance") || roles.includes("admin");
   const hid = <input type="hidden" name="id" value={id} />;
@@ -65,7 +69,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
       {(company || ops) && open && s.kind === "freight" && <Proposals id={id} service={s} company={company} />}
       {(company || ops) && open && <Candidates id={id} company={company} />}
       {(company || ops) && s.status === "professional_selected" && <Card title="Aguardando resposta" intro={`${s.professional!.name} recebeu o convite e precisa aceitar ou recusar.`}>{null}</Card>}
-      {(professional || ops) && s.status === "professional_selected" && <Answer service={s} ops={ops} />}
+      {(professional || ops) && s.status === "professional_selected" && <Answer service={s} ops={ops} contract={contract} />}
       {ops && s.requires_ciot && !["cancelled", "paid"].includes(s.status) && <Card title="CIOT" intro={s.ciot ? `Registrado: ${s.ciot}` : "O motorista só pode iniciar depois deste registro. O código é gerado fora da plataforma."}><ActionForm action={setCiot} button={s.ciot ? "Corrigir CIOT" : "Registrar CIOT"} className="grid max-w-md gap-3">{hid}<Input name="ciot" label="Número do CIOT" inputMode="numeric" required maxLength={20} /></ActionForm></Card>}
       {s.load_kind && (company || professional || ops) && (open || s.status === "professional_selected" || s.status === "awaiting_pickup") && (asksToll || s.insurance_by) && (asksToll || asksPolicy) && (
         <Card title={asksToll && asksPolicy ? "Vale-pedágio e seguro" : asksToll ? "Vale-pedágio" : "Seguro da carga"} intro="O motorista só pode iniciar com estes dados registrados. A contratação é feita fora da plataforma.">
@@ -97,6 +101,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           ...(s.professional ? [["Profissional", <span key="pro" className="flex items-center gap-3">{!professional && <Avatar id={s.professional_id!} version={s.professional.photo} name={s.professional.name} className="size-12" />}{s.professional.name}</span>], ...(s.professional.phone ? [["Telefone do profissional", tel(s.professional.phone)]] : [])] as [string, React.ReactNode][] : []),
           ...(!company && s.company_contact?.phone ? [["Contato na empresa", <span key="c">{s.company_contact.name}, {tel(s.company_contact.phone)}</span>]] as [string, React.ReactNode][] : []), ...(s.notes ? [["Observações", <span key="n" className="whitespace-pre-line">{s.notes}</span>]] as [string, React.ReactNode][] : []),
         ]} />
+        {contract?.accepted_at && <details className="mt-4 rounded-2xl border border-line p-4"><summary className="cursor-pointer font-semibold">Contrato do serviço, aceito em {dateTime(contract.accepted_at)}</summary><div className="mt-3"><ContractText body={contract.body} /></div><dl className="mt-5 grid gap-2 border-t border-line pt-4">{contractRecord(contract).map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-all">{v}</dd></div>)}</dl><a href={`/exportar/contrato-servico/${id}`} className="btn-line mt-4">Baixar em PDF</a></details>}
         {company && s.professional && <FavoriteButton id={s.professional_id!} name={s.professional.name} on={!!s.favorite} />}
         {!(professional && s.status === "professional_selected") && <TermList service={s as unknown as ServiceCard} />}
       </Card>
@@ -156,16 +161,16 @@ async function Candidates({ id, company }: { id: string; company: boolean }) {
   );
 }
 
-async function Answer({ service: s, ops }: { service: Detail; ops: boolean }) {
+async function Answer({ service: s, ops, contract }: { service: Detail; ops: boolean; contract: ServiceContract | null }) {
   const freight = s.kind === "freight";
   const db = await createClient(), chosen = freight ? (await db.from("services").select("vehicle_id").eq("id", s.id).maybeSingle()).data?.vehicle_id : null;
   const { data, error } = freight ? await db.from("vehicles").select("id, plate, vehicle_types!inner(name)").eq("owner_professional_id", s.professional_id!).eq("active", true).eq("vehicle_types.name", s.vehicle_type!) : { data: [], error: null };
   if (error) throw error;
   return (
     <Card title={ops ? "Responder pelo profissional" : "Você foi escolhido"} intro={ops ? "Use só depois de falar com a pessoa." : "Confira os detalhes abaixo antes de responder."}>
-      {(s.distance_km || s.dress || s.dress_note) && <div className="mb-5"><TermList service={s as unknown as ServiceCard} /><p className="mt-3">Ao aceitar, você concorda com este combinado. Ficou em dúvida? Fale com a empresa ou com a Mlog antes.</p></div>}
+      {contract ? <section aria-label="Contrato do serviço" className="mb-5"><h3>Contrato deste serviço</h3><div tabIndex={0} role="region" aria-label="Texto do contrato do serviço" className="mt-2 max-h-96 overflow-y-auto rounded-2xl border border-line p-4"><ContractText body={contract.body} /></div><a href={`/exportar/contrato-servico/${s.id}`} className="mt-1 inline-flex min-h-11 items-center underline underline-offset-4">Baixar em PDF</a></section> : (s.distance_km || s.dress || s.dress_note) && <div className="mb-5"><TermList service={s as unknown as ServiceCard} /><p className="mt-3">Ao aceitar, você concorda com este combinado. Ficou em dúvida? Fale com a empresa ou com a Mlog antes.</p></div>}
       <div className="flex flex-wrap items-end gap-4">
-        <ActionForm action={answerChoice} button="Aceitar serviço" className="grid gap-3"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="true" />{freight && <Select name="vehicle_id" label="Veículo que vai usar" defaultValue={chosen} options={data!.map((v) => ({ value: v.id, label: v.plate }))} />}</ActionForm>
+        <ActionForm action={answerChoice} button="Aceitar serviço" className="grid gap-3"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="true" />{freight && <Select name="vehicle_id" label="Veículo que vai usar" defaultValue={chosen} options={data!.map((v) => ({ value: v.id, label: v.plate }))} />}{contract && <><input type="hidden" name="contract" value="1" /><label className="flex min-h-11 items-start gap-3"><input type="checkbox" name="agree" value="1" required className="mt-1 size-5 shrink-0 accent-brand-dark" />{ops ? "O profissional leu o contrato e pediu o registro do aceite." : "Li e aceito o contrato deste serviço."}</label></>}</ActionForm>
         <ActionForm action={answerChoice} button="Recusar serviço" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="false" /></ActionForm>
       </div>
     </Card>

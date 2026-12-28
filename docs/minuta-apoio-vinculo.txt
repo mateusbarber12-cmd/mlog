@@ -1,0 +1,60 @@
+1. QUEM SÃO AS PARTES E PARA QUE SERVE
+1.1. MLOG: [RAZÃO SOCIAL], CNPJ [CNPJ DA MLOG], com sede em [ENDEREÇO COMPLETO].
+1.2. CONTRATANTE: [NOME DA EMPRESA], CNPJ [CNPJ DA EMPRESA], representada por [NOME E CARGO].
+1.3. Este termo completa os Termos e Condições de Uso da plataforma. Ele define como a Mlog apoia a Contratante quando um profissional contratado pela plataforma entra na Justiça pedindo vínculo de emprego.
+1.4. O apoio só existe para a Contratante que assinou este termo e só alcança serviços feitos pela plataforma durante a vigência dele.
+
+2. O QUE A MLOG OFERECE
+2.1. Entregar os registros da plataforma: candidatura, aceite, datas, valores, ocorrências e comprovantes.
+2.2. Indicar e pagar advogado independente para a defesa da Contratante no processo coberto. O advogado age com autonomia técnica e segue as regras da profissão.
+2.3. Reembolsar a condenação coberta, depois que ela for definitiva e o valor final for calculado, até o limite deste termo.
+
+3. LIMITES
+3.1. Limite por processo: [LIMITE POR PROCESSO].
+3.2. Quantidade: até [QUANTIDADE] processo coberto por [PERÍODO], contado pela data em que a Contratante foi citada.
+3.3. O reembolso soma indenização, custas e honorários ligados ao pedido de vínculo, dentro do limite.
+3.4. A Contratante escolhe receber por depósito em conta do mesmo CNPJ ou como saldo na plataforma, em até [DIAS PARA PAGAR] dias depois de entregar os documentos finais do processo.
+
+4. O QUE ESTÁ COBERTO
+4.1. O reconhecimento do vínculo do período trabalhado pela plataforma e as verbas que vierem dele: férias com um terço, décimo terceiro, FGTS e aviso prévio, todos proporcionais.
+
+5. O QUE NÃO ESTÁ COBERTO
+5.1. Acidente ou doença do trabalho, dano moral ou material, insalubridade, periculosidade, horas extras e contribuição previdenciária.
+5.2. Serviço combinado por fora da plataforma ou período anterior a este termo.
+5.3. Multa por atraso, má-fé ou descumprimento de ordem da Justiça causados pela Contratante.
+5.4. Se o processo misturar pedidos, o reembolso alcança só a parte coberta.
+
+6. CUIDADOS QUE A CONTRATANTE PRECISA TER
+6.1. Não manter o mesmo profissional por mais de 30 dias seguidos, somando serviços diferentes, e revezar depois do aviso de repetição da plataforma.
+6.2. Não passar de 12 horas de serviço por dia, já contadas as pausas, e garantir 11 horas de descanso entre um dia e outro. Se a lei fixar limite menor, vale a lei.
+6.3. Não dar tratamento de empregado: sem punição, sem exclusividade e sem exigência de ficar à disposição.
+6.4. Contratar, combinar mudanças e pagar somente pela plataforma.
+6.5. Não contratar pela plataforma quem foi seu empregado nos últimos [MESES] meses.
+
+7. COMO PEDIR O APOIO
+7.1. Avisar a Mlog em até 2 dias úteis depois de receber a citação ou intimação, pelo canal [E-MAIL PARA AVISO], com a cópia do processo.
+7.2. Enviar em até 5 dias os documentos que tiver, como controle de portaria, rastreamento, notas, comprovantes e mensagens. Se o prazo da Justiça for menor, enviar a tempo da defesa.
+7.3. A Mlog responde em até 2 dias úteis se o caso está dentro deste termo. Se negar, explica o motivo por escrito.
+7.4. O atraso no aviso só tira o direito quando prejudicar a defesa.
+7.5. A Contratante continua responsável por comparecer às audiências e cumprir as ordens da Justiça. Ela pode usar advogado próprio, mas nesse caso paga os honorários dele e combina a defesa com a Mlog para manter o reembolso.
+7.6. Acordo no processo só gera reembolso se a Mlog aprovar antes, por escrito.
+
+8. SE SÓ A MLOG FOR PROCESSADA
+8.1. A Contratante entrega os documentos e informações que tiver sobre o serviço. Ninguém é obrigado a testemunhar, e quem testemunhar deve dizer a verdade.
+
+9. QUANDO O DIREITO SE PERDE
+9.1. Informação falsa, fraude ou documento escondido de propósito.
+9.2. Descumprimento dos cuidados da cláusula 6, quando ele tiver contribuído para a condenação.
+9.3. A Contratante é ouvida antes de qualquer negativa.
+
+10. OUTRO SEGURO
+10.1. Se a Contratante tiver seguro para o mesmo risco, informa a Mlog. O mesmo prejuízo não é pago duas vezes.
+
+11. PRAZO E FIM
+11.1. Este termo vale por [PRAZO DO TERMO] e só é renovado com a concordância das duas partes.
+11.2. Qualquer parte pode encerrar com aviso de 30 dias. Processos já avisados e serviços já feitos durante a vigência continuam cobertos.
+
+12. DADOS, SIGILO, ASSINATURA E FORO
+12.1. Os documentos do processo são usados só para a defesa e para o cumprimento deste termo, conforme a Lei Geral de Proteção de Dados.
+12.2. As partes podem assinar por meio eletrônico que identifique quem assinou.
+12.3. Fica eleito o foro de [CIDADE]/BA.

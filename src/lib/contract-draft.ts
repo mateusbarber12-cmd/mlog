@@ -1,5 +1,5 @@
 /** Minutas próprias da Mlog, para o advogado revisar. Os campos entre colchetes são preenchidos com os dados informados em Regras, Contrato. */
-const company = { title: "Contrato de intermediação de serviços por diária e viagem", body: `1. QUEM SÃO AS PARTES
+const company = { title: "Termos e condições de uso da plataforma Mlog: empresas", body: `1. QUEM SÃO AS PARTES
 1.1. MLOG: [RAZÃO SOCIAL], CNPJ [CNPJ DA MLOG], com sede em [ENDEREÇO COMPLETO].
 1.2. CONTRATANTE: a empresa identificada no aceite deste contrato, representada pela pessoa que o aceita e que declara ter poderes para isso.
 1.3. PROFISSIONAL: motorista ou ajudante autônomo, com MEI ou outro CNPJ, cadastrado na plataforma.
@@ -8,17 +8,23 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 2.1. A Mlog mantém a plataforma, confere os documentos enviados pelos profissionais, divulga os serviços publicados e organiza o registro e os valores de cada serviço.
 2.2. O serviço é combinado entre a Contratante e o Profissional. A Mlog intermedeia esse encontro e não executa o serviço.
 2.3. Este contrato não trata de terceirização de equipe, que depende de proposta e contrato próprios.
+2.4. A plataforma pode parar por manutenção, falha de internet ou de outros fornecedores. A Mlog trabalha para restabelecer o acesso e não promete funcionamento sem interrupção.
 
 3. COMO A CONTRATAÇÃO ACONTECE
 3.1. A Contratante publica o serviço com local, datas, função, veículo, valor e tudo o que o Profissional precisa saber para decidir.
 3.2. O Profissional se candidata se quiser. A Contratante escolhe, e o serviço só fica fechado quando o Profissional aceita.
-3.3. As condições mostradas na publicação e aceitas pelos dois lados fazem parte deste contrato para aquele serviço.
+3.3. As condições mostradas na publicação e aceitas pelos dois lados fazem parte deste contrato para aquele serviço. No aceite, a plataforma gera e guarda o contrato do serviço, com as partes, as datas, o valor e essas condições.
 3.4. Atividades ou dias a mais precisam ser combinados e registrados na plataforma antes de acontecer.
+3.5. A Contratante pode salvar profissionais nos favoritos e convidá-los para novos serviços. O convite não obriga o Profissional a aceitar.
+3.6. A conta é pessoal. Cada parte guarda a própria senha, responde pelo que for feito com ela e avisa a Mlog se suspeitar de uso indevido.
 
 4. AUTONOMIA DO PROFISSIONAL
 4.1. O Profissional trabalha por conta própria, sem exclusividade, e pode recusar qualquer oferta.
 4.2. A Contratante não deve tratar o Profissional como empregado, nem usar a plataforma para suprir uma necessidade permanente de pessoal.
 4.3. A Contratante responde pela forma como conduz a relação com o Profissional no local de trabalho.
+4.4. Para não criar habitualidade, a Contratante reveza os profissionais e não mantém a mesma pessoa por mais de 30 dias seguidos, somando serviços diferentes. A plataforma avisa quando a pessoa chega a 10 dias em 30. O aviso é um alerta e não substitui o cuidado da Contratante.
+4.5. A Contratante não aplica punição, não controla o Profissional como empregado e não exige que ele fique à disposição fora do serviço aceito.
+4.6. Antes de escolher um ex-empregado, a Contratante confere com o próprio advogado se a lei permite a contratação naquele prazo.
 
 5. OBRIGAÇÕES DA CONTRATANTE
 5.1. Informar dados verdadeiros e manter o cadastro atualizado.
@@ -28,6 +34,9 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 5.5. Quando o veículo for dela, pagar combustível, pedágio, estacionamento e outras despesas do serviço, salvo se a publicação disser o contrário. Na carga com veículo do Profissional, o valor é fechado pela carga realizada e já inclui combustível, ajudante e descarga. O pedágio segue a lei do vale-pedágio.
 5.6. Conferir o comprovante e confirmar ou contestar o serviço em até 72 horas depois da entrega, ou no prazo mostrado na página do serviço. Sem resposta, e havendo comprovante, o serviço é confirmado automaticamente depois de um aviso.
 5.7. Informar na publicação a vestimenta e os equipamentos exigidos além do sapato fechado e do colete refletivo, que são obrigatórios em todo serviço.
+5.8. Não pedir mais de 12 horas de serviço por dia, já contadas as pausas, e garantir pelo menos 11 horas de descanso entre um dia e outro. Se a lei fixar limite menor, vale a lei.
+5.9. No serviço por viagem, pagar um adicional quando o término passar mais de 4 horas do previsto sem culpa do Profissional. O adicional é proporcional ao valor do serviço, por hora que passar desse limite. A espera é registrada nas ocorrências, e o pagamento é feito por um serviço complementar na plataforma.
+5.10. É proibido transportar ou movimentar produto ilegal, arma, droga ou mercadoria sem documento. Produto perigoso só com aviso na publicação e com a habilitação e os equipamentos que a lei exige.
 
 6. OBRIGAÇÕES DA MLOG
 6.1. Conferir os documentos do Profissional no cadastro e suspender quem descumprir as regras.
@@ -46,12 +55,15 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 8.1. Antes de o Profissional aceitar, a Contratante pode cancelar sem custo.
 8.2. Depois do aceite, valem o prazo e a multa mostrados na publicação. A parte da multa destinada ao Profissional também aparece ali.
 8.3. Se o Profissional desistir, a Contratante pode escolher outra pessoa ou cancelar e receber de volta o valor reservado.
+8.4. Em emergência, o Profissional pode indicar outra pessoa já aprovada na plataforma. A troca só vale se a Contratante concordar e escolher essa pessoa no serviço.
 
 9. DANOS, MULTAS E OCORRÊNCIAS
 9.1. Problemas durante o serviço devem ser registrados na plataforma assim que forem percebidos, com fotos e documentos.
 9.2. Cada parte responde pelos danos que causar, na forma da lei e conforme a sua culpa.
 9.3. A Mlog responde pelos serviços que ela mesma presta. Ela não assume o transporte, a carga, o veículo nem a execução do serviço, salvo nos casos previstos em lei.
 9.4. Valores em discussão podem ficar retidos até o fim da análise, com o motivo informado às partes.
+9.5. Se houver multa de trânsito por conduta do motorista, a Contratante envia o documento a ele e à Mlog assim que receber, a tempo de indicar o condutor e de permitir a defesa.
+9.6. A Mlog não oferece seguro nem garantia de ressarcimento por este documento. Qualquer cobertura adicional depende de termo próprio, aceito em separado.
 
 10. CONTATO POR FORA DA PLATAFORMA
 10.1. Serviços com profissionais apresentados pela Mlog devem ser contratados pela plataforma por [MESES DE CONTATO] meses depois do último serviço.
@@ -71,6 +83,9 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 13.2. Qualquer parte pode encerrá-lo a qualquer momento. Os serviços em andamento e os valores pendentes seguem até a conclusão.
 13.3. Se o texto mudar, a Contratante recebe aviso e precisa aceitar a nova versão para publicar outros serviços.
 13.4. A Mlog pode suspender o acesso em caso de fraude, falta de pagamento, risco a pessoas ou descumprimento deste contrato, informando o motivo.
+13.5. O nome, a marca, as telas e os textos da plataforma são da Mlog e só podem ser copiados com autorização. Documentos e dados enviados continuam sendo de quem os enviou.
+13.6. Se uma cláusula for considerada inválida, as outras continuam valendo. Deixar de cobrar uma obrigação uma vez não significa abrir mão dela.
+13.7. Avisos sobre este documento são enviados pela plataforma e pelo e-mail do cadastro.
 
 14. CARGA COM VEÍCULO DO TRANSPORTADOR AUTÔNOMO
 14.1. Estas regras valem quando o Profissional leva a carga com o próprio veículo, inclusive quando a plataforma o chama de agregado.
@@ -86,7 +101,7 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 15.1. O aceite na plataforma registra empresa, CNPJ, nome e função de quem aceitou, e-mail, data, hora e código do texto. As partes reconhecem esse registro como prova da contratação.
 15.2. Fica eleito o foro de [CIDADE]/BA para resolver conflitos deste contrato.` };
 
-const professional = { title: "Contrato de uso da plataforma por motorista e ajudante", body: `1. QUEM SÃO AS PARTES
+const professional = { title: "Termos e condições de uso da plataforma Mlog: motorista e ajudante", body: `1. QUEM SÃO AS PARTES
 1.1. MLOG: [RAZÃO SOCIAL], CNPJ [CNPJ DA MLOG], com sede em [ENDEREÇO COMPLETO].
 1.2. PROFISSIONAL: motorista ou ajudante identificado no aceite deste contrato, que trabalha por conta própria com MEI ou outro CNPJ.
 1.3. CONTRATANTE: a empresa que publica serviços na plataforma e escolhe o Profissional.
@@ -95,24 +110,28 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 2.1. A Mlog mantém a plataforma, confere os documentos do cadastro, mostra os serviços publicados e organiza o registro e os valores de cada serviço.
 2.2. O serviço é combinado entre o Profissional e a Contratante. A Mlog intermedeia esse encontro.
 2.3. O cadastro não garante serviços, quantidade de ofertas nem renda.
+2.4. A plataforma pode parar por manutenção, falha de internet ou de outros fornecedores. A Mlog trabalha para restabelecer o acesso e não promete funcionamento sem interrupção.
+2.5. As ofertas mostradas dependem das cidades, da função, dos documentos e dos requisitos do serviço. Entre os candidatos, a ordem considera favoritos da empresa, pontos e avaliações.
 
 3. AUTONOMIA
 3.1. O Profissional decide quando usar a plataforma, a quais ofertas se candidatar e quais serviços aceitar. Recusar uma oferta não gera punição.
 3.2. Não há exclusividade. O Profissional pode trabalhar para outras empresas e usar outras plataformas.
 3.3. O Profissional organiza o próprio trabalho, respeitando o que foi combinado no serviço e as regras de segurança.
 3.4. As partes contratam uma relação entre empresas, sem intenção de criar vínculo de emprego. A forma como o trabalho acontece na prática deve respeitar isso.
+3.5. O Profissional evita ficar por mais de 30 dias seguidos na mesma empresa, somando serviços diferentes, e pode avisar a Mlog se for tratado como empregado.
 
 4. CADASTRO E DOCUMENTOS
 4.1. O Profissional informa dados verdadeiros e mantém atualizados documentos, CNPJ, telefone e conta de recebimento.
 4.2. O motorista precisa de CNH válida, na categoria do veículo e com autorização para atividade remunerada. Exames e cursos são exigidos conforme a lei e o serviço.
-4.3. O acesso é pessoal. O Profissional não pode emprestar a conta nem mandar outra pessoa no seu lugar sem acordo com a Contratante e a Mlog.
+4.3. A conta é pessoal. Cada parte guarda a própria senha, responde pelo que for feito com ela e avisa a Mlog se suspeitar de uso indevido. Em emergência, o Profissional pode indicar outra pessoa já aprovada na plataforma. A troca só vale se a Contratante concordar e escolher essa pessoa no serviço.
 4.4. Documento vencido ou falso impede novas candidaturas até a regularização.
 
 5. COMO O SERVIÇO É FECHADO
 5.1. A oferta mostra local, datas, função, veículo, valor do Profissional e observações. Leia tudo antes de se candidatar.
 5.2. O serviço só fica fechado quando a Contratante escolhe e o Profissional aceita.
-5.3. As condições mostradas na oferta e aceitas pelos dois lados fazem parte deste contrato para aquele serviço.
+5.3. As condições mostradas na oferta e aceitas pelos dois lados fazem parte deste contrato para aquele serviço. Antes de aceitar, o Profissional lê o contrato do serviço, com as partes, as datas, o valor e essas condições. A plataforma guarda uma cópia.
 5.4. Atividades ou dias a mais só valem se o Profissional concordar e se forem registrados na plataforma.
+5.5. O valor da diária ou da viagem já inclui a alimentação e o deslocamento do Profissional até o local de início, salvo se a oferta disser o contrário.
 
 6. DURANTE O SERVIÇO
 6.1. O Profissional registra o início e a conclusão na plataforma e envia o comprovante.
@@ -120,6 +139,8 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 6.3. O Profissional pode parar o serviço se houver risco grave, carga proibida ou ordem ilegal, e deve avisar a Contratante e a Mlog.
 6.4. Problemas, acidentes e atrasos devem ser registrados na plataforma assim que possível, com fotos e documentos.
 6.5. O Profissional usa sapato fechado e colete refletivo em todo serviço, além da vestimenta e dos equipamentos informados na oferta que aceitou.
+6.6. O serviço não passa de 12 horas por dia, já contadas as pausas, com pelo menos 11 horas de descanso entre um dia e outro. Se a lei fixar limite menor, vale a lei.
+6.7. É proibido transportar ou movimentar produto ilegal, arma, droga ou mercadoria sem documento. Produto perigoso só com aviso na publicação e com a habilitação e os equipamentos que a lei exige.
 
 7. VEÍCULO, CARGA E DESPESAS
 7.1. Quando o veículo for da Contratante, o Profissional confere o estado dele na retirada e na devolução e usa somente para o serviço.
@@ -133,6 +154,7 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 8.3. A Mlog faz o repasse em até [DIAS PARA REPASSE] dias úteis depois da liberação, por Pix, para a conta cadastrada e aceita pela plataforma.
 8.4. O Profissional emite a nota fiscal do serviço e paga os impostos do próprio CNPJ.
 8.5. O extrato mostra cada serviço, valor e situação. O Profissional pode pedir a revisão de qualquer lançamento.
+8.6. No serviço por viagem, há um adicional quando o término passar mais de 4 horas do previsto sem culpa do Profissional. O adicional é proporcional ao valor do serviço, por hora que passar desse limite. O Profissional registra a espera nas ocorrências, e a Contratante paga por um serviço complementar na plataforma.
 
 9. DESISTÊNCIA E CANCELAMENTO
 9.1. O Profissional que não puder cumprir um serviço aceito deve desistir pela plataforma o quanto antes e informar o motivo.
@@ -141,7 +163,7 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 
 10. DANOS, MULTAS E VALORES RETIDOS
 10.1. Cada parte responde pelos danos que causar, na forma da lei e conforme a sua culpa.
-10.2. Multas de trânsito por conduta do motorista são de responsabilidade dele, com direito de ver o documento e se defender.
+10.2. Multas de trânsito por conduta do motorista são de responsabilidade dele, com direito de ver o documento e se defender. Quando a infração for dele, o motorista fornece os dados e assina a indicação de condutor no prazo do órgão de trânsito.
 10.3. Se houver discussão sobre um serviço, a Mlog pode bloquear o valor discutido durante a análise. O motivo aparece no extrato, e o Profissional pode apresentar a sua versão.
 10.4. Nenhum valor é descontado sem comprovação e sem que o Profissional seja ouvido.
 
@@ -163,12 +185,15 @@ const professional = { title: "Contrato de uso da plataforma por motorista e aju
 14.2. O Profissional pode encerrar a conta quando quiser, depois de concluir os serviços aceitos e receber os valores pendentes.
 14.3. Se o texto mudar, o Profissional recebe aviso e precisa aceitar a nova versão para se candidatar a outros serviços.
 14.4. A Mlog pode suspender o cadastro em caso de fraude, documento irregular, risco a pessoas ou descumprimento deste contrato, informando o motivo e ouvindo o Profissional.
+14.5. O nome, a marca, as telas e os textos da plataforma são da Mlog e só podem ser copiados com autorização. Documentos e dados enviados continuam sendo de quem os enviou.
+14.6. Se uma cláusula for considerada inválida, as outras continuam valendo. Deixar de cobrar uma obrigação uma vez não significa abrir mão dela.
+14.7. Avisos sobre este documento são enviados pela plataforma e pelo e-mail do cadastro.
 
 15. ACEITE ELETRÔNICO E FORO
 15.1. O aceite na plataforma registra nome, CPF ou CNPJ, e-mail, data, hora e código do texto. As partes reconhecem esse registro como prova da contratação.
 15.2. Fica eleito o foro de [CIDADE]/BA para resolver conflitos deste contrato, respeitado o foro que a lei garantir ao Profissional.` };
 
-const carrier = { title: "Contrato do transportador autônomo com veículo próprio", body: `1. QUEM SÃO AS PARTES
+const carrier = { title: "Termos e condições de uso da plataforma Mlog: transportador com veículo próprio", body: `1. QUEM SÃO AS PARTES
 1.1. MLOG: [RAZÃO SOCIAL], CNPJ [CNPJ DA MLOG], com sede em [ENDEREÇO COMPLETO].
 1.2. TRANSPORTADOR: o transportador autônomo de cargas (TAC) identificado no aceite deste contrato, com registro ativo na ANTT (RNTRC) e veículo cadastrado na plataforma.
 1.3. CONTRATANTE: a empresa que publica a carga na plataforma e escolhe o Transportador.
@@ -177,6 +202,7 @@ const carrier = { title: "Contrato do transportador autônomo com veículo próp
 2.1. A Mlog mantém a plataforma, confere os documentos do cadastro, mostra as cargas publicadas e organiza o registro e os valores de cada frete.
 2.2. O frete é combinado entre a Contratante e o Transportador. A Mlog intermedeia esse encontro e não transporta a carga.
 2.3. O cadastro não garante quantidade de cargas nem renda.
+2.4. A plataforma pode parar por manutenção, falha de internet ou de outros fornecedores. A Mlog trabalha para restabelecer o acesso e não promete funcionamento sem interrupção.
 
 3. TIPO DE CONTRATAÇÃO
 3.1. "Agregado" é o nome usado na plataforma para quem cadastra o próprio veículo. Cada carga é contratada por viagem, em caráter eventual e sem exclusividade, na condição de TAC independente.
@@ -189,11 +215,14 @@ const carrier = { title: "Contrato do transportador autônomo com veículo próp
 4.2. O veículo deve ser do Transportador ou estar na posse regular dele, com manutenção, pneus e equipamentos obrigatórios em ordem.
 4.3. Só dirige a pessoa aprovada na plataforma. Outro motorista precisa de cadastro e autorização antes da viagem.
 4.4. Documento vencido ou falso impede novas candidaturas até a regularização.
+4.5. A conta é pessoal. Cada parte guarda a própria senha, responde pelo que for feito com ela e avisa a Mlog se suspeitar de uso indevido.
 
 5. COMO A CARGA É FECHADA
 5.1. A oferta mostra origem, destino, paradas, distância estimada, carga, veículo, datas, exigências e valor. O Transportador lê tudo antes de se candidatar.
 5.2. O frete só fica fechado quando a Contratante escolhe e o Transportador aceita.
 5.3. Parada, peso, destino ou serviço a mais só vale se o Transportador concordar e se for registrado na plataforma.
+5.4. Antes de aceitar, o Transportador lê o contrato da carga, com as partes, as datas, o valor e as condições. A plataforma guarda uma cópia.
+5.5. O Transportador pode propor outro valor uma vez por carga. A proposta só vale se a Contratante aceitar na plataforma e o Transportador confirmar.
 
 6. VALOR DO FRETE E DESPESAS
 6.1. O valor é fechado pela carga ou por entrega, conforme a oferta aceita.
@@ -215,6 +244,7 @@ const carrier = { title: "Contrato do transportador autônomo com veículo próp
 8.5. Ele pode parar ou recusar a viagem se houver risco grave, excesso de peso, carga proibida ou ordem ilegal.
 8.6. No fim, ele envia o comprovante de entrega.
 8.7. A espera para carregar ou descarregar além do limite legal gera o pagamento previsto em lei, quando aplicável. A chegada e a saída devem ser registradas.
+8.8. É proibido transportar ou movimentar produto ilegal, arma, droga ou mercadoria sem documento. Produto perigoso só com aviso na publicação e com a habilitação e os equipamentos que a lei exige.
 
 9. PAGAMENTO
 9.1. O valor é liberado depois que a Contratante confirma a entrega ou quando termina o prazo mostrado no serviço, sem contestação e com comprovante.
@@ -246,6 +276,9 @@ const carrier = { title: "Contrato do transportador autônomo com veículo próp
 14.2. Este contrato vale por prazo indeterminado. O Transportador pode encerrar a conta depois de concluir as cargas aceitas.
 14.3. Se o texto mudar, ele recebe aviso e precisa aceitar a nova versão para se candidatar a outras cargas.
 14.4. A Mlog pode suspender o cadastro em caso de fraude, documento irregular, risco a pessoas ou descumprimento deste contrato, informando o motivo e ouvindo o Transportador.
+14.5. O nome, a marca, as telas e os textos da plataforma são da Mlog e só podem ser copiados com autorização. Documentos e dados enviados continuam sendo de quem os enviou.
+14.6. Se uma cláusula for considerada inválida, as outras continuam valendo. Deixar de cobrar uma obrigação uma vez não significa abrir mão dela.
+14.7. Avisos sobre este documento são enviados pela plataforma e pelo e-mail do cadastro.
 
 15. ACEITE ELETRÔNICO E FORO
 15.1. O aceite na plataforma registra nome, CPF ou CNPJ, e-mail, data, hora e código do texto. As partes reconhecem esse registro como prova da contratação.

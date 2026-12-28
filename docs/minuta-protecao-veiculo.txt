@@ -1,0 +1,65 @@
+1. QUEM SÃO AS PARTES E PARA QUE SERVE
+1.1. MLOG: [RAZÃO SOCIAL], CNPJ [CNPJ DA MLOG], com sede em [ENDEREÇO COMPLETO].
+1.2. CONTRATANTE: a empresa dona ou responsável pelo veículo, identificada no aceite.
+1.3. Este termo completa os Termos e Condições de Uso. Ele define a garantia para danos ao veículo da Contratante causados por culpa do motorista contratado pela plataforma.
+1.4. A garantia vale só para o serviço em que foi escolhida, do início ao término registrados na plataforma.
+1.5. Este termo não vale para veículo do próprio transportador, nem para a carga.
+
+2. PLANOS E LIMITES
+2.1. A Contratante escolhe o plano ao publicar o serviço e vê o preço antes de confirmar.
+TABELA: Plano | Preço | Dano ao veículo, até | Multas, até | Parte paga pela Mlog | Idade do veículo, até
+Essencial | [PREÇO] | [LIMITE] | Sem cobertura | [PERCENTUAL] | [ANOS]
+Mais | [PREÇO] | [LIMITE] | [LIMITE] | [PERCENTUAL] | [ANOS]
+Completo | [PREÇO] | [LIMITE] | [LIMITE] | [PERCENTUAL] | [ANOS]
+2.2. O valor pago nunca passa do prejuízo comprovado, do limite do plano nem do valor do veículo na Tabela FIPE do mês do acidente.
+2.3. O preço do plano é da Contratante e não é descontado do motorista.
+2.4. Dias acrescentados ao serviço só têm garantia se o plano for renovado na plataforma antes de o prazo acabar.
+
+3. O QUE ESTÁ COBERTO
+3.1. Dano ao veículo por batida, capotamento, tombamento, atropelamento ou perda de controle, quando ficar comprovada a culpa do motorista.
+3.2. Multa de trânsito por conduta do motorista durante o serviço, nos planos que incluem multas, pelo valor original.
+
+4. O QUE NÃO ESTÁ COBERTO
+4.1. Ferimento, morte, dano a terceiros, dano ao meio ambiente, carga, lucro que deixou de ser ganho e veículo parado.
+4.2. Roubo, furto, incêndio, enchente ou outro evento sem culpa do motorista.
+4.3. Defeito mecânico, desgaste, dano antigo ou falta de manutenção.
+4.4. Dano causado por ordem da Contratante, excesso de peso ou jornada acima do limite legal.
+4.5. Batida entre veículos da própria Contratante ou dano em pátio administrado por ela.
+4.6. Multa por falta de indicação do condutor, quando a Contratante perdeu o prazo.
+4.7. Prejuízo já pago por seguro, proteção veicular ou pelo motorista. A franquia do seguro pode ser analisada, dentro do limite do plano.
+
+5. O QUE FAZER QUANDO ACONTECER
+5.1. Cuidar primeiro das pessoas, chamar socorro e autoridade quando preciso e evitar que o dano aumente.
+5.2. Registrar a ocorrência na plataforma em até 5 dias, ou em até 48 horas depois do término quando o dano for descoberto na devolução, com fotos, local, horário e relato.
+5.3. Enviar em até 15 dias as provas, como boletim, vídeos, rastreamento, vistoria de saída e de volta e testemunhas.
+5.4. Para multa, enviar o documento à Mlog e ao motorista assim que chegar, e no máximo em 90 dias da infração.
+
+6. DEFESA DO MOTORISTA
+6.1. O motorista recebe os documentos e tem [DIAS PARA DEFESA] dias para contar a sua versão e juntar provas.
+6.2. Nenhuma culpa é presumida. Sem prova suficiente, não há cobrança do motorista nem pagamento da garantia.
+
+7. ANÁLISE E ORÇAMENTOS
+7.1. A Mlog responde em até 15 dias depois de receber as provas dos dois lados, com o motivo da decisão.
+7.2. Quem discordar pode pedir uma revisão em 5 dias, com argumento ou prova nova.
+7.3. Aprovado o caso, a Contratante envia três orçamentos em até 30 dias. A Mlog escolhe um deles ou apresenta outro equivalente em até 15 dias.
+7.4. O conserto começa depois da aprovação, salvo medida urgente para evitar dano maior.
+
+8. PAGAMENTO
+8.1. A Contratante envia a nota fiscal do conserto, e a Mlog paga em até [DIAS PARA PAGAR] dias úteis, por depósito em conta do mesmo CNPJ ou como saldo na plataforma, à escolha da Contratante.
+8.2. A parte não coberta continua sendo discutida entre a Contratante e o motorista, na forma da lei.
+8.3. O mesmo prejuízo não pode ser recebido duas vezes.
+
+9. COBRANÇA DO MOTORISTA
+9.1. Depois de pagar, a Mlog pode cobrar do motorista culpado só o valor que pagou, com os documentos do caso.
+9.2. O pagamento pode ser parcelado por acordo escrito. Desconto em valores a receber depende de comprovação, defesa e concordância escrita ou decisão da Justiça.
+
+10. QUANDO O DIREITO SE PERDE
+10.1. Informação falsa, fraude ou dano de propósito.
+10.2. Falta de documento indispensável ou atraso que impeça a análise.
+10.3. Entrega do volante a pessoa que não foi contratada para aquele serviço.
+10.4. A Contratante é ouvida antes de qualquer negativa.
+
+11. PRAZO, DADOS E FORO
+11.1. Qualquer parte pode parar de usar a garantia nos próximos serviços. Os casos ocorridos durante um serviço com garantia seguem até o fim.
+11.2. Os dados são usados só para analisar o caso, pagar e cobrar, conforme a Lei Geral de Proteção de Dados.
+11.3. Fica eleito o foro de [CIDADE]/BA.

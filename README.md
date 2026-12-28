@@ -16,6 +16,7 @@ Plataforma que conecta empresas com carga a motoristas e ajudantes. Next.js, Tai
 - Base financeira no modelo de créditos: depósito, reserva, confirmação, liberação, bloqueio, cancelamento e estorno (`20261224000400_finance.sql`)
 - Banco completo, com isolamento por empresa, livro-razão imutável e auditoria
 
+- Contratos: termos em `src/lib/contract-draft.ts`, contrato de cada serviço na migração `20261229000100_service_contract.sql` e minutas ainda não oferecidas em `docs/minuta-*.txt`
 - Carteira pré-paga, simulador e como ligar o parceiro financeiro: [docs/carteira.md](docs/carteira.md)
 
 ## Rodar no computador
