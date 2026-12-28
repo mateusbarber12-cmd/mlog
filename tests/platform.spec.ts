@@ -1632,3 +1632,29 @@ test("operação registra a consulta da gerenciadora de risco", async ({ page })
   await page.goto("/admin/risco");
   await expect(page.getByRole("button", { name: "Salvar regra" })).toBeVisible();
 });
+
+test("empresa usa o painel em grupos e simula o custo", async ({ page }, info) => {
+  const email = await user(), cid = crypto.randomUUID();
+  sql(`insert into companies (id, legal_name, cnpj, status, city, state) values ('${cid}', 'Painel ${cid.slice(0, 8)}', '${newCnpj()}', 'approved', 'Salvador', 'BA'); insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${email}'`);
+  await switchTo(page, email); await page.goto("/conta/inicio");
+  await expect(page.getByRole("heading", { name: "Minhas finanças" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Profissionais em Salvador" })).toBeVisible();
+  await noOverflow(page);
+  if (info.project.name === "computador") {
+    const menu = page.getByRole("navigation", { name: "Painel da empresa" });
+    await menu.getByRole("link", { name: "Depósitos e notas" }).click();
+    await expect(page).toHaveURL(/extrato\/saldo/);
+    await expect(menu.locator("[aria-current=page]")).toHaveText("Depósitos e notas");
+    await menu.locator("summary", { hasText: "Operacional" }).click();
+    await expect(menu.getByRole("link", { name: "Favoritos" })).toBeHidden();
+    await menu.getByRole("link", { name: "Simular custo" }).click();
+  } else { await page.getByRole("link", { name: "Simular custo" }).click(); }
+  await page.getByLabel("Tipo de serviço").selectOption({ label: "Ajudante por diária" });
+  await page.getByLabel(/^Valor por dia/).fill("200,00"); await page.getByLabel("Quantidade").fill("2");
+  await page.getByRole("button", { name: "Calcular" }).click();
+  const result = page.getByRole("status");
+  await expect(result).toContainText("400,00"); await expect(result).toContainText("Total para a empresa");
+  await noOverflow(page);
+  await page.getByLabel(/^Valor por dia/).fill("abc"); await page.getByRole("button", { name: "Calcular" }).click();
+  await expect(page.getByText("Confira o tipo, o valor e a quantidade.")).toBeVisible();
+});

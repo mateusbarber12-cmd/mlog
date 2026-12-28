@@ -51,7 +51,7 @@ async function CompanyShell({ companyId, unread, children }: { companyId: string
   const [b, company] = await Promise.all([loadBalances("company", companyId), (await createClient()).from("companies").select("is_test").eq("id", companyId).single()]);
   if (company.error) throw company.error;
   return (
-    <div className="app min-h-dvh bg-[#f6f6f7]">
+    <div className="app min-h-dvh bg-sheet">
       {company.data.is_test && <TestBanner />}
       <header className="z-20 border-b border-[#eaeaea] bg-white lg:sticky lg:top-0">
         <div className="flex min-h-19 items-center justify-between gap-3 px-4 lg:px-6">
@@ -63,7 +63,7 @@ async function CompanyShell({ companyId, unread, children }: { companyId: string
           </div>
         </div>
       </header>
-      <div className="lg:grid lg:grid-cols-[15rem_1fr]">
+      <div className="lg:grid lg:grid-cols-[17rem_1fr]">
         <aside className="lg:min-h-[calc(100dvh-4.75rem)] lg:border-r lg:border-[#eaeaea] lg:bg-white"><CompanyNav /></aside>
         <main className="mx-auto w-full min-w-0 max-w-6xl px-4 pb-28 pt-6 sm:pt-8 lg:px-8 lg:pb-14">{children}<p className="mt-10 flex flex-wrap items-center gap-4 text-muted">Precisa de ajuda?<WhatsappLink text="Olá! Sou cliente da Mlog e preciso de ajuda com o painel da empresa.">Falar com a Mlog</WhatsappLink></p></main>
       </div>

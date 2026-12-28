@@ -1,13 +1,19 @@
 "use client";
-import { AlertTriangle, Bell, Briefcase, Building2, ChartColumn, CircleDollarSign, ClipboardList, Eye, EyeOff, FileSignature, GraduationCap, House, Search, Star, Truck, UserPlus, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { Bell, Briefcase, Building2, ChartColumn, ChevronDown, CircleDollarSign, ClipboardList, Eye, EyeOff, GraduationCap, House, Search, UserPlus, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 type Item = [string, string, LucideIcon];
 const professionalItems: Item[] = [["/conta/inicio", "Início", House], ["/conta/ofertas", "Ofertas", Search], ["/conta/servicos", "Serviços", Briefcase], ["/conta/treinalog", "TreinaLog", GraduationCap], ["/conta/extrato", "Ganhos", Wallet]];
-/** Os cinco marcados aparecem no menu do celular. O resto fica na tela inicial. */
-const companyItems: [...Item, boolean][] = [["/conta/inicio", "Início", House, true], ["/conta/servicos/novo", "Contratar", UserPlus, true], ["/conta/veiculos", "Veículos", Truck, false], ["/conta/favoritos", "Favoritos", Star, false], ["/conta/servicos", "Serviços", ClipboardList, true], ["/conta/ocorrencias", "Ocorrências", AlertTriangle, false], ["/conta/extrato", "Carteira", CircleDollarSign, true], ["/conta/contrato", "Contrato", FileSignature, false], ["/conta/relatorios", "Relatórios", ChartColumn, false], ["/conta", "Empresa", Building2, true], ["/conta/perfil", "Meu perfil", UserRound, false]];
+/** Menu do painel da empresa. No celular ficam só os cinco de `companyMain`; o resto aparece na tela inicial. */
+const companyMain: Item[] = [["/conta/inicio", "Início", House], ["/conta/servicos/novo", "Contratar", UserPlus], ["/conta/servicos", "Serviços", ClipboardList], ["/conta/extrato", "Carteira", CircleDollarSign], ["/conta", "Empresa", Building2]];
+const companyGroups: [string, LucideIcon, [string, string][]][] = [
+  ["Operacional", ClipboardList, [["/conta/servicos", "Serviços"], ["/conta/veiculos", "Veículos disponíveis"], ["/conta/favoritos", "Favoritos"], ["/conta/ocorrencias", "Ocorrências"]]],
+  ["Financeiro", CircleDollarSign, [["/conta/extrato", "Extrato"], ["/conta/extrato/saldo", "Depósitos e notas"], ["/conta/extrato/reembolsos", "Reembolsos"], ["/conta/simulador", "Simular custo"]]],
+  ["Relatórios", ChartColumn, [["/conta/relatorios", "Serviços e valores"]]],
+  ["Empresa", Building2, [["/conta", "Dados da empresa"], ["/conta/contrato", "Contrato"], ["/conta/perfil", "Meu perfil"]]],
+];
 const isCurrent = (path: string, href: string) => (href === "/conta" || href === "/conta/servicos/novo" ? path === href : path.startsWith(href) && !(href === "/conta/servicos" && path === "/conta/servicos/novo"));
 
 /** No celular fica fixo embaixo e some nas telas internas, que têm a seta de voltar. No computador, vira uma linha no topo. */
@@ -29,22 +35,27 @@ export function AccountNav() {
   );
 }
 
-/** Menu do painel da empresa: lateral no computador, embaixo no celular. */
+/** Lateral em grupos no computador, embaixo no celular. */
 export function CompanyNav() {
   const path = usePathname();
+  // O endereço mais específico ganha: em Depósitos, Extrato não fica marcado.
+  const at = [...companyMain.map(([h]) => h), ...companyGroups.flatMap(([, , l]) => l.map(([h]) => h))].filter((h) => isCurrent(path, h)).sort((a, b) => b.length - a.length)[0];
+  const single = "flex min-h-12 items-center gap-3 rounded-2xl! px-4 font-medium hover:bg-[#f6f6f7] aria-[current=page]:bg-peach aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark";
   return (
-    <nav aria-label="Painel da empresa" className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:border-[#e6e6e6] max-lg:bg-white max-lg:pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-19 lg:p-4">
-      <ul className="flex lg:flex-col lg:gap-1">
-        {companyItems.map(([href, label, Icon, main]) => (
-          <li key={href} className={main ? "max-lg:flex-1" : "max-lg:hidden"}>
-            <Link href={href} aria-current={isCurrent(path, href) ? "page" : undefined}
-              className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-2xl! lg:px-4 lg:text-[0.95rem] lg:hover:bg-[#f6f6f7] lg:aria-[current=page]:bg-peach">
-              <span className="rounded-full px-3 py-1 group-aria-[current=page]:bg-peach lg:p-0"><Icon aria-hidden className="size-5.5" strokeWidth={1.8} /></span>{label}
-            </Link>
-          </li>
+    <>
+      <nav aria-label="Painel da empresa" className="sticky top-19 hidden max-h-[calc(100dvh-4.75rem)] overflow-y-auto p-4 text-[0.95rem] lg:block">
+        {companyMain.slice(0, 2).map(([href, label, Icon]) => <Link key={href} href={href} aria-current={at === href ? "page" : undefined} className={single}><Icon aria-hidden className="size-5.5" strokeWidth={1.8} />{label}</Link>)}
+        {companyGroups.map(([name, Icon, links]) => (
+          <details key={name} open className="group/menu mt-2 border-t border-[#eaeaea] pt-2">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 font-medium hover:bg-[#f6f6f7] [&::-webkit-details-marker]:hidden"><Icon aria-hidden className="size-5.5" strokeWidth={1.8} />{name}<ChevronDown aria-hidden className="ml-auto size-4 transition-transform group-open/menu:rotate-180 motion-reduce:transition-none" /></summary>
+            <ul>{links.map(([href, label]) => <li key={href}><Link href={href} aria-current={at === href ? "page" : undefined} className="flex min-h-10 items-center rounded-xl! pl-12.5 pr-3 text-muted hover:bg-[#f6f6f7] hover:text-ink aria-[current=page]:bg-peach aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark">{label}</Link></li>)}</ul>
+          </details>
         ))}
-      </ul>
-    </nav>
+      </nav>
+      <nav aria-label="Menu" className="fixed inset-x-0 bottom-0 z-20 border-t border-[#e6e6e6] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <ul className="flex">{companyMain.map(([href, label, Icon]) => <li key={href} className="flex-1"><Link href={href} aria-current={isCurrent(path, href) ? "page" : undefined} className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark"><span className="rounded-full px-3 py-1 group-aria-[current=page]:bg-peach"><Icon aria-hidden className="size-5.5" strokeWidth={1.8} /></span>{label}</Link></li>)}</ul>
+      </nav>
+    </>
   );
 }
 
