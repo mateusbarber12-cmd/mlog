@@ -72,9 +72,19 @@ const company = { title: "Contrato de intermediação de serviços por diária e
 13.3. Se o texto mudar, a Contratante recebe aviso e precisa aceitar a nova versão para publicar outros serviços.
 13.4. A Mlog pode suspender o acesso em caso de fraude, falta de pagamento, risco a pessoas ou descumprimento deste contrato, informando o motivo.
 
-14. ACEITE ELETRÔNICO E FORO
-14.1. O aceite na plataforma registra empresa, CNPJ, nome e função de quem aceitou, e-mail, data, hora e código do texto. As partes reconhecem esse registro como prova da contratação.
-14.2. Fica eleito o foro de [CIDADE]/BA para resolver conflitos deste contrato.` };
+14. CARGA COM VEÍCULO DO TRANSPORTADOR AUTÔNOMO
+14.1. Estas regras valem quando o Profissional leva a carga com o próprio veículo, inclusive quando a plataforma o chama de agregado.
+14.2. A Contratante informa origem, destino, distância, peso, tipo de carga, paradas e veículo verdadeiros. É com esses dados que se verifica o piso mínimo do frete.
+14.3. A Contratante não pode oferecer nem combinar frete abaixo do piso mínimo da ANTT, quando ele se aplicar. A Mlog pode recusar ou retirar a publicação.
+14.4. O serviço só começa depois do registro do CIOT, quando exigido, com os documentos fiscais da carga emitidos por quem a lei indicar.
+14.5. O vale-pedágio, quando devido, é fornecido pela Contratante antes da viagem e não entra no valor do frete.
+14.6. Os seguros obrigatórios são contratados por quem a lei indicar. O valor deles e a taxa da Mlog não são descontados do frete do transportador.
+14.7. A espera para carregar ou descarregar além do limite legal gera o pagamento previsto em lei, quando aplicável.
+14.8. A Contratante não exige exclusividade nem disponibilidade permanente do transportador pela plataforma.
+
+15. ACEITE ELETRÔNICO E FORO
+15.1. O aceite na plataforma registra empresa, CNPJ, nome e função de quem aceitou, e-mail, data, hora e código do texto. As partes reconhecem esse registro como prova da contratação.
+15.2. Fica eleito o foro de [CIDADE]/BA para resolver conflitos deste contrato.` };
 
 const professional = { title: "Contrato de uso da plataforma por motorista e ajudante", body: `1. QUEM SÃO AS PARTES
 1.1. MLOG: [RAZÃO SOCIAL], CNPJ [CNPJ DA MLOG], com sede em [ENDEREÇO COMPLETO].
