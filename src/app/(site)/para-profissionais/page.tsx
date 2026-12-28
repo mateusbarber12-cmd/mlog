@@ -71,8 +71,8 @@ export default function Page() {
         <h2>O que separar para o cadastro</h2>
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
           <div className="rounded-3xl border border-[#e6e6e6] p-7"><h3 className="text-2xl!">Transportador (TAC)</h3><Checks items={["CNH válida, na categoria do veículo", "CRLV do veículo em dia", "RNTRC, o registro na ANTT", "CPF e comprovante de residência", "CNPJ ou MEI, para emitir nota fiscal"]} /></div>
-          <div className="rounded-3xl border border-[#e6e6e6] p-7"><h3 className="text-2xl!">Motorista</h3><Checks items={["CNH válida, na categoria do veículo", "CPF e comprovante de residência", "CNPJ ou MEI, para emitir nota fiscal"]} /></div>
-          <div className="rounded-3xl border border-[#e6e6e6] p-7"><h3 className="text-2xl!">Ajudante</h3><Checks items={["Documento com foto e CPF", "Comprovante de residência", "CNPJ ou MEI, para emitir nota fiscal", "Certificados de cursos, se tiver"]} /></div>
+          <div className="rounded-3xl border border-[#e6e6e6] p-7"><h3 className="text-2xl!">Motorista</h3><Checks items={["CNH válida, na categoria do veículo", "CPF e comprovante de residência", "Currículo e Carteira de Trabalho Digital", "CNPJ ou MEI, para emitir nota fiscal"]} /></div>
+          <div className="rounded-3xl border border-[#e6e6e6] p-7"><h3 className="text-2xl!">Ajudante</h3><Checks items={["Documento com foto e CPF", "Comprovante de residência", "Currículo e Carteira de Trabalho Digital", "CNPJ ou MEI, para emitir nota fiscal", "Certificados de cursos, se tiver"]} /></div>
         </div>
         <p className="mt-6 text-muted">Envie os documentos só pela sua área na plataforma, nunca pelo formulário de contato.</p>
       </section>

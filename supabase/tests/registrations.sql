@@ -31,7 +31,7 @@ select lives_ok($$ select add_vehicle(null, id, 'ABC1D23', 1, 1000) from compani
 select pg_temp.login(5);
 select throws_ok($$ select save_company(null, pg_temp.co('11222333000181')) $$, 'P0001', 'cnpj_taken', 'CNPJ repetido');
 select lives_ok($$ select save_professional(null, pg_temp.pr('52998224725')) $$, 'profissional se cadastra');
-select is(cardinality(professional_pending(id)), 5, 'pendências iniciais') from professionals;
+select is(cardinality(professional_pending(id)), 7, 'pendências iniciais') from professionals;
 select throws_ok($$ select add_document(id, 1, 'professional/' || id || '/x.pdf', current_date + 1) from professionals $$, 'P0001', 'missing_file', 'documento exige arquivo');
 select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', 'professional/00000000-0000-0000-0000-000000000000/a.pdf') $$, '42501', null, 'não grava na pasta de outro');
 select lives_ok($$ insert into storage.objects (bucket_id, name) select 'documents', 'professional/' || p.id || '/' || t.id || '.pdf' from professionals p, document_types t where t.required and 'driver' = any (t.kinds) $$, 'grava na própria pasta');

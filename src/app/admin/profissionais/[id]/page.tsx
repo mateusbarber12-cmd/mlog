@@ -13,6 +13,7 @@ import { Avatar } from "@/components/avatar";
 import { courseTitle } from "@/lib/courses";
 import { lessonsFor } from "@/lib/onboarding";
 import { createClient } from "@/lib/supabase/server";
+import { RiskCard } from "../../risco/risk-card";
 import { revealAccount } from "../../review-actions";
 import { DocumentReview, LinkAccount, RegistrationReview, ServiceHistory, StatusTitle } from "../../review-blocks";
 
@@ -44,7 +45,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {taken.data.length > 0 && <Card title="Cursos concluídos"><ul className="space-y-1">{taken.data.map((c) => <li key={c.course}>{courseTitle(c.course)}, em {date(c.completed_at)}</li>)}</ul></Card>}
       <Card title="Dados do profissional"><Facts items={professionalFacts(p)} />
         {ops && <details className="mt-4"><summary className="flex min-h-11 cursor-pointer items-center underline">Editar dados</summary><ProfessionalForm professional={p} button="Salvar dados" /></details>}</Card>
-      {ops && <><Documents professional={p} Review={DocumentReview} /><Regions professionalId={id} />{drives(p.kinds) && <Vehicles professionalId={id} Review={DocumentReview} />}</>}
+      {ops && <><Documents professional={p} Review={DocumentReview} /><RiskCard professionalId={id} /><Regions professionalId={id} />{drives(p.kinds) && <Vehicles professionalId={id} Review={DocumentReview} />}</>}
       {roles.includes("finance") && <Card title="Conta para recebimento" intro="Cada abertura fica registrada na auditoria."><ActionForm action={revealAccount} button="Ver dados da conta" className="hidden"><input type="hidden" name="id" value={id} /></ActionForm></Card>}
       {roles.some((r) => r !== "operations") && <Link href={`/admin/financeiro/profissional/${id}`} className="mt-4 inline-flex min-h-11 items-center underline">Ver saldo e extrato</Link>}
       {roles.includes("admin") && <TestAccount professional={id} />}

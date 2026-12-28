@@ -360,7 +360,7 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   await page.getByRole("link", { name: "Continuar: Documentos" }).click();
   await expect(page.getByText("CNH: falta enviar")).toBeVisible();
   const file = { name: "teste.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 teste") };
-  for (const [type, expires] of [["CNH", true], ["Comprovante de residência", false], ["Comprovante do CNPJ ou MEI", false]] as const) {
+  for (const [type, expires] of [["CNH", true], ["Comprovante de residência", false], ["Comprovante do CNPJ ou MEI", false], ["Currículo", false], ["Carteira de Trabalho Digital", false]] as const) {
     const item = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: type, exact: true }) });
     await item.getByLabel(/PDF, JPG/).setInputFiles(file);
     if (expires) await item.getByLabel("Validade").fill("2099-12-31");
@@ -397,7 +397,7 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   };
   await open(await user("operations"));
   await expect(page.getByRole("button", { name: "Aprovar cadastro" })).toHaveCount(0);
-  for (let left = 3; left > 0; left--) {
+  for (let left = 5; left > 0; left--) {
     await expect(page.getByRole("button", { name: "Aprovar documento" })).toHaveCount(left);
     await page.getByRole("button", { name: "Aprovar documento" }).first().click();
   }
@@ -1559,4 +1559,27 @@ test("aplicativo instalado mostra a abertura uma vez, e o site não", async ({ p
   await expect(page.locator(".splash")).toBeHidden();
   const image = await page.locator('link[rel="apple-touch-startup-image"]').first().getAttribute("href");
   expect((await page.request.get(image!)).headers()["content-type"]).toBe("image/png");
+});
+
+test("operação registra a consulta da gerenciadora de risco", async ({ page }) => {
+  const tag = crypto.randomUUID().slice(0, 8), name = `Risco ${tag}`, pid = crypto.randomUUID();
+  // Regra continua desligada: ligar aqui bloquearia os testes que rodam ao mesmo tempo.
+  sql(`update risk_settings set provider = 'Gerenciadora Teste'; insert into professionals (id, kinds, full_name, cpf, status) values ('${pid}', '{driver}', '${name}', '${newCpf()}', 'approved')`);
+  await switchTo(page, await user("operations"));
+  await page.goto("/admin/risco");
+  await expect(page.getByText("Só o administrador muda a regra.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Salvar regra" })).toHaveCount(0);
+  await noOverflow(page);
+  await page.getByRole("link", { name }).click();
+  await page.getByText("Registrar consulta").click();
+  await page.getByLabel("Resultado").selectOption("adequate");
+  await page.getByLabel("Número da consulta").fill(`P-${tag}`);
+  await page.getByLabel("Válida até").fill(new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Salvar consulta" }).click();
+  await expect(page.getByText(`protocolo P-${tag}`)).toBeVisible();
+  await expect(page.getByText("Em dia. Vale a consulta mais recente.")).toBeVisible();
+  await noOverflow(page);
+  await switchTo(page, await user("admin"));
+  await page.goto("/admin/risco");
+  await expect(page.getByRole("button", { name: "Salvar regra" })).toBeVisible();
 });

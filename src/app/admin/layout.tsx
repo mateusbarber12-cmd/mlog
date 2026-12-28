@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin", label: "Dashboard" }, { href: "/admin/servicos", label: "Serviços" }, { href: "/admin/ocorrencias", label: "Ocorrências", count: incidents.count ?? 0 }, { href: "/admin/empresas", label: "Empresas", count: companies.count ?? 0 },
     { href: "/admin/profissionais", label: "Profissionais", count: professionals.count ?? 0 },
   ];
+  if (ops) items.push({ href: "/admin/risco", label: "Risco" });
   if (fin) items.push({ href: "/admin/financeiro", label: "Financeiro", count: credits.count ?? 0 });
   if (ops) items.push({ href: "/admin/contatos", label: "Contatos", count: contacts.count ?? 0 });
   if (account.roles.includes("admin")) items.push({ href: "/admin/configuracoes", label: "Regras" }, { href: "/admin/equipe", label: "Equipe" }, { href: "/admin/auditoria", label: "Auditoria" });

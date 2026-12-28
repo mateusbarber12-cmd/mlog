@@ -1,4 +1,4 @@
-import { CalendarCheck, Camera, ChevronRight, CircleAlert, CircleHelp, CirclePlay, FileSignature, FileText, GraduationCap, IdCard, MapPin, Star, TriangleAlert, Truck, Wallet, type LucideIcon } from "lucide-react";
+import { ShieldCheck, CalendarCheck, Camera, ChevronRight, CircleAlert, CircleHelp, CirclePlay, FileSignature, FileText, GraduationCap, IdCard, MapPin, Star, TriangleAlert, Truck, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CompanyHome } from "@/components/company-home";
@@ -44,8 +44,8 @@ export default async function Page() {
       </>
     );
   }
-  const [offers, services, balance, cars, score] = await Promise.all([
-    db.rpc("my_offers"), db.rpc("list_services", { p_group: "open" }), loadBalances("professional", professionalId!), db.from("vehicles").select("id", { count: "exact", head: true }).eq("owner_professional_id", professionalId!), db.rpc("professional_score", { p_id: professionalId! })]);
+  const [offers, services, balance, cars, score, waiting] = await Promise.all([
+    db.rpc("my_offers"), db.rpc("list_services", { p_group: "open" }), loadBalances("professional", professionalId!), db.from("vehicles").select("id", { count: "exact", head: true }).eq("owner_professional_id", professionalId!), db.rpc("professional_score", { p_id: professionalId! }), pendingItems(professionalId!)]);
   for (const x of [offers, services, cars, score]) if (x.error) throw x.error;
   const open = (services.data as ServiceCard[]).sort((a, b) => a.starts_at.localeCompare(b.starts_at)), invites = open.filter((s) => s.status === "professional_selected"), mine = open.filter((s) => s.status !== "professional_selected");
   const list = (offers.data as ServiceCard[]).filter((o) => !o.application);
@@ -54,6 +54,7 @@ export default async function Page() {
   const [title, text] = invites.length ? ["Você foi escolhido!", "Leia o contrato do serviço e responda à empresa."]
     : mine.length ? [mine.length === 1 ? "Você tem um serviço" : `Você tem ${mine.length} serviços`, `Próximo: ${route(mine[0])}, ${when(mine[0])}.`]
     : list.length ? [list.length === 1 ? "Há uma oferta para você" : `Há ${list.length} ofertas para você`, "Veja o valor e o local e toque em Tenho interesse."]
+    : waiting.some((x) => x.startsWith("Análise de risco")) ? ["Análise de risco pendente", "As ofertas voltam quando a consulta estiver em dia. Dúvidas? Fale com a Mlog."]
     : ["Aguardando serviço", "Você recebe um aviso quando surgir algo nas suas cidades."];
   return (
     <>
@@ -101,10 +102,11 @@ function registrationSteps(pending: string[], kinds: string[]): Step[] {
     const items = pending.filter((x) => match.test(x)), left = items.filter((x) => !x.endsWith(": em análise"));
     return { title, icon, href: `/conta/cadastro#${hash}`, done: !left.length, text: left.length > 1 ? `Faltam ${left.length} itens.` : left.length ? todo : items.length ? "Enviado. A Mlog está conferindo." : ok };
   };
-  const vehicle = /^(Veículo|CRLV do veículo)/, city = /cidade de atendimento/, account = /^Conta para recebimento/, data = /^(CNPJ ou MEI não|RNTRC não|CNH vencida)/;
+  const vehicle = /^(Veículo|CRLV do veículo)/, city = /cidade de atendimento/, account = /^Conta para recebimento/, risk = /^Análise de risco/, data = /^(CNPJ ou MEI não|RNTRC não|CNH vencida)/;
   return [step("Seus dados", "dados", IdCard, data, "Falta uma informação.", "Preenchidos"),
-    step("Documentos", "documentos", FileText, new RegExp(`^(?!${[vehicle, city, account, data].map((x) => x.source.replace("^", "")).join("|")}|Nenhuma)`), "Falta enviar um documento.", "Conferidos"),
+    step("Documentos", "documentos", FileText, new RegExp(`^(?!${[vehicle, city, account, data, risk].map((x) => x.source.replace("^", "")).join("|")}|Nenhuma)`), "Falta enviar um documento.", "Conferidos"),
     ...(kinds.includes("carrier") ? [step("Veículo", "veiculos", Truck, vehicle, "Envie o CRLV do veículo.", "Conferido")] : []),
     step("Cidades de atendimento", "cidades", MapPin, city, "Escolha onde quer trabalhar.", "Escolhidas"),
-    step("Conta para recebimento", "conta", Wallet, account, "Informe sua chave Pix.", "Informada")];
+    step("Conta para recebimento", "conta", Wallet, account, "Informe sua chave Pix.", "Informada"),
+    ...(pending.some((x) => risk.test(x)) ? [{ ...step("Análise de risco", "", ShieldCheck, risk, "Fale com a Mlog para resolver.", ""), href: "/conta/ajuda" }] : [])];
 }

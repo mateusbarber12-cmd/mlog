@@ -139,6 +139,12 @@ function DocLine({ doc, Review }: { doc: Doc; Review?: Review }) {
   );
 }
 
+/** O que enviar em cada documento, quando o nome não basta. */
+const documentHints: Record<string, string> = {
+  "Currículo": "PDF ou foto legível. Conte onde trabalhou, os veículos que já dirigiu e os cursos. Sem experiência? Envie com seus dados e estudos.",
+  "Carteira de Trabalho Digital": "Baixe o PDF no aplicativo Carteira de Trabalho Digital, do governo. Serve só para conferir sua experiência: na Mlog você trabalha como autônomo.",
+};
+
 export async function Documents({ professional: p, Review }: { professional: Professional; Review?: Review }) {
   const db = await createClient();
   const [types, docs] = await Promise.all([
@@ -154,6 +160,7 @@ export async function Documents({ professional: p, Review }: { professional: Pro
           return (
             <li key={t.id} className="py-4">
               <h3 className="text-lg">{t.name}{!t.required && <span className="font-sans text-base font-normal text-muted"> (opcional)</span>}</h3>
+              {documentHints[t.name] && <p className="mt-1 text-sm text-muted">{documentHints[t.name]}</p>}
               {last && <DocLine doc={last} Review={Review} />}
               <details className="mt-1" open={!last && t.required && !Review}><summary className="flex min-h-11 cursor-pointer items-center underline">{last ? "Enviar outro arquivo" : "Enviar arquivo"}</summary>
                 <UploadForm id={`doc-${t.id}`} target={{ professionalId: p.id }} typeId={t.id} hasExpiry={t.has_expiry} label={t.name} /></details>
