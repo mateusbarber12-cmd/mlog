@@ -655,7 +655,8 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await expect(page.getByText("Ao aceitar, você concorda com este combinado.")).toBeVisible();
   await noOverflow(page);
   await page.getByRole("button", { name: "Aceitar serviço" }).click();
-  await expect(page.getByText("Falta a Mlog registrar o CIOT.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Iniciar serviço" })).toBeVisible();
+  await expect(page.getByText(/CIOT/)).toHaveCount(0);
 });
 
 test("serviço vai da publicação à liberação do valor", async ({ page }) => {
@@ -1565,7 +1566,7 @@ test("agregado propõe outro valor, empresa aceita e salva nos favoritos", async
   await noOverflow(page);
   await page.getByLabel("Li e aceito o contrato deste serviço.").check();
   await page.getByRole("button", { name: "Aceitar serviço" }).click();
-  await expect(page.getByText("Falta a Mlog registrar o CIOT e o motorista informar o seguro.")).toBeVisible();
+  await expect(page.getByText("Falta o motorista informar o seguro.")).toBeVisible();
   await page.getByText(/Contrato do serviço, aceito em/).click();
   await expect(page.getByText("Código do texto", { exact: true })).toBeVisible();
   await noOverflow(page);
@@ -1574,10 +1575,8 @@ test("agregado propõe outro valor, empresa aceita e salva nos favoritos", async
   await page.getByLabel("Seguradora").fill("Seguradora Teste");
   await page.getByLabel("Número da apólice").fill("AP-9");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
-  await expect(page.getByText("Falta a Mlog registrar o CIOT.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Registrar início" })).toBeVisible();
   await noOverflow(page);
-  sql(`insert into service_compliance (service_id, ciot) values ('${url.split("/").pop()}', '123456789012') on conflict (service_id) do update set ciot = excluded.ciot`);
-  await page.reload();
   await page.getByRole("button", { name: "Registrar início" }).click();
   await expect(page.getByText("Em andamento").first()).toBeVisible();
 });

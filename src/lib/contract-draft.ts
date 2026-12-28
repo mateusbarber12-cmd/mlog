@@ -91,7 +91,7 @@ const company = { title: "Termos e condições de uso da plataforma Mlog: empres
 14.1. Estas regras valem quando o Profissional leva a carga com o próprio veículo, inclusive quando a plataforma o chama de agregado.
 14.2. A Contratante informa origem, destino, distância, peso, tipo de carga, paradas e veículo verdadeiros. É com esses dados que se verifica o piso mínimo do frete.
 14.3. A Contratante não pode oferecer nem combinar frete abaixo do piso mínimo da ANTT, quando ele se aplicar. A Mlog pode recusar ou retirar a publicação.
-14.4. O serviço só começa depois do registro do CIOT, quando exigido, com os documentos fiscais da carga emitidos por quem a lei indicar.
+14.4. A Mlog não gera, registra nem aprova CIOT. Quando a lei exigir, cabe à Contratante providenciá-lo antes da viagem. Os documentos fiscais da carga são emitidos por quem a lei indicar.
 14.5. O vale-pedágio, quando devido, é fornecido pela Contratante antes da viagem e não entra no valor do frete.
 14.6. Os seguros obrigatórios são contratados por quem a lei indicar. O valor deles e a taxa da Mlog não são descontados do frete do transportador.
 14.7. A espera para carregar ou descarregar além do limite legal gera o pagamento previsto em lei, quando aplicável.
@@ -232,7 +232,7 @@ const carrier = { title: "Termos e condições de uso da plataforma Mlog: transp
 6.5. A taxa da Mlog é cobrada da Contratante, por fora. Nem a taxa nem os seguros são descontados do frete.
 
 7. CIOT, DOCUMENTOS E SEGUROS
-7.1. A viagem só começa depois do registro do CIOT, quando exigido.
+7.1. A Mlog não gera, registra nem aprova CIOT. Quando a lei exigir, cabe à empresa que contrata o transporte providenciá-lo antes da viagem.
 7.2. Os documentos fiscais da carga são emitidos por quem a lei indicar e acompanham a viagem.
 7.3. Os seguros obrigatórios da carga e contra terceiros são contratados por quem a lei indicar para cada tipo de operação. A viagem não começa sem o seguro exigido.
 

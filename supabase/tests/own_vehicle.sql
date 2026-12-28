@@ -57,7 +57,7 @@ select is(service_view((select id from ids where n = 3)) ->> 'status', 'professi
 select pg_temp.login(3);
 select lives_ok($$ select answer_choice((select id from ids where n = 3), true, (select id from ids where n = 1)) $$, 'dono aceita');
 select is(service_view((select id from ids where n = 3)) ->> 'plate', 'BNG1A23', 'veículo fica registrado');
-select throws_ok($$ select start_service((select id from ids where n = 3)) $$, 'P0001', 'missing_ciot', 'só começa com CIOT');
+select is(service_view((select id from ids where n = 3)) ->> 'requires_ciot', 'false', 'a carga não pede CIOT');
 select pg_temp.login(2);
 select lives_ok($$ select publish_service(pg_temp.d(jsonb_build_object('modality_id', (select id from service_modalities where name = 'Veículo com motorista por diária'), 'destination_region_id', '', 'units', 3))) $$, 'publica por diária');
 -- Várias cargas de uma vez

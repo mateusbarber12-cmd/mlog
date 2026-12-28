@@ -122,7 +122,6 @@ export async function answerChoice(_: FormState, f: FormData): Promise<FormState
   return state;
 }
 export async function startService(_: FormState, f: FormData) { return run("start_service", { p_service: text(f, "id") }, ""); }
-export async function setCiot(_: FormState, f: FormData) { return run("set_ciot", { p_service: text(f, "id"), p_ciot: text(f, "ciot").replace(/\D/g, "") }, "CIOT registrado."); }
 export async function confirmDelivery(_: FormState, f: FormData) { return run("confirm_delivery", { p_service: text(f, "id"), p_rating: Number(f.get("rating")) || null, p_comment: text(f, "comment") }, ""); }
 export async function reviewService(_: FormState, f: FormData) { return run("review_service", { p_service: text(f, "id"), p_rating: Number(f.get("rating")) || null, p_comment: text(f, "comment") }, ""); }
 export async function cancelService(_: FormState, f: FormData) { return run("cancel_service", { p_service: text(f, "id"), p_reason: text(f, "reason") }, ""); }

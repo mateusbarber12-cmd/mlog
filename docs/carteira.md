@@ -115,7 +115,7 @@ Antes da integração existe o **registro manual**, desligado. Ele serve para a 
 
 - **Advogado:** modelo de guarda do saldo, confirmação automática em 72 horas, regra de contestação, prazo de reembolso, multa de cancelamento e minuta do contrato.
 - **Contador:** momento em que a taxa vira receita, nota fiscal da taxa e nota do profissional ou TAC.
-- **ANTT:** CIOT e pagamento eletrônico de frete nas cargas com veículo do TAC, e a livre escolha da conta pelo transportador. O sistema exige o CIOT só nessas cargas.
+- **ANTT:** CIOT e pagamento eletrônico de frete nas cargas com veículo do TAC, e a livre escolha da conta pelo transportador. O sistema não pede o CIOT: quando a lei exigir, cabe a quem contrata o transporte.
 
 ## Limites conhecidos
 

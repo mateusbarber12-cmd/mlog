@@ -96,7 +96,6 @@ insert into ids select 2, publish_service(pg_temp.d('{"toll":"company","toll_cen
 select choose_professional(pg_temp.i(2), 'c0000000-0000-0000-0000-000000000000');
 select pg_temp.login(3);
 select answer_choice(pg_temp.i(2), true, 'e0000000-0000-0000-0000-000000000001');
-reset role; insert into service_compliance (service_id, ciot) values (pg_temp.i(2), '123456789012') on conflict (service_id) do update set ciot = excluded.ciot; set local role authenticated;
 select throws_ok($$ select start_service(pg_temp.i(2)) $$, 'P0001', 'missing_toll', 'sem vale não inicia');
 select throws_ok($$ select set_load_docs(pg_temp.i(2), '{"toll_voucher":"V-1"}') $$, '42501', null, 'motorista não registra o vale');
 select pg_temp.login(2);
@@ -106,7 +105,6 @@ select pg_temp.login(3);
 select throws_ok($$ select start_service(pg_temp.i(2)) $$, 'P0001', 'missing_insurance', 'sem seguro não inicia');
 select throws_ok($$ select set_load_docs(pg_temp.i(2), '{"policy":"123"}') $$, 'P0001', 'invalid_insurance', 'apólice exige seguradora');
 select lives_ok($$ select set_load_docs(pg_temp.i(2), '{"insurer":"Seg","policy":"123"}') $$, 'motorista informa o seguro');
-select is((select ciot from service_compliance where service_id = pg_temp.i(2)), '123456789012', 'o CIOT continua');
 select lives_ok($$ select start_service(pg_temp.i(2)) $$, 'com tudo registrado, inicia');
 
 -- Favoritos

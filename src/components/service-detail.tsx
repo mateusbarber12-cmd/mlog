@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { dateTime, money, percent, phone } from "@/lib/format";
-import { answerChoice, cancelService, chooseProfessional, confirmDelivery, leaveService, releasePayment, reviewService, reportOccurrence, answerProposal, setLoadDocs, resolveOccurrence, setCiot, startService } from "@/lib/service-actions";
+import { answerChoice, cancelService, chooseProfessional, confirmDelivery, leaveService, releasePayment, reviewService, reportOccurrence, answerProposal, setLoadDocs, resolveOccurrence, startService } from "@/lib/service-actions";
 import { statusLabel } from "@/lib/service-status";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
@@ -29,7 +29,7 @@ import { moneyStages, type ServiceMoney } from "@/lib/wallet";
 
 type Detail = Omit<ServiceCard, "professional"> & {
   toll_voucher: string | null; insurer: string | null; policy: string | null; offer_price_cents: number | null; favorite: boolean | null; company_id: string; professional_id: string | null; invoice: string | null; fee_cents: number | null; total_cents: number | null; free_cancel_hours: number; late_cancel_bp: number | null; release_days: number; requires_invoice: boolean;
-  requires_ciot: boolean; ciot: string | null; payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null; photo: number | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
+  payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null; photo: number | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
   history: { to: string; reason: string | null; at: string }[]; proofs: { id: string; receiver: string; at: string }[]; occurrences: (Incident & { id: string; description: string; resolution: string | null; at: string; files: string[] })[];
 };
 type Proposal = { id: string; name: string; reason: string; unit_price_cents: number; points: number; rating: number | null; quote: { contracted_cents: number; fee_cents: number; total_cents: number } } & Work;
@@ -55,7 +55,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
   const hid = <input type="hidden" name="id" value={id} />;
   const open = s.status === "available" || s.status === "negotiating", active = ["awaiting_pickup", "in_progress", "delivered"].includes(s.status), settled = s.status === "awaiting_payment" || s.status === "paid";
   const canCancel = (company && (open || s.status === "professional_selected" || s.status === "awaiting_pickup")) || (ops && (open || s.status === "professional_selected" || active));
-  const noToll = !!s.load_kind && s.toll === "company" && !s.toll_voucher, noPolicy = !!s.load_kind && !s.policy, noCiot = s.requires_ciot && !s.ciot, waiting = [noCiot && "a Mlog registrar o CIOT", noToll && "a empresa registrar o vale-pedágio", noPolicy && (s.insurance_by === "driver" ? "o motorista informar o seguro" : "a empresa informar o seguro")].filter(Boolean) as string[];
+  const noToll = !!s.load_kind && s.toll === "company" && !s.toll_voucher, noPolicy = !!s.load_kind && !s.policy, waiting = [noToll && "a empresa registrar o vale-pedágio", noPolicy && (s.insurance_by === "driver" ? "o motorista informar o seguro" : "a empresa informar o seguro")].filter(Boolean) as string[];
   const asksToll = (company || ops) && s.toll === "company", asksPolicy = ops || (s.insurance_by === "driver" ? professional : company);
   return (
     <>
@@ -73,7 +73,6 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
       {(company || ops) && open && <Candidates id={id} company={company} />}
       {(company || ops) && s.status === "professional_selected" && <Card title="Aguardando resposta" intro={`${s.professional!.name} recebeu o convite e precisa aceitar ou recusar.`}>{null}</Card>}
       {(professional || ops) && s.status === "professional_selected" && <Answer service={s} ops={ops} contract={contract} />}
-      {ops && s.requires_ciot && !["cancelled", "paid"].includes(s.status) && <Card title="CIOT" intro={s.ciot ? `Registrado: ${s.ciot}` : "O motorista só pode iniciar depois deste registro. O código é gerado fora da plataforma."}><ActionForm action={setCiot} button={s.ciot ? "Corrigir CIOT" : "Registrar CIOT"} className="grid max-w-md gap-3">{hid}<Input name="ciot" label="Número do CIOT" inputMode="numeric" required maxLength={20} /></ActionForm></Card>}
       {s.load_kind && (company || professional || ops) && (open || s.status === "professional_selected" || s.status === "awaiting_pickup") && (asksToll || s.insurance_by) && (asksToll || asksPolicy) && (
         <Card title={asksToll && asksPolicy ? "Vale-pedágio e seguro" : asksToll ? "Vale-pedágio" : "Seguro da carga"} intro="O motorista só pode iniciar com estes dados registrados. A contratação é feita fora da plataforma.">
           <ActionForm action={setLoadDocs} button="Salvar" className="grid max-w-3xl gap-4 sm:grid-cols-3">{hid}

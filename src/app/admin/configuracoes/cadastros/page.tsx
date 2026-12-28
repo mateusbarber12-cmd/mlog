@@ -13,7 +13,7 @@ export default async function Page() {
   return (
     <>
       <Card title="Modalidades" intro="Só as ativas aparecem para novas publicações.">
-        <List table="service_modalities" rows={m.data!.map((x) => ({ id: x.id, active: x.active, name: x.name, note: [x.unit === "per_day" ? "Cobrada por diária" : x.unit === "per_stop" ? "Cobrada por entrega" : "Cobrada por serviço", x.requires_rntrc && "exige RNTRC", x.requires_ciot && "exige CIOT"].filter(Boolean).join(", ") }))} />
+        <List table="service_modalities" rows={m.data!.map((x) => ({ id: x.id, active: x.active, name: x.name, note: [x.unit === "per_day" ? "Cobrada por diária" : x.unit === "per_stop" ? "Cobrada por entrega" : "Cobrada por serviço", x.requires_rntrc && "exige RNTRC"].filter(Boolean).join(", ") }))} />
       </Card>
       <Card title="Tipos de veículo">
         <List table="vehicle_types" rows={v.data!.map((x) => ({ ...x, note: `CNH ${x.cnh} ou superior`.replace("A ou superior", "A") }))} />

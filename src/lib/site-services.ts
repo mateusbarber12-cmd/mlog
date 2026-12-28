@@ -17,7 +17,7 @@ export const siteServices: SiteService[] = [
     heading: "O veículo e o motorista para a sua carga", lead: "Sem frota própria? Publique a carga ou escolha um veículo cadastrado. O dono do veículo dirige.",
     tasks: ["Entregas em vários bairros", "Coleta e transferência de mercadoria", "Reforço quando a frota não dá conta", "Por carga, por entrega ou por diária"],
     inform: ["Local da coleta e data", "Quantidade de paradas e bairros", "Peso e tipo de veículo", "Valor da entrega ou da diária"],
-    faq: [["Posso escolher o veículo?", "Pode. No painel, sua empresa vê os veículos aprovados por cidade e tipo e envia o convite. Se preferir, publique a carga e espere os candidatos."], ["O que a MLOG confere?", "Os documentos do motorista e o CRLV do veículo. Nas cargas que exigem CIOT, o serviço só começa depois desse registro."], ["Quem paga combustível e pedágio?", "Combine na publicação da carga. O motorista vê essa informação antes de se candidatar."], taxa, onde],
+    faq: [["Posso escolher o veículo?", "Pode. No painel, sua empresa vê os veículos aprovados por cidade e tipo e envia o convite. Se preferir, publique a carga e espere os candidatos."], ["O que a MLOG confere?", "Os documentos do motorista e o CRLV do veículo."], ["Quem paga combustível e pedágio?", "Combine na publicação da carga. O motorista vê essa informação antes de se candidatar."], taxa, onde],
   },
   {
     slug: "motorista-por-diaria", name: "Motorista por diária", title: "Motorista por diária na Bahia", photo: equipe, photoAlt: "Equipe de três profissionais com uniforme da Mlog em um galpão",

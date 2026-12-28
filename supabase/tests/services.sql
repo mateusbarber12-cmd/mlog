@@ -147,7 +147,7 @@ select throws_ok($$ select choose_professional(pg_temp.s(2), 'c0000000-0000-0000
 select throws_ok($$ select cancel_service(pg_temp.s(2), '') $$, 'P0001', 'missing_reason', 'cancelar exige motivo');
 select lives_ok($$ select cancel_service(pg_temp.s(2), 'Não preciso mais') $$, 'cancela');
 select is((finance_balances('company', 'a0000000-0000-0000-0000-000000000000') ->> 'company_credit')::int, 445000, 'crédito volta inteiro');
--- Frete com CIOT
+-- Frete com veículo próprio
 select lives_ok($$ insert into svc select 3, publish_service(pg_temp.d('freight', jsonb_build_object('starts_at', now() + interval '11 hours', 'due_at', now() + interval '20 hours'))) $$, 'frete');
 select throws_ok($$ select choose_professional(pg_temp.s(3), 'c0000000-0000-0000-0000-000000000000') $$, 'P0001', 'missing_rntrc', 'frete exige RNTRC');
 reset role;
@@ -157,8 +157,8 @@ select lives_ok($$ select choose_professional(pg_temp.s(3), 'c0000000-0000-0000-
 select pg_temp.login(6);
 select throws_ok($$ select answer_choice(pg_temp.s(3), true) $$, 'P0001', 'invalid_vehicle', 'frete exige o veículo');
 select lives_ok($$ select answer_choice(pg_temp.s(3), true, 'e0000000-0000-0000-0000-000000000000') $$, 'aceita com veículo');
-select throws_ok($$ select start_service(pg_temp.s(3)) $$, 'P0001', 'missing_ciot', 'não inicia sem CIOT');
-select throws_ok($$ select set_ciot(pg_temp.s(3), '123456789012') $$, '42501', null, 'motorista não registra CIOT');
+select is((select count(*)::int from service_modalities where requires_ciot), 0, 'nenhuma modalidade pede CIOT');
+select hasnt_function('public', 'set_ciot', 'ninguém registra CIOT');
 select throws_ok($$ select leave_service(pg_temp.s(3), 'x') $$, 'P0001', 'missing_reason', 'desistir exige motivo');
 select lives_ok($$ select report_occurrence(pg_temp.s(3), 'low', 'Pneu furado') $$, 'ocorrência');
 select lives_ok($$ select leave_service(pg_temp.s(3), 'Caminhão quebrou') $$, 'desiste');
