@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ServiceList, type ListQuery } from "@/components/service-parts";
-import { requireMember } from "../access";
+import { requireMember } from "../../access";
 
 export default async function Page({ searchParams }: { searchParams: Promise<ListQuery & { publicadas?: string }> }) {
   const a = await requireMember(), { publicadas, ...query } = await searchParams;

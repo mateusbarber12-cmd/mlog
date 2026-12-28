@@ -2,6 +2,7 @@ import { CalendarCheck, ChevronRight, Truck } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CompanyHome } from "@/components/company-home";
+import { Deck } from "@/components/deck";
 import { PushAlerts } from "@/components/push-alerts";
 import { pendingItems } from "@/components/registration";
 import { Avatar } from "@/components/avatar";
@@ -52,13 +53,19 @@ export default async function Page() {
     <>
       <PushAlerts compact />
       <div className="flex items-center gap-4"><Avatar id={start.id} version={start.photo} className="size-14" /><h1 className="text-3xl">Olá, {first}</h1></div>
-      <Link href="/conta/extrato" className="mt-5 block rounded-3xl bg-[#0c2a46] p-6 text-white">
-        <span className="flex items-center justify-between">A receber<ChevronRight aria-hidden className="size-5" /></span>
-        <span className="mt-1 block text-4xl font-semibold tabular-nums">{money(released + held)}</span>
-        <span className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm"><span><span className="block text-[#c9d5e0]">Liberado para pagamento</span>{money(released)}</span><span><span className="block text-[#c9d5e0]">Aguardando prazo ou nota</span>{money(held)}</span></span>
-      </Link>
-      <dl className="mt-4 grid grid-cols-2 gap-3">{([["Diárias feitas", score.data.days, CalendarCheck], ["Viagens e cargas feitas", score.data.trips, Truck]] as const).map(([k, v, Icon]) => <div key={k} className="flex flex-col-reverse justify-end rounded-3xl bg-white p-5"><dt className="text-muted">{k}</dt><dd className="flex items-center justify-between text-3xl font-semibold tabular-nums">{v}<Icon aria-hidden className="size-6 text-brand-dark" strokeWidth={1.8} /></dd></div>)}</dl>
-      <Link href="/conta/avaliacoes" className="mt-4 flex items-center justify-between gap-3 rounded-3xl bg-white p-5"><span><span className="block text-lg font-semibold">{score.data.points} pontos</span><span className="flex flex-wrap items-center gap-2 text-muted">{score.data.rating ? <><Stars value={Math.round(score.data.rating)} />nota {Number(score.data.rating).toLocaleString("pt-BR")}</> : "Conclua serviços e receba boas notas para ganhar pontos."}</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>
+      <div className="mt-5"><Deck label="Seu resumo" unit="Cartão" desktop="md:grid md:grid-cols-3">
+        <li><Link href="/conta/extrato" className="flex h-full min-h-48 flex-col rounded-3xl bg-[#0c2a46] p-6 text-white">
+          <span className="flex items-center justify-between">A receber<ChevronRight aria-hidden className="size-5" /></span>
+          <span className="mt-1 block text-4xl font-semibold tabular-nums">{money(released + held)}</span>
+          <span className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-4 text-sm"><span><span className="block text-[#c9d5e0]">Liberado para pagamento</span>{money(released)}</span><span><span className="block text-[#c9d5e0]">Aguardando prazo ou nota</span>{money(held)}</span></span>
+        </Link></li>
+        <li><dl className="grid h-full min-h-48 grid-cols-2 gap-4 rounded-3xl bg-brand p-6">{([["Diárias feitas", score.data.days, CalendarCheck], ["Viagens e cargas feitas", score.data.trips, Truck]] as const).map(([k, v, Icon]) => <div key={k} className="flex flex-col-reverse justify-end"><dt className="mt-1 font-medium">{k}</dt><dd className="text-5xl font-semibold tabular-nums"><Icon aria-hidden className="mb-3 size-7" strokeWidth={1.8} />{v}</dd></div>)}</dl></li>
+        <li><Link href="/conta/avaliacoes" className="flex h-full min-h-48 flex-col rounded-3xl bg-white p-6">
+          <span className="flex items-center justify-between">Sua reputação<ChevronRight aria-hidden className="size-5" /></span>
+          <span className="mt-1 block text-4xl font-semibold tabular-nums">{score.data.points} pontos</span>
+          <span className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-muted">{score.data.rating ? <><Stars value={Math.round(score.data.rating)} />nota {Number(score.data.rating).toLocaleString("pt-BR")}</> : "Conclua serviços e receba boas notas para ganhar pontos."}</span>
+        </Link></li>
+      </Deck></div>
       <StartSteps title="Seus primeiros passos" intro="Conclua para ganhar a confiança das empresas." steps={steps} />
       {invites.map((s) => <Link key={s.id} href={`/conta/servicos/${s.id}`} className="mt-4 block rounded-3xl bg-brand p-6"><span className="block text-xl font-semibold">Você foi escolhido</span><span className="mt-1 block">{s.modality}: {route(s)}, {dateTime(s.starts_at)}</span><span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-medium">Responder convite</span></Link>)}
       <h2 className="mt-9 text-2xl">{mine.length > 1 ? "Seus serviços" : "Seu próximo serviço"}</h2>
@@ -70,7 +77,7 @@ export default async function Page() {
       </ul>
       <div className="mt-9 flex items-center justify-between gap-3"><h2 className="text-2xl">Para você</h2>{list.length > 0 && <Link href="/conta/ofertas" className="flex min-h-11 items-center font-medium text-brand-dark underline underline-offset-4">Ver todas ({list.length})</Link>}</div>
       {list.length === 0 && <p className="mt-3 bg-white p-6 text-muted">Nenhuma novidade nas suas cidades agora. <Link href="/conta/cadastro" className="underline">Atender mais cidades</Link></p>}
-      <ul className="mt-3 grid gap-3 md:grid-cols-2">{list.slice(0, 4).map((s) => <li key={s.id}><Link href={`/conta/ofertas#oferta-${s.code}`} className="block bg-white p-5"><OfferSummary service={s} /></Link></li>)}</ul>
+      {list.length > 0 && <div className="mt-3"><Deck label="Ofertas para você" unit="Oferta" desktop="md:grid md:grid-cols-2">{list.slice(0, 6).map((s) => <li key={s.id}><Link href={`/conta/ofertas#oferta-${s.code}`} className="block h-full bg-white p-5"><OfferSummary service={s} /></Link></li>)}</Deck></div>}
       {start.kinds.includes("driver") && !cars.count && <Link href="/conta/cadastro#veiculos" className="mt-9 flex items-center justify-between gap-3 rounded-3xl bg-white p-5"><span><span className="block text-lg font-semibold">Agregue seu veículo</span><span className="text-muted">Tem carro, bongo ou caminhão? Receba cargas como TAC.</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>}
       <Help />
     </>

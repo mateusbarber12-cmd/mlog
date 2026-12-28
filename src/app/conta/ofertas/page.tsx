@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin, Route, Truck, Weight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { Deck } from "@/components/deck";
 import { TermList } from "@/components/load-terms";
 import { OfferSummary, stopsText, type ServiceCard } from "@/components/service-parts";
 import { dateTime } from "@/lib/format";
@@ -25,7 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       <p className="mt-1 text-muted">Serviços das suas cidades que combinam com seu cadastro.</p>
       {all.length > 0 && <nav aria-label="Tipo de oferta" className="mt-4 flex gap-2 flex-wrap">{filters.map(([v, label]) => <Link key={v} href={v ? `?tipo=${v}` : "?"} aria-current={(known ? type : "") === v ? "page" : undefined} className="flex min-h-11 shrink-0 items-center rounded-full border border-[#d9d9d9] bg-white px-5 aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}</nav>}
       {rows.length === 0 && <p className="mt-4 bg-white p-8 text-center">{all.length ? "Nenhuma oferta deste tipo agora. " : me.data!.status === "approved" ? "Nenhuma oferta agora. " : "As ofertas aparecem quando seu cadastro for aprovado. "}<Link href="/conta" className="underline">Ver cadastro e cidades</Link></p>}
-      <ul className="mt-4 grid gap-4 md:grid-cols-2">
+      {rows.length > 0 && <div className="mt-4"><Deck key={type} label="Ofertas" unit="Oferta" desktop="md:grid md:grid-cols-2 md:gap-4">
         {rows.map((s) => (
           <li key={s.id} id={`oferta-${s.code}`} className="flex scroll-mt-24 flex-col bg-white p-5">
             <OfferSummary service={s} heading />
@@ -46,7 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             </div>
           </li>
         ))}
-      </ul>
+      </Deck></div>}
     </>
   );
 }

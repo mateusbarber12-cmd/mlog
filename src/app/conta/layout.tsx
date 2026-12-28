@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { WhatsappLink } from "@/components/whatsapp";
 import { loadBalances } from "@/components/statement";
@@ -6,6 +7,7 @@ import { getAccount } from "@/lib/auth";
 import { money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../(auth)/actions";
+import { SwipeTabs } from "./swipe-tabs";
 import { AccountNav, CompanyNav, HideValues, NoticeBell } from "./nav";
 
 export const metadata: Metadata = { title: "Minha conta", robots: { index: false } };
@@ -14,19 +16,21 @@ export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" 
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const account = await getAccount();
-  const { count } = account ? await (await createClient()).from("notifications").select("id", { count: "exact", head: true }).is("read_at", null) : { count: 0 };
-  const member = account?.active && !account.roles.length && (account.companyId || account.professionalId);
+  // Aqui, antes de qualquer tela começar a carregar.
+  if (!account) redirect("/login");
+  const { count } = await (await createClient()).from("notifications").select("id", { count: "exact", head: true }).is("read_at", null);
+  const member = account.active && !account.roles.length && (account.companyId || account.professionalId);
   if (member && account.companyId) return <CompanyShell companyId={account.companyId} unread={count ?? 0}>{children}</CompanyShell>;
   const test = member && (await (await createClient()).from("professionals").select("is_test").eq("id", account.professionalId!).maybeSingle()).data?.is_test;
   return (
     <div className="app min-h-dvh bg-[#f6f6f7]">
       {test && <TestBanner />}
-      <header className="border-b border-[#eaeaea] bg-white">
+      <header style={{ viewTransitionName: "app-top" }} className="border-b border-[#eaeaea] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2"><Logo className="h-11" />
           <div className="flex items-center">{member && <NoticeBell unread={count ?? 0} />}<form action={signOut}><button className="min-h-11 px-3 text-[0.95rem] underline underline-offset-4">Sair</button></form></div></div>
-        {member && <AccountNav />}
       </header>
-      <main className={`mx-auto max-w-5xl px-4 pt-6 sm:pt-8 ${member ? "pb-28 md:pb-12" : "pb-12"}`}>{children}</main>
+      {member && <AccountNav />}
+      <main className={`mx-auto max-w-5xl px-4 pt-6 sm:pt-8 ${member ? "pb-28 md:pb-12" : "pb-12"}`}>{member ? <SwipeTabs>{children}</SwipeTabs> : children}</main>
     </div>
   );
 }

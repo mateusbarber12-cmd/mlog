@@ -6,7 +6,7 @@ import { Header, ProfessionalArea } from "@/components/professional-area";
 import { CarrierForm, companyFacts, CompanyForm, Facts, ProfessionalForm, Vehicles, type Company } from "@/components/registration";
 import { getAccount } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { loadStart } from "./start";
+import { loadStart } from "../start";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ perfil?: string }> }) {
   const account = await getAccount();

@@ -1245,3 +1245,38 @@ test("profissional envia a foto e só a empresa em que se candidatou vê", async
   await page.getByRole("button", { name: "Remover foto" }).click();
   await expect(page.getByAltText(`Foto de ${name}`)).toHaveCount(0);
 });
+
+test("aplicativo abre com a apresentação e troca de aba ao deslizar", async ({ page, isMobile }) => {
+  await page.goto("/bem-vindo");
+  await expect(page.getByRole("heading", { name: "Seu próximo serviço está na Bahia" })).toBeInViewport();
+  for (const title of ["Veja o valor antes de aceitar", "Tudo pelo celular", "Saiba o que tem a receber"]) {
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.getByRole("link", { name: "Criar conta grátis" })).toHaveAttribute("href", "/criar-conta?perfil=profissional");
+  await noOverflow(page);
+  const email = await user(), pid = crypto.randomUUID();
+  sql(`insert into professionals (id, user_id, kinds, full_name, cpf, status) select '${pid}', id, '{helper}', 'Desliza Teste', '${newCpf()}', 'approved' from auth.users where email = '${email}'`);
+  signContract(pid);
+  await switchTo(page, email);
+  await page.goto("/conta/inicio");
+  await expect(page.getByRole("heading", { name: "Olá, Desliza" })).toBeVisible();
+  await noOverflow(page);
+  if (!isMobile) { await expect(page.getByRole("button", { name: "Próximo: cartão" })).toBeHidden(); return; }
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (from: number, to: number, y: number) => {
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from, y }] });
+    for (let i = 1; i <= 8; i++) { await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from + ((to - from) * i) / 8, y }] }); await page.waitForTimeout(15); }
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  // No carrossel, o gesto passa o cartão e não troca de aba.
+  const card = (await page.getByRole("group", { name: "Seu resumo" }).boundingBox())!;
+  await swipe(320, 60, card.y + 90);
+  await expect(page.getByText("2 de 3")).toBeAttached();
+  await expect(page).toHaveURL(/inicio$/);
+  await swipe(320, 60, 105);
+  await expect(page).toHaveURL(/ofertas$/);
+  await expect(page.getByRole("heading", { name: "Ofertas para você" })).toBeVisible();
+  await swipe(60, 330, 110);
+  await expect(page).toHaveURL(/inicio$/);
+});

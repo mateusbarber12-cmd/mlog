@@ -12,14 +12,14 @@ const isCurrent = (path: string, href: string) => (href === "/conta" || href ===
 
 /** No celular fica fixo embaixo, como em um aplicativo. No computador, vira uma linha no topo. */
 export function AccountNav() {
-  const path = usePathname();
+  const path = usePathname(), at = professionalItems.findIndex(([href]) => isCurrent(path, href));
   return (
-    <nav aria-label="Minha conta" className="fixed inset-x-0 bottom-0 z-20 border-t border-[#e6e6e6] bg-white pb-[env(safe-area-inset-bottom)] md:static md:border-t-0 md:pb-3">
+    <nav aria-label="Minha conta" style={{ viewTransitionName: "app-nav" }} className="fixed inset-x-0 bottom-0 z-20 border-t border-[#e6e6e6] bg-white pb-[env(safe-area-inset-bottom)] md:static md:border-b md:border-t-0 md:pb-3">
       <ul className="mx-auto flex max-w-5xl md:gap-1 md:px-4">
-        {professionalItems.map(([href, label, Icon]) => (
+        {professionalItems.map(([href, label, Icon], i) => (
           <li key={href} className="flex-1 md:flex-none">
-            <Link href={href} aria-current={isCurrent(path, href) ? "page" : undefined}
-              className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark md:min-h-11 md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-base md:aria-[current=page]:bg-peach">
+            <Link href={href} transitionTypes={at < 0 || i === at ? undefined : [i > at ? "nav-forward" : "nav-back"]} aria-current={i === at ? "page" : undefined}
+              className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted transition-transform active:scale-90 aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark motion-reduce:transform-none md:min-h-11 md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-base md:aria-[current=page]:bg-peach">
               <span className="rounded-full px-4 py-1 group-aria-[current=page]:bg-peach md:p-0"><Icon aria-hidden className="size-5.5 md:size-5" strokeWidth={1.8} /></span>{label}
             </Link>
           </li>
