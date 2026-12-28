@@ -5,15 +5,19 @@ if (process.env.VERCEL_ENV === "preview") {
   const call = async (method, path, body) => {
     const r = await fetch(`https://api-sandbox.asaas.com/v3/${path}`, { method, headers: { access_token: key, "User-Agent": "Mlog", "content-type": "application/json" }, body: body && JSON.stringify(body) });
     const b = await r.json().catch(() => null);
-    const short = JSON.stringify(b, (k, v) => (k === "encodedImage" ? "…" : v))?.slice(0, 700);
+    const short = JSON.stringify(b, (k, v) => (k === "encodedImage" ? "…" : v))?.slice(0, 1100);
     console.log("ASAAS>", method, path.replace(/(pay|cus)_\w+/, "$1_X"), r.status, short?.replaceAll('"', "'"));
     return b;
   };
-  const keys = await call("GET", "pix/addressKeys?limit=1");
-  if (!keys?.totalCount) await call("POST", "pix/addressKeys", { type: "EVP" });
-  const c = await call("POST", "customers", { name: "Empresa de teste Mlog", cpfCnpj: "11222333000181", notificationDisabled: true });
-  if (c?.id) {
-    const p = await call("POST", "payments", { customer: c.id, billingType: "PIX", value: 30, dueDate: new Date(Date.now() + 864e5).toISOString().slice(0, 10), description: "Saldo Mlog", externalReference: "teste-mlog" });
-    if (p?.id) { await call("GET", `payments/${p.id}/pixQrCode`); await call("POST", `sandbox/payment/${p.id}/confirm`); await call("GET", `payments/${p.id}`); }
-  }
+  const cs = await call("GET", "customers?cpfCnpj=11222333000181&limit=1");
+  const ref = "ensaio-" + Date.now();
+  const p = await call("POST", "payments", { customer: cs.data[0].id, billingType: "PIX", value: 500, dueDate: new Date(Date.now() + 864e5).toISOString().slice(0, 10), description: "Saldo Mlog", externalReference: ref });
+  await call("GET", `payments/${p.id}/pixQrCode`);
+  await call("GET", `payments?externalReference=${ref}&limit=1`);
+  await call("POST", `sandbox/payment/${p.id}/confirm`);
+  await call("GET", "finance/balance");
+  const t = await call("POST", "transfers", { value: 10, pixAddressKey: "cliente-a00001@pix.bcb.gov.br", pixAddressKeyType: "EMAIL", operationType: "PIX", description: "Servico Mlog", externalReference: ref });
+  if (t?.id) { await new Promise((r) => setTimeout(r, 5000)); await call("GET", `transfers/${t.id}`); await call("GET", "transfers?limit=1"); }
+  const w = await call("POST", "webhooks", { name: "ensaio", url: "https://mlogsolucoes.com.br/api/parceiro/webhook", enabled: false, interrupted: false, apiVersion: 3, authToken: crypto.randomUUID() + crypto.randomUUID(), sendType: "NON_SEQUENTIALLY", events: ["PAYMENT_RECEIVED", "PAYMENT_DELETED", "PAYMENT_REFUNDED", "TRANSFER_DONE", "TRANSFER_FAILED", "TRANSFER_CANCELLED"] });
+  if (w?.id) await call("DELETE", `webhooks/${w.id}`);
 }
