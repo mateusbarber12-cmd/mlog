@@ -1,3 +1,4 @@
+import { workText, type Work } from "@/lib/work";
 import { Avatar } from "@/components/avatar";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -23,12 +24,12 @@ type Detail = Omit<ServiceCard, "professional"> & {
   requires_ciot: boolean; ciot: string | null; payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null; photo: number | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
   history: { to: string; reason: string | null; at: string }[]; proofs: { id: string; receiver: string; at: string }[]; occurrences: (Incident & { id: string; description: string; resolution: string | null; at: string; files: string[] })[];
 };
-type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; onboarded: boolean; photo: number | null; points: number; rating: number | null; done: number };
+type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; onboarded: boolean; photo: number | null; points: number; rating: number | null } & Work;
 export type Role = "company" | "professional" | "operations" | "finance" | "admin";
 const severities: Record<string, string> = { low: "Baixa", medium: "Média", high: "Alta" };
 const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.status === "in_progress" && s.destination ? `${s.stops ? s.areas!.split(",")[0] : s.destination}, ${s.destination_city}, BA` : `${s.origin}, ${s.origin_city}, BA`)}`;
 const tel = (p: string | null | undefined) => p && <a className="underline" href={`tel:+55${p}`}>{phone(p)}</a>;
-export const score = (c: { points: number; rating: number | null; done: number }) => `${c.points} pontos, ` + (c.rating ? `nota ${Number(c.rating).toLocaleString("pt-BR")}, ` : "sem avaliação, ") + `${c.done} ${c.done === 1 ? "serviço concluído" : "serviços concluídos"}`;
+export const score = (c: { points: number; rating: number | null } & Work) => `${c.points} pontos, ` + (c.rating ? `nota ${Number(c.rating).toLocaleString("pt-BR")}, ` : "sem avaliação, ") + `${workText(c)}`;
 
 export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }) {
   if (!z.uuid().safeParse(id).success) notFound();

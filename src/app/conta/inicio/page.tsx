@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { CalendarCheck, ChevronRight, Truck } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CompanyHome } from "@/components/company-home";
@@ -12,7 +12,6 @@ import { loadBalances } from "@/components/statement";
 import { dateTime, money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { loadContact, requireMember } from "../access";
-import { loadPreview } from "../ofertas/preview";
 import { loadStart } from "../start";
 
 /** Tela inicial do aplicativo: o que tem a receber, o que fazer agora e as ofertas novas. */
@@ -32,14 +31,13 @@ export default async function Page() {
     { title: "Integração", text: `${finished} de ${start.lessons.length} lições. As empresas veem quem concluiu.`, href: "/conta/integracao", done: finished === start.lessons.length },
     { title: "Foto de perfil", text: start.photo ? "Enviada" : "Ajuda a empresa a reconhecer você na chegada.", href: "/conta/foto", done: !!start.photo }];
   if (start.status !== "approved") {
-    const [pending, preview] = await Promise.all([pendingItems(start.id), loadPreview()]), stopped = start.status === "suspended" || start.status === "rejected";
+    const pending = await pendingItems(start.id), stopped = start.status === "suspended" || start.status === "rejected";
     return (
       <>
         <PushAlerts compact />
         <h1 className="text-3xl">Olá, {first}</h1>
         <section className="mt-5 rounded-3xl bg-[#0c2a46] p-6 text-white"><h2>Já posso me candidatar?</h2><p className="mt-2">{start.status === "suspended" ? "Seu cadastro está suspenso. Fale com a Mlog para regularizar." : start.status === "rejected" ? "Ainda não. Corrija os dados do cadastro e envie de novo." : pending.length ? "Ainda não. Complete os passos abaixo para a Mlog aprovar seu cadastro." : "Falta pouco. Está tudo enviado, e a Mlog dará a aprovação final."}</p></section>
-        {!stopped && <Link href="/conta/ofertas" className="mt-5 flex items-center justify-between gap-3 rounded-3xl bg-white p-5"><span><span className="block text-lg font-semibold">{preview.total ? `${preview.total} ${preview.total === 1 ? "serviço aberto" : "serviços abertos"} na sua região` : preview.cities ? "Nenhum serviço aberto na sua região agora" : "Veja serviços na sua região"}</span><span className="text-muted">{preview.total ? "Veja a prévia: função, cidade, data e valor." : preview.cities ? "Você pode atender mais cidades." : "Escolha as cidades que você atende."}</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>}
-        <StartSteps title="Seus primeiros passos" intro="A candidatura abre quando o cadastro for aprovado." steps={[...steps, { title: "Dados e documentos", text: stopped ? "Veja o motivo no cadastro." : pending.length ? `${pending.length} ${pending.length === 1 ? "item pendente" : "itens pendentes"}` : "Tudo enviado", href: "/conta/cadastro", done: !stopped && !pending.length }]} />
+        <StartSteps title="Seus primeiros passos" intro="As ofertas abrem quando o cadastro for aprovado." steps={[...steps, { title: "Dados e documentos", text: stopped ? "Veja o motivo no cadastro." : pending.length ? `${pending.length} ${pending.length === 1 ? "item pendente" : "itens pendentes"}` : "Tudo enviado", href: "/conta/cadastro", done: !stopped && !pending.length }]} />
         <Help />
       </>
     );
@@ -59,6 +57,7 @@ export default async function Page() {
         <span className="mt-1 block text-4xl font-semibold tabular-nums">{money(released + held)}</span>
         <span className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm"><span><span className="block text-[#c9d5e0]">Liberado para pagamento</span>{money(released)}</span><span><span className="block text-[#c9d5e0]">Aguardando prazo ou nota</span>{money(held)}</span></span>
       </Link>
+      <dl className="mt-4 grid grid-cols-2 gap-3">{([["Diárias feitas", score.data.days, CalendarCheck], ["Viagens e cargas feitas", score.data.trips, Truck]] as const).map(([k, v, Icon]) => <div key={k} className="flex flex-col-reverse justify-end rounded-3xl bg-white p-5"><dt className="text-muted">{k}</dt><dd className="flex items-center justify-between text-3xl font-semibold tabular-nums">{v}<Icon aria-hidden className="size-6 text-brand-dark" strokeWidth={1.8} /></dd></div>)}</dl>
       <Link href="/conta/avaliacoes" className="mt-4 flex items-center justify-between gap-3 rounded-3xl bg-white p-5"><span><span className="block text-lg font-semibold">{score.data.points} pontos</span><span className="flex flex-wrap items-center gap-2 text-muted">{score.data.rating ? <><Stars value={Math.round(score.data.rating)} />nota {Number(score.data.rating).toLocaleString("pt-BR")}</> : "Conclua serviços e receba boas notas para ganhar pontos."}</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>
       <StartSteps title="Seus primeiros passos" intro="Conclua para ganhar a confiança das empresas." steps={steps} />
       {invites.map((s) => <Link key={s.id} href={`/conta/servicos/${s.id}`} className="mt-4 block rounded-3xl bg-brand p-6"><span className="block text-xl font-semibold">Você foi escolhido</span><span className="mt-1 block">{s.modality}: {route(s)}, {dateTime(s.starts_at)}</span><span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-medium">Responder convite</span></Link>)}

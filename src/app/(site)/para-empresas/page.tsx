@@ -35,7 +35,7 @@ export default function Page() {
           <div>
             <h2>Tudo no <span className="hl">seu painel</span></h2>
             <p className="lead">Da publicação ao comprovante, cada serviço tem o próprio registro.</p>
-            <Checks items={["Candidatos com nota e serviços concluídos", "Etapas do serviço atualizadas pelo profissional", "Extrato com filtro, Excel e PDF", "Avisos por e-mail do que precisa da sua atenção"]} />
+            <Checks items={["Candidatos com nota e número de diárias feitas", "Etapas do serviço atualizadas pelo profissional", "Extrato com filtro, Excel e PDF", "Avisos por e-mail do que precisa da sua atenção"]} />
           </div>
           <figure>
             <div className="rounded-3xl bg-[#0c2a46] p-2.5 shadow-[0_30px_60px_-24px_rgb(12_42_70/0.55)] md:p-3.5"><Image src={portal} alt="Tela inicial do painel da empresa, com saldo, serviços abertos e próximos dias" sizes="(min-width: 1024px) 640px, 100vw" className="h-auto w-full rounded-2xl" /></div>
