@@ -42,7 +42,7 @@ export async function simulate(_: FormState, f: FormData): Promise<FormState> {
 export async function payTestPix(_: FormState, f: FormData): Promise<FormState> {
   if (!(await getAccount())) redirect("/login");
   const { data: op } = await (await createClient()).from("partner_operations").select("partner_ref").eq("id", text(f, "id")).eq("provider", TEST).eq("kind", "deposit").eq("status", "processing").maybeSingle();
-  if (!op?.partner_ref) return { error: "Este Pix já mudou. Atualize a página." };
+  if (!op?.partner_ref) return { error: "Este depósito já mudou. Atualize a página." };
   try { await payTestCharge(op.partner_ref); await syncPartner(); } catch (e) { console.error("pix de teste", (e as Error).message); return { error: "O Asaas não confirmou agora. Aguarde um minuto e atualize a página." }; }
   revalidatePath("/conta", "layout"); revalidatePath("/admin", "layout");
   return { ok: "Pagamento de teste enviado." };
@@ -103,7 +103,7 @@ export async function refreshPix(): Promise<FormState> {
   if (!(await getAccount())) redirect("/login");
   try { await syncPartner(); } catch (e) { console.error("parceiro", (e as Error).message); return { error: "Não consegui conferir agora. Tente em um minuto." }; }
   revalidatePath("/conta", "layout");
-  return { ok: "Conferido. Se o Pix já caiu, o saldo aparece acima." };
+  return { ok: "Conferido. Se o pagamento já caiu, o saldo aparece acima." };
 }
 export async function setTestAccount(_: FormState, f: FormData) { await requireStaff("admin"); return run("set_test_account", { p_company: optional(f, "company"), p_professional: optional(f, "professional"), p_test: f.get("test") === "true" }, "Conta atualizada."); }
 export async function checkBalance(_: FormState, f: FormData): Promise<FormState> {

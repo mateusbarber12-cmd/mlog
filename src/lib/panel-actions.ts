@@ -21,9 +21,9 @@ export async function saveContact(_: FormState, f: FormData) {
   return run("save_contact", { p_name: text(f, "full_name"), p_phone: text(f, "phone").replace(/^\+?55(?=\D*\d{2}\D*\d{4,5}\D*\d{4}$)/, ""), p_area: text(f, "area"), p_job: text(f, "job"), p_email_alerts: f.get("email_alerts") === "1", p_whatsapp: f.get("whatsapp") === "1" }, "Dados salvos.");
 }
 export async function requestCredit(_: FormState, f: FormData): Promise<FormState> {
-  const p = z.object({ amount, due_on: z.iso.date("Informe a data.") }).safeParse({ amount: text(f, "amount"), due_on: text(f, "due_on") });
+  const p = z.object({ amount, due_on: z.iso.date("Informe a data."), method: z.enum(["pix", "boleto"], "Escolha Pix ou boleto.") }).safeParse({ amount: text(f, "amount"), due_on: text(f, "due_on"), method: text(f, "method") || "pix" });
   if (!p.success) return { error: firstError(p.error) };
-  const r = await run("request_credit", { p_amount_cents: p.data.amount, p_due_on: p.data.due_on }, "Pedido enviado.");
+  const r = await run("request_credit", { p_amount_cents: p.data.amount, p_due_on: p.data.due_on, p_method: p.data.method }, "Pedido enviado.");
   // O pedido já está salvo. Se o parceiro demorar, a rotina de um minuto tenta de novo.
   if (r?.ok) await syncPartner().catch((e) => console.error("parceiro", (e as Error).message));
   return r;

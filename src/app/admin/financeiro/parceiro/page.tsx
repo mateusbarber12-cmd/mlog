@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="carrier" defaultChecked={s.live_carrier} className="size-5 accent-brand-dark" />Liberar carga com veículo do agregado</label></ActionForm>
         </Card>
       ) : (
-        <Card title="Ligar dinheiro real" intro="Depois de ligar, empresas reais depositam por Pix e os profissionais recebem de verdade.">
+        <Card title="Ligar dinheiro real" intro="Depois de ligar, empresas reais depositam por Pix ou boleto e os profissionais recebem de verdade.">
           <ul className="mb-4 grid gap-2">{steps.map(([ok, label]) => <li key={label} className="flex items-start gap-3"><span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold ${ok ? "bg-green-100 text-green-950" : "bg-amber-100 text-amber-950"}`}>{ok ? "Pronto" : "Falta"}</span>{label}</li>)}</ul>
           {steps.every(([ok]) => ok) ? <ActionForm action={activateLive} button="Ligar dinheiro real" className="grid max-w-2xl gap-2">{[["partner_ok", "O Asaas confirmou que aceita receber antes e pagar prestadores depois"], ["lawyer_ok", "O advogado validou os contratos e a guarda do dinheiro"], ["accountant_ok", "O contador validou a nota no depósito e o imposto"]].map(([k, l]) => <label key={k} className="flex min-h-12 items-center gap-3"><input type="checkbox" name={k} required className="size-5 shrink-0 accent-brand-dark" />{l}</label>)}</ActionForm> : <p>O botão aparece aqui quando tudo estiver pronto.</p>}
         </Card>

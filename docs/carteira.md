@@ -105,6 +105,7 @@ Pronto e **desligado**. A chave fica em `ASAAS_LIVE_KEY`, na Vercel. Cada ambien
 - **Pausar** para depósitos novos e envios. O que já saiu continua sendo conferido.
 - Carga com veículo do agregado fica fechada até ser liberada na mesma tela, com contrato próprio publicado.
 - Pedido cancelado apaga o Pix. Se foi pago mesmo assim, vai para Divergências.
+- A empresa escolhe Pix ou boleto. O boleto tem valor mínimo de R$ 5,00, e o saldo só entra quando o Asaas credita o valor (até um dia útil).
 - As tarifas do Asaas saem do saldo da Mlog. Para devolver tudo a um cliente, a conta precisa ter essa folga.
 - Pix devolvido pelo banco do profissional depois de concluído não é detectado sozinho: conferir pelo saldo.
 

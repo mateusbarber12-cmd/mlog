@@ -30,7 +30,7 @@ async function call<T>(p: Provider, method: string, path: string, body?: unknown
   return data as T;
 }
 
-type Payment = { id: string; status: string; value: number; deleted: boolean; externalReference: string | null };
+type Payment = { id: string; status: string; value: number; deleted: boolean; bankSlipUrl: string | null; externalReference: string | null };
 type Transfer = { id: string; status: string; value: number; failReason: string | null; externalReference: string | null };
 type List<T> = { data: T[] };
 export type Outcome = { event_id: string; operation_id: string; outcome: "succeeded" | "failed" | "returned"; amount_cents: number; external_id: string; detail: string | null };
@@ -41,17 +41,20 @@ const reference = (id: string, attempt: number) => `${id}:${attempt}`;
 const operationOf = (ref: string | null) => /^([0-9a-f-]{36}):\d+$/.exec(ref ?? "")?.[1] ?? null;
 const reais = (cents: number) => cents / 100;
 
-export async function createCharge(p: Provider, o: { id: string; attempt: number; cents: number; dueOn: string; retry: boolean; payer: Payer | null }) {
+export async function createCharge(p: Provider, o: { id: string; attempt: number; cents: number; dueOn: string; method: "pix" | "boleto"; retry: boolean; payer: Payer | null }) {
   const ref = reference(o.id, o.attempt), who = p === LIVE ? o.payer : TEST_CUSTOMER;
   if (!who?.cnpj) throw new AsaasError("Falta o CNPJ da empresa", true);
   let c = o.retry ? (await call<List<Payment>>(p, "GET", `payments?externalReference=${ref}&limit=1`)).data[0] : undefined;
   if (!c) {
     const found = (await call<List<{ id: string }>>(p, "GET", `customers?cpfCnpj=${encodeURIComponent(who.cnpj)}&limit=1`)).data[0];
     const customer = found ?? await call<{ id: string }>(p, "POST", "customers", { name: who.name, cpfCnpj: who.cnpj, notificationDisabled: true });
-    c = await call<Payment>(p, "POST", "payments", { customer: customer.id, billingType: "PIX", value: reais(o.cents), dueDate: o.dueOn, description: "Saldo Mlog", externalReference: ref });
+    c = await call<Payment>(p, "POST", "payments", { customer: customer.id, billingType: o.method === "boleto" ? "BOLETO" : "PIX", value: reais(o.cents), dueDate: o.dueOn, description: "Saldo Mlog", externalReference: ref });
   }
-  // A cobrança já existe: se só o QR Code falhar, não é recusa. A próxima tentativa encontra a mesma cobrança.
-  try { return { ref: c.id, pix_code: (await call<{ payload: string }>(p, "GET", `payments/${c.id}/pixQrCode`)).payload }; } catch (e) { throw new AsaasError((e as Error).message, false); }
+  // A cobrança já existe: se só o QR Code ou a linha digitável falhar, não é recusa. A próxima tentativa encontra a mesma cobrança.
+  try {
+    if (o.method === "boleto") return { ref: c.id, slip_url: c.bankSlipUrl, slip_code: (await call<{ identificationField: string }>(p, "GET", `payments/${c.id}/identificationField`)).identificationField };
+    return { ref: c.id, pix_code: (await call<{ payload: string }>(p, "GET", `payments/${c.id}/pixQrCode`)).payload };
+  } catch (e) { throw new AsaasError((e as Error).message, false); }
 }
 export async function createTransfer(p: Provider, o: { id: string; attempt: number; cents: number; description: string; retry: boolean; pix: PixKey | null }) {
   const ref = reference(o.id, o.attempt), type = PIX_TYPES[o.pix?.type ?? ""];

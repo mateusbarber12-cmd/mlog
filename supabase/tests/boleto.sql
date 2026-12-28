@@ -1,0 +1,47 @@
+-- Depósito por boleto: só com o Asaas ligado, com linha digitável e PDF guardados.
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+select plan(14);
+grant usage on schema extensions to anon, authenticated;
+update partner_operations set status = 'cancelled' where status in ('pending', 'processing'); -- sobras locais
+update payment_settings set partner_name = null, manual_enabled = false, provider = null, test_provider = null;
+delete from vault.secrets where name = 'partner_webhook_key';
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'pa@teste.local'), ('00000000-0000-0000-0000-0000000000a2', 'pb@teste.local'), ('00000000-0000-0000-0000-0000000000a3', 'pc@teste.local'), ('00000000-0000-0000-0000-0000000000a4', 'pd@teste.local');
+insert into staff_roles values ('00000000-0000-0000-0000-0000000000a1', 'admin'), ('00000000-0000-0000-0000-0000000000a4', 'finance');
+insert into companies (id, legal_name, cnpj, status, is_test) values ('a1000000-0000-0000-0000-000000000000', 'Teste', 'TESTE900000001', 'approved', true), ('a2000000-0000-0000-0000-000000000000', 'Real', '11444777000161', 'approved', false);
+insert into company_members (company_id, user_id) values ('a1000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a2'), ('a2000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a3');
+create function pg_temp.login(i text) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
+create function pg_temp.body(b jsonb, at timestamptz default now()) returns text language sql as $$ select (jsonb_build_object('provider', 'asaas-teste', 'sent_at', at) || b)::text $$;
+create function pg_temp.sig(b text) returns text language sql as $$ select encode(extensions.hmac(b, 'chave-de-teste', 'sha256'), 'hex') $$;
+create function pg_temp.ask(f text, b jsonb) returns text language plpgsql as $$ declare t text := pg_temp.body(b); r text; begin execute format('select public.%I($1, $2)::text', f) into r using t, pg_temp.sig(t); return r; end $$;
+create temp table op (id uuid); grant all on op to anon, authenticated;
+
+select vault.create_secret('chave-de-teste', 'partner_webhook_key') where not exists (select 1 from vault.secrets where name = 'partner_webhook_key');
+select vault.update_secret((select id from vault.secrets where name = 'partner_webhook_key'), 'chave-de-teste');
+update payment_settings set test_provider = null, provider = null where id;
+set local role authenticated; select pg_temp.login('a2');
+select is(accepts_boleto(), false, 'sem o Asaas não oferece boleto');
+select throws_ok($$ select request_credit(30000, current_date + 1, 'boleto') $$, 'P0001', 'invalid_method', 'e não aceita');
+reset role; update payment_settings set test_provider = 'asaas-teste' where id; set local role authenticated;
+select is(accepts_boleto(), true, 'com o Asaas oferece');
+select throws_ok($$ select request_credit(499, current_date + 1, 'boleto') $$, 'P0001', 'deposit_minimum', 'mínimo do boleto');
+select throws_ok($$ select request_credit(30000, current_date + 1, 'cartao') $$, 'P0001', 'invalid_method', 'forma desconhecida');
+select lives_ok($$ select request_credit(30000, current_date + 1, 'boleto') $$, 'pede boleto');
+insert into op select id from partner_operations where company_id in (select company_id from credit_requests where method = 'boleto') and kind = 'deposit' order by created_at desc limit 1;
+set local role anon;
+create temp table c1 as select pg_temp.ask('claim_partner_operations', '{}')::jsonb j;
+select is((select j #>> '{send,0,method}' from c1), 'boleto', 'a forma vai para o parceiro');
+select throws_ok($$ select pg_temp.ask('partner_operation_sent', jsonb_build_object('operation_id', (select id from op), 'attempt', 1, 'ref', 'pay_b', 'slip_code', '123', 'slip_url', 'https://asaas.com.golpe.example/b')) $$, '23514', null, 'link fora do Asaas é recusado');
+select lives_ok($$ select pg_temp.ask('partner_operation_sent', jsonb_build_object('operation_id', (select id from op), 'attempt', 1, 'ref', 'pay_b', 'slip_code', '4619', 'slip_url', 'https://sandbox.asaas.com/b/pdf/1')) $$, 'guarda o boleto');
+reset role;
+select is((select slip_code || ' ' || slip_url || ' ' || status from partner_operations where id = (select id from op)), '4619 https://sandbox.asaas.com/b/pdf/1 processing', 'linha e PDF salvos');
+set local role anon;
+select lives_ok($$ select pg_temp.ask('receive_partner_event', jsonb_build_object('operation_id', (select id from op), 'event_id', 'pay_b:succeeded', 'outcome', 'succeeded', 'amount_cents', 30000, 'external_id', 'pay_b')) $$, 'pagamento confirmado');
+reset role;
+select is((select status::text from credit_requests where method = 'boleto' and id = (select credit_request_id from partner_operations where id = (select id from op))), 'paid', 'depósito entra');
+set local role authenticated; select pg_temp.login('a2');
+select lives_ok($$ select request_credit(500, current_date + 1) $$, 'sem dizer a forma, é Pix');
+set local role anon; select throws_ok($$ select accepts_boleto() $$, '42501', null, 'visitante não consulta');
+select * from finish();
+rollback;

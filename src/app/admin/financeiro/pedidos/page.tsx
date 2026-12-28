@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <ul className="mt-4 grid gap-4">
         {rows.map((r) => (
           <li key={r.id} className="bg-white p-5 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-2xl"><Link className="underline underline-offset-4" href={`/admin/financeiro/empresa/${r.company_id}`}>{r.companies.trade_name || r.companies.legal_name}</Link>: {money(r.amount_cents)}</h2><p className="mt-1 text-muted">Pedido nº {r.code}, de {dateTime(r.created_at)}. Previsto para {day(r.due_on)}.</p></div>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-2xl"><Link className="underline underline-offset-4" href={`/admin/financeiro/empresa/${r.company_id}`}>{r.companies.trade_name || r.companies.legal_name}</Link>: {money(r.amount_cents)}</h2><p className="mt-1 text-muted">Pedido nº {r.code}, de {dateTime(r.created_at)}. Previsto para {day(r.due_on)}{r.method === "boleto" ? " (boleto)" : ""}.</p></div>
               <span className={`rounded px-2 py-0.5 text-sm font-semibold ${creditStatus[r.status][1]}`}>{creditStatus[r.status][0]}</span></div>
             {r.cancel_reason && <p className="mt-3">Motivo: {r.cancel_reason}</p>}
             {r.partner_operations && <Simulator op={r.partner_operations} staff />}

@@ -7,7 +7,7 @@ import { AsaasError, createCharge, createTransfer, deleteCharge, LIVE, outcomeOf
  * Camada do parceiro financeiro. O banco decide o que enviar e só ele lança dinheiro; aqui o pedido é entregue ao parceiro
  * e o resultado volta assinado. Veja docs/carteira.md.
  */
-type ToSend = { id: string; kind: "deposit" | "payout" | "refund"; code: number; amount_cents: number; attempt: number; retry: boolean; due_on: string | null; payer: Payer | null; pix: PixKey | null };
+type ToSend = { id: string; kind: "deposit" | "payout" | "refund"; code: number; amount_cents: number; attempt: number; retry: boolean; due_on: string | null; method: "pix" | "boleto" | null; payer: Payer | null; pix: PixKey | null };
 type ToCheck = { id: string; kind: ToSend["kind"]; ref: string };
 type Claim = { send: ToSend[]; check: ToCheck[]; drop: { id: string; ref: string }[] };
 
@@ -30,7 +30,7 @@ export function validToken(p: Provider, given: string | null) {
 async function send(p: Provider, o: ToSend) {
   const base = { id: o.id, attempt: o.attempt, cents: o.amount_cents, retry: o.retry };
   try {
-    const r = o.kind === "deposit" ? await createCharge(p, { ...base, dueOn: o.due_on!, payer: o.payer }) : await createTransfer(p, { ...base, pix: o.pix, description: o.kind === "payout" ? `Servico Mlog ${o.code}` : `Reembolso Mlog ${o.code}` });
+    const r = o.kind === "deposit" ? await createCharge(p, { ...base, dueOn: o.due_on!, method: o.method ?? "pix", payer: o.payer }) : await createTransfer(p, { ...base, pix: o.pix, description: o.kind === "payout" ? `Servico Mlog ${o.code}` : `Reembolso Mlog ${o.code}` });
     await signed(p, "partner_operation_sent", { operation_id: o.id, attempt: o.attempt, ...r });
   } catch (e) {
     // Recusa clara encerra a tentativa. Falta de resposta deixa na fila: a próxima vez procura o pedido antes de criar outro.

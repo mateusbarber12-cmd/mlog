@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { CopyButton } from "./credit-form";
 import { Input } from "./fields";
 import { mlogCompany } from "@/lib/brand";
-import { money } from "@/lib/format";
+import { day, money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { payTestPix, refreshPix, simulate } from "@/lib/wallet-actions";
 import { operationStatus, type Operation, type Wallet } from "@/lib/wallet";
@@ -69,6 +69,21 @@ export async function PixCharge({ op }: { op: Pick<Operation, "id" | "provider" 
       </div>
       {test ? <ActionForm action={payTestPix} button="Pagar com dinheiro de teste" className="hidden"><input type="hidden" name="id" value={op.id} /></ActionForm>
         : <><p className="mt-4 text-sm text-muted">Antes de pagar, confira se o recebedor é {mlogCompany.name}. O saldo entra sozinho depois do pagamento.</p><ActionForm action={refreshPix} button="Já paguei, conferir" tone="btn-line" className="hidden">{null}</ActionForm></>}
+    </div>
+  );
+}
+/** Boleto do depósito: linha digitável e PDF do Asaas. */
+export function SlipCharge({ op, due }: { op: Pick<Operation, "id" | "provider" | "status" | "slip_code" | "slip_url">; due: string }) {
+  const test = op.provider === "asaas-teste";
+  if (op.status !== "pending" && op.status !== "processing") return null;
+  if (!op.slip_code || !op.slip_url) return <div role="status" className="mt-4 rounded-2xl bg-[#eef4f9] p-5">Preparando o boleto. Leva até dois minutos.<ActionForm action={refreshPix} button="Atualizar" tone="btn-line" className="hidden">{null}</ActionForm></div>;
+  return (
+    <div className={`mt-4 rounded-2xl bg-[#eef4f9] p-5 ${test ? "border-2 border-dashed border-[#0c2a46]/40" : ""}`}>
+      <p className="font-semibold">{test ? <>Boleto de teste do Asaas <span className="font-normal text-muted">(não pague com o seu banco)</span></> : `Pague até ${day(due)}`}</p>
+      <p className="mt-3 text-sm text-muted">Linha digitável</p><p className="mt-1 break-all select-all tabular-nums">{op.slip_code}</p>
+      <div className="mt-4 flex flex-wrap gap-3"><CopyButton text={op.slip_code} label="Copiar linha digitável" /><a href={op.slip_url} target="_blank" rel="noopener noreferrer" className="btn-line">Abrir boleto (PDF)</a></div>
+      <p className="mt-4 text-sm text-muted">{!test && `Antes de pagar, confira se o recebedor é ${mlogCompany.name}. `}O boleto não cai na hora: o saldo costuma entrar até um dia útil depois do pagamento.</p>
+      {test ? <ActionForm action={payTestPix} button="Pagar com dinheiro de teste" className="hidden"><input type="hidden" name="id" value={op.id} /></ActionForm> : <ActionForm action={refreshPix} button="Já paguei, conferir" tone="btn-line" className="hidden">{null}</ActionForm>}
     </div>
   );
 }
