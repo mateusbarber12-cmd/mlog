@@ -72,6 +72,12 @@ async function register(page: Page, request: APIRequestContext, perfil: string) 
   await expect(page.getByRole("heading", { name: "Complete seu cadastro" })).toBeVisible();
   return email;
 }
+/** Preenche os campos da etapa e avança. */
+async function step(page: Page, title: string, fields: Record<string, string> = {}, next = true) {
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  for (const [k, v] of Object.entries(fields)) await page.getByLabel(k, { exact: true }).fill(v);
+  if (next) await page.getByRole("button", { name: "Avançar" }).click();
+}
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 async function switchTo(page: Page, email: string) { await page.context().clearCookies(); await login(page, email); await expect(page).toHaveURL(/\/(admin|conta|conta\/inicio)$/); }
 
@@ -310,11 +316,17 @@ test("transportador autônomo agrega o próprio veículo em uma etapa", async ({
   await register(page, request, "transportador");
   await expect(page.getByRole("heading", { name: "Agregue seu veículo" })).toBeVisible();
   const plate = `TA${"CDEFGHJKLM"[random(1)[0]]}${random(1)[0]}B${random(2).join("")}`;
-  for (const [k, v] of Object.entries({ "Nome completo": "Transportador Teste", CPF: newCpf(), "Telefone com DDD": "71999990000", "E-mail de contato": "t@teste.local", "Cidade onde mora": "Salvador", "Número da CNH": "12345678901", "Validade da CNH": "2099-12-31", Placa: plate, "Capacidade (kg)": "1.500" })) await page.getByLabel(k, { exact: true }).fill(v);
+  await step(page, "Condutor", { "Nome completo": "Transportador Teste", CPF: newCpf() });
+  await step(page, "Contato e cidade", { "Telefone com DDD": "71999990000", "E-mail de contato": "t@teste.local", "Cidade onde mora": "Salvador" });
+  await step(page, "CNH e RNTRC", { "Número da CNH": "12345678901", "Validade da CNH": "2099-12-31" }, false);
   await page.getByLabel("Categoria").selectOption("B");
+  await page.getByRole("button", { name: "Avançar" }).click();
+  await step(page, "Seu veículo", { Placa: plate, "Capacidade (kg)": "1.500" }, false);
   await page.getByLabel("Tipo", { exact: true }).selectOption({ label: "Bongo ou HR" });
   await noOverflow(page);
   await page.getByRole("button", { name: "Agregar meu veículo" }).click();
+  await expect(page.getByRole("link", { name: /Veículo Envie o CRLV/ })).toBeVisible();
+  await page.goto("/conta/cadastro");
   await expect(page.getByText("CRLV do veículo: falta enviar")).toBeVisible();
   await expect(page.getByText("RNTRC não informado")).toBeVisible();
   await expect(page.getByRole("heading", { name: plate })).toBeVisible();
@@ -327,9 +339,22 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   const name = `Motorista Teste ${crypto.randomUUID().slice(0, 8)}`, cpf = newCpf();
   await expect(page.getByLabel("Número da CNH")).toBeHidden();
   await page.locator("#kind-driver").check();
-  for (const [k, v] of Object.entries({ "Nome completo": name, CPF: cpf, "CNPJ ou MEI": newCnpj(), "Telefone com DDD": "71999990000", "E-mail de contato": "m@teste.local", "Cidade onde mora": "Salvador", "Número da CNH": "12345678900", "Validade da CNH": "2099-12-31" })) await page.getByLabel(k, { exact: true }).fill(v);
+  await step(page, "O que você faz?");
+  // Etapa incompleta não avança, e voltar mantém o que foi digitado.
+  await step(page, "Seus dados", { "Nome completo": name, CPF: "11111111111" });
+  await step(page, "Seus dados", { CPF: cpf, "CNPJ ou MEI": newCnpj() });
+  await expect(page.getByLabel("E-mail de contato")).toHaveValue(email);
+  await page.getByRole("button", { name: "Voltar uma etapa" }).click();
+  await expect(page.getByLabel("Nome completo")).toHaveValue(name);
+  await step(page, "Seus dados");
+  await step(page, "Contato e cidade", { "Telefone com DDD": "71999990000", "Cidade onde mora": "Salvador" });
+  await step(page, "Sua CNH", { "Número da CNH": "12345678900", "Validade da CNH": "2099-12-31" }, false);
   await page.getByLabel("Categoria").selectOption("E");
+  await noOverflow(page);
   await page.getByRole("button", { name: "Salvar e continuar" }).click();
+  await expect(page.getByText("1 de 6")).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("link", { name: "Continuar: Documentos" }).click();
   await expect(page.getByText("CNH: falta enviar")).toBeVisible();
   const file = { name: "teste.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 teste") };
   for (const [type, expires] of [["CNH", true], ["Comprovante de residência", false], ["Comprovante do CNPJ ou MEI", false]] as const) {
@@ -839,9 +864,14 @@ test("lê extratos de banco em OFX e CSV", () => {
 test("ajudante se cadastra sem CNH e vê só as ofertas da função dele", async ({ page, request }) => {
   const email = await register(page, request, "profissional"), name = `Ajudante Teste ${crypto.randomUUID().slice(0, 8)}`, cid = crypto.randomUUID();
   await expect(page.getByRole("checkbox", { name: /Auxiliar/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Avançar" }).click();
+  await expect(page.getByText("Marque pelo menos uma opção.")).toBeVisible();
   await page.locator("#kind-helper").check();
-  for (const [k, v] of Object.entries({ "Nome completo": name, CPF: newCpf(), "CNPJ ou MEI": newCnpj(), "Telefone com DDD": "71999990000", "E-mail de contato": "a@teste.local", "Cidade onde mora": "Salvador" })) await page.getByLabel(k, { exact: true }).fill(v);
+  await step(page, "O que você faz?");
+  await step(page, "Seus dados", { "Nome completo": name, CPF: newCpf(), "CNPJ ou MEI": newCnpj() });
+  await step(page, "Contato e cidade", { "Telefone com DDD": "71999990000", "Cidade onde mora": "Salvador" }, false);
   await page.getByRole("button", { name: "Salvar e continuar" }).click();
+  await page.getByRole("link", { name: "Continuar: Documentos" }).click();
   await expect(page.getByText("Documento com foto: falta enviar")).toBeVisible();
   await expect(page.getByText("CNH: falta enviar")).toHaveCount(0);
   await noOverflow(page);

@@ -47,6 +47,7 @@ export async function saveProfessional(_: FormState, form: FormData): Promise<Fo
   if (error) return dbError(error);
   const state = done("Dados salvos.");
   if (!id && isOps(account.roles)) redirect(`/admin/profissionais/${data}`);
+  if (!account.professionalId && !account.roles.length) redirect("/conta/inicio");
   return state;
 }
 
@@ -58,7 +59,9 @@ export async function saveCarrier(_: FormState, form: FormData): Promise<FormSta
   if (!v) return { error: "Informe a capacidade em kg." };
   if (!v.type) return { error: "Escolha o tipo de veículo." };
   const { error } = await db.rpc("register_carrier", { d, v });
-  return error ? dbError(error) : done("Dados salvos.");
+  if (error) return dbError(error);
+  done("Dados salvos.");
+  redirect("/conta/inicio");
 }
 
 function professional(form: FormData) {

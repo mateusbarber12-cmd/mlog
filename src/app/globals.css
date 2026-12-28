@@ -91,3 +91,10 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
+
+/* Cadastro em etapas: a próxima entra pela direita, a anterior pela esquerda. */
+@media (prefers-reduced-motion: no-preference) {
+  .step-next { animation: step-in 260ms ease-out; --from: 40px; }
+  .step-back { animation: step-in 260ms ease-out; --from: -40px; }
+}
+@keyframes step-in { from { translate: var(--from); opacity: 0; } }

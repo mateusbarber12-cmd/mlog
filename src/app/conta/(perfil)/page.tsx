@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Card } from "@/components/fields";
 import { ProfileMenu } from "@/components/profile-menu";
 import { Header, ProfessionalArea } from "@/components/professional-area";
-import { CarrierForm, companyFacts, CompanyForm, Facts, ProfessionalForm, Vehicles, type Company } from "@/components/registration";
+import { CarrierSteps, companyFacts, CompanyForm, Facts, ProfessionalSteps, Vehicles, type Company } from "@/components/registration";
 import { getAccount } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { loadStart } from "../start";
@@ -19,6 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     if (start.mustRead) redirect("/conta/contrato");
     return start.status === "approved" ? <ProfileMenu start={start} /> : <><ProfessionalArea id={account.professionalId} /><ProfileMenu start={start} compact /></>;
   }
+  const known = { full_name: account.name === account.email ? "" : account.name, email: account.email };
   const kind = (await searchParams).perfil ?? account.wants;
   return (
     <>
@@ -27,8 +28,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         {[["transportador", "Transportador (TAC)"], ["profissional", "Motorista ou ajudante"], ["empresa", "Empresa"]].map(([v, label]) => <Link key={v} href={`?perfil=${v}`} aria-current={kind === v ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
       </nav>
       {kind === "empresa" ? <Card title="Dados da empresa"><CompanyForm button="Enviar para análise" /></Card>
-        : kind === "transportador" ? <Card title="Agregue seu veículo" intro="Cadastro de transportador autônomo de cargas (TAC). Sem exclusividade: você escolhe as cargas. Depois de salvar, você envia os documentos."><CarrierForm /></Card>
-        : kind === "profissional" ? <Card title="Seus dados" intro="Depois de salvar, você envia os documentos."><ProfessionalForm button="Salvar e continuar" /></Card>
+        : kind === "transportador" ? <Card title="Agregue seu veículo" intro="Cadastro de transportador autônomo de cargas (TAC). Sem exclusividade: você escolhe as cargas. Depois de salvar, você envia os documentos."><CarrierSteps known={known} /></Card>
+        : kind === "profissional" ? <section aria-label="Cadastro" className="mt-4 bg-white p-5 sm:p-6"><ProfessionalSteps known={known} /></section>
         : <p className="mt-4 bg-white p-6">Escolha o tipo de cadastro para começar.</p>}
       <DeleteLink />
     </>

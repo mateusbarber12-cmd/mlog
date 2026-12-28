@@ -1,4 +1,4 @@
-import { CalendarCheck, ChevronRight, Truck } from "lucide-react";
+import { CalendarCheck, Camera, ChevronRight, FileSignature, FileText, GraduationCap, IdCard, MapPin, Truck, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CompanyHome } from "@/components/company-home";
@@ -6,7 +6,7 @@ import { Deck } from "@/components/deck";
 import { PushAlerts } from "@/components/push-alerts";
 import { pendingItems } from "@/components/registration";
 import { Avatar } from "@/components/avatar";
-import { StartSteps } from "@/components/start-steps";
+import { StartSteps, type Step } from "@/components/start-steps";
 import { Stars } from "@/components/stars";
 import { OfferSummary, type ServiceCard, route, StatusBadge } from "@/components/service-parts";
 import { loadBalances } from "@/components/statement";
@@ -28,9 +28,9 @@ export default async function Page() {
   const start = await loadStart();
   if (start.mustRead) redirect("/conta/contrato");
   const finished = start.lessons.filter((l) => start.done.has(l.id)).length, first = start.name.split(" ")[0];
-  const steps = [...(start.published ? [{ title: "Contrato da Mlog", text: start.unsigned ? "Leia e aceite para se candidatar às ofertas." : "Aceito", href: "/conta/contrato", done: !start.unsigned }] : []),
-    { title: "Integração", text: `${finished} de ${start.lessons.length} lições. As empresas veem quem concluiu.`, href: "/conta/integracao", done: finished === start.lessons.length },
-    { title: "Foto de perfil", text: start.photo ? "Enviada" : "Ajuda a empresa a reconhecer você na chegada.", href: "/conta/foto", done: !!start.photo }];
+  const steps = [...(start.published ? [{ title: "Contrato da Mlog", text: start.unsigned ? "Leia e aceite para se candidatar às ofertas." : "Aceito", href: "/conta/contrato", done: !start.unsigned, icon: FileSignature }] : []),
+    { title: "Integração", text: `${finished} de ${start.lessons.length} lições. As empresas veem quem concluiu.`, href: "/conta/integracao", done: finished === start.lessons.length, icon: GraduationCap },
+    { title: "Foto de perfil", text: start.photo ? "Enviada" : "Ajuda a empresa a reconhecer você na chegada.", href: "/conta/foto", done: !!start.photo, icon: Camera }];
   if (start.status !== "approved") {
     const pending = await pendingItems(start.id), stopped = start.status === "suspended" || start.status === "rejected";
     return (
@@ -38,7 +38,8 @@ export default async function Page() {
         <PushAlerts compact />
         <h1 className="text-3xl">Olá, {first}</h1>
         <section className="mt-5 rounded-3xl bg-[#0c2a46] p-6 text-white"><h2>Já posso me candidatar?</h2><p className="mt-2">{start.status === "suspended" ? "Seu cadastro está suspenso. Fale com a Mlog para regularizar." : start.status === "rejected" ? "Ainda não. Corrija os dados do cadastro e envie de novo." : pending.length ? "Ainda não. Complete os passos abaixo para a Mlog aprovar seu cadastro." : "Falta pouco. Está tudo enviado, e a Mlog dará a aprovação final."}</p></section>
-        <StartSteps title="Seus primeiros passos" intro="As ofertas abrem quando o cadastro for aprovado." steps={[...steps, { title: "Dados e documentos", text: stopped ? "Veja o motivo no cadastro." : pending.length ? `${pending.length} ${pending.length === 1 ? "item pendente" : "itens pendentes"}` : "Tudo enviado", href: "/conta/cadastro", done: !stopped && !pending.length }]} />
+        {stopped ? <p className="mt-5"><Link href="/conta/cadastro" className="btn-main">Ver meu cadastro</Link></p>
+          : <StartSteps title="Seus primeiros passos" intro="As ofertas abrem quando o cadastro for aprovado." steps={[...registrationSteps(pending, start.kinds), ...steps]} />}
         <Help />
       </>
     );
@@ -84,3 +85,17 @@ export default async function Page() {
   );
 }
 const Help = () => <Link href="/conta/ajuda" className="mt-9 flex items-center justify-between gap-3 rounded-3xl bg-white p-5"><span><span className="block text-lg font-semibold">Ficou com dúvida?</span><span className="text-muted">Veja as respostas ou fale com a Mlog.</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>;
+
+/** Agrupa as pendências do cadastro em passos. O que está em análise já não depende da pessoa. */
+function registrationSteps(pending: string[], kinds: string[]): Step[] {
+  const step = (title: string, hash: string, icon: LucideIcon, match: RegExp, todo: string, ok: string): Step => {
+    const items = pending.filter((x) => match.test(x)), left = items.filter((x) => !x.endsWith(": em análise"));
+    return { title, icon, href: `/conta/cadastro#${hash}`, done: !left.length, text: left.length > 1 ? `Faltam ${left.length} itens.` : left.length ? todo : items.length ? "Enviado. A Mlog está conferindo." : ok };
+  };
+  const vehicle = /^(Veículo|CRLV do veículo)/, city = /cidade de atendimento/, account = /^Conta para recebimento/, data = /^(CNPJ ou MEI não|RNTRC não|CNH vencida)/;
+  return [step("Seus dados", "dados", IdCard, data, "Falta uma informação.", "Preenchidos"),
+    step("Documentos", "documentos", FileText, new RegExp(`^(?!${[vehicle, city, account, data].map((x) => x.source.replace("^", "")).join("|")}|Nenhuma)`), "Falta enviar um documento.", "Conferidos"),
+    ...(kinds.includes("carrier") ? [step("Veículo", "veiculos", Truck, vehicle, "Envie o CRLV do veículo.", "Conferido")] : []),
+    step("Cidades de atendimento", "cidades", MapPin, city, "Escolha onde quer trabalhar.", "Escolhidas"),
+    step("Conta para recebimento", "conta", Wallet, account, "Informe sua chave Pix.", "Informada")];
+}

@@ -27,7 +27,7 @@ export async function ProfessionalArea({ id }: { id: string }) {
         pending: pending.length ? "Resolva os itens abaixo para concluir a análise." : "Está tudo enviado e conferido. Falta a aprovação final da MLOG.", approved: "Seu cadastro está aprovado. Veja as ofertas da sua região.",
         rejected: "Corrija os dados e salve para uma nova análise.", suspended: "Fale com a MLOG para regularizar." }} />
       {pending.length > 0 && <Card title="O que falta"><ul className="list-disc space-y-1 pl-5">{pending.map((x) => <li key={x}>{x}</li>)}</ul></Card>}
-      <Card title="Seus dados" intro={editable ? undefined : "Para alterar, fale com a MLOG."}>{editable ? <ProfessionalForm key={p.status} professional={p} button={p.status === "rejected" ? "Salvar e reenviar" : "Salvar dados"} /> : <Facts items={professionalFacts(p)} />}</Card>
+      <Card id="dados" title="Seus dados" intro={editable ? undefined : "Para alterar, fale com a MLOG."}>{editable ? <ProfessionalForm key={p.status} professional={p} button={p.status === "rejected" ? "Salvar e reenviar" : "Salvar dados"} /> : <Facts items={professionalFacts(p)} />}</Card>
       <Documents professional={p} />
       <Regions professionalId={id} />
       <Card id="conta" title="Conta para recebimento" intro="Os dados ficam cifrados. Só o financeiro da MLOG pode abrir.">

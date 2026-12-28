@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
 import { CityPicker } from "./city-picker";
 import { Card, Input, Select } from "./fields";
+import { StepForm } from "./step-form";
 import { UploadForm } from "./upload-form";
 
 export type Status = "pending" | "approved" | "rejected" | "suspended";
@@ -40,62 +41,69 @@ export function CompanyForm({ company: c, button }: { company?: Company; button:
 }
 
 /** Oferece só as funções com modalidade ativa, mais as que a pessoa já tinha. */
-export async function ProfessionalForm({ professional: p, button }: { professional?: Professional; button: string }) {
+async function KindOptions({ mine = [] }: { mine?: string[] }) {
   const { data, error } = await (await createClient()).from("service_modalities").select("worker_kind").eq("active", true);
   if (error) throw error;
-  const offered = new Set<string>([...data.map((m) => m.worker_kind), ...(p?.kinds ?? [])]);
+  const offered = new Set<string>([...data.map((m) => m.worker_kind), ...mine]);
+  return <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{Object.entries(kindLabels).filter(([k]) => offered.has(k)).map(([k, label]) => <label key={k} className="flex min-h-11 items-center gap-3 rounded-2xl border border-line p-4 has-checked:border-brand-dark has-checked:bg-peach"><input type="checkbox" id={`kind-${k}`} name="kinds" value={k} aria-describedby={`kind-${k}-hint`} defaultChecked={mine.includes(k)} className="size-5 shrink-0 accent-brand-dark" /><span><span className="block font-medium">{label}</span><span id={`kind-${k}-hint`} className="block text-sm text-muted">{kindHints[k]}</span></span></label>)}</div>;
+}
+type Known = Partial<Professional>;
+const PersonFields = ({ p }: { p?: Known }) => (
+  <>
+    <Input name="full_name" label="Nome completo" required autoComplete="name" defaultValue={p?.full_name} />
+    <Input name="cpf" label="CPF" inputMode="numeric" required maxLength={14} defaultValue={p?.cpf && cpf(p.cpf)} />
+    <Input name="business_cnpj" label="CNPJ ou MEI" maxLength={18} defaultValue={p?.business_cnpj ? cnpj(p.business_cnpj) : ""} hint="Necessário para aprovar e emitir nota fiscal." />
+  </>
+);
+const ContactFields = ({ p }: { p?: Known }) => (
+  <>
+    <Input name="phone" label="Telefone com DDD" type="tel" required autoComplete="tel-national" defaultValue={p?.phone ? phone(p.phone) : ""} />
+    <Input name="email" label="E-mail de contato" type="email" required autoComplete="email" defaultValue={p?.email ?? ""} />
+    <div className="grid grid-cols-[1fr_5rem] gap-3"><Input name="city" label="Cidade onde mora" required defaultValue={p?.city ?? ""} /><Input name="state" label="UF" required maxLength={2} defaultValue={p?.state ?? "BA"} /></div>
+  </>
+);
+const LicenseFields = ({ p, required, rntrcHint }: { p?: Known; required?: boolean; rntrcHint?: string }) => (
+  <>
+    <Input name="cnh_number" label="Número da CNH" inputMode="numeric" maxLength={11} required={required} defaultValue={p?.cnh_number ?? ""} />
+    <Select name="cnh_category" label="Categoria" empty="Escolha" required={required} defaultValue={p?.cnh_category} options={cnhOptions} />
+    <Input name="cnh_expires_on" label="Validade da CNH" type="date" required={required} defaultValue={p?.cnh_expires_on ?? ""} />
+    <Input name="rntrc" label={rntrcHint ? "RNTRC" : "RNTRC (só para TAC)"} maxLength={40} hint={rntrcHint} defaultValue={p?.rntrc ?? ""} />
+  </>
+);
+
+/** Edição em uma tela só, para quem já tem cadastro e para a equipe da MLOG. */
+export function ProfessionalForm({ professional: p, button }: { professional?: Professional; button: string }) {
   return (
     <ActionForm action={saveProfessional} button={button} className="group grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <input type="hidden" name="id" value={p?.id ?? ""} />
-      <fieldset className="sm:col-span-2 lg:col-span-3"><legend className="label">O que você faz? Marque todas as opções que valem</legend>
-        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{Object.entries(kindLabels).filter(([k]) => offered.has(k)).map(([k, label]) => <label key={k} className="flex min-h-11 items-center gap-3"><input type="checkbox" id={`kind-${k}`} name="kinds" value={k} aria-describedby={`kind-${k}-hint`} defaultChecked={p?.kinds.includes(k)} className="size-5 shrink-0 accent-brand-dark" /><span><span className="block font-medium">{label}</span><span id={`kind-${k}-hint`} className="block text-sm text-muted">{kindHints[k]}</span></span></label>)}</div>
-      </fieldset>
-      <Input name="full_name" label="Nome completo" required defaultValue={p?.full_name} />
-      <Input name="cpf" label="CPF" inputMode="numeric" required maxLength={14} defaultValue={p && cpf(p.cpf)} />
-      <Input name="business_cnpj" label="CNPJ ou MEI" maxLength={18} defaultValue={p?.business_cnpj ? cnpj(p.business_cnpj) : ""} hint="Necessário para aprovar e emitir nota fiscal." />
-      <Input name="phone" label="Telefone com DDD" type="tel" required defaultValue={p?.phone ? phone(p.phone) : ""} />
-      <Input name="email" label="E-mail de contato" type="email" required defaultValue={p?.email ?? ""} />
-      <div className="grid grid-cols-[1fr_5rem] gap-3"><Input name="city" label="Cidade onde mora" required defaultValue={p?.city ?? ""} /><Input name="state" label="UF" required maxLength={2} defaultValue={p?.state ?? "BA"} /></div>
-      <div className="hidden gap-4 group-has-[#kind-driver:checked]:grid group-has-[#kind-carrier:checked]:grid sm:col-span-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
-        <Input name="cnh_number" label="Número da CNH" inputMode="numeric" maxLength={11} defaultValue={p?.cnh_number ?? ""} />
-        <Select name="cnh_category" label="Categoria" empty="Escolha" defaultValue={p?.cnh_category} options={cnhOptions} />
-        <Input name="cnh_expires_on" label="Validade da CNH" type="date" defaultValue={p?.cnh_expires_on ?? ""} />
-        <Input name="rntrc" label="RNTRC (só para TAC)" defaultValue={p?.rntrc ?? ""} />
-      </div>
+      <fieldset className="sm:col-span-2 lg:col-span-3"><legend className="label">O que você faz? Marque todas as opções que valem</legend><KindOptions mine={p?.kinds} /></fieldset>
+      <PersonFields p={p} /><ContactFields p={p} />
+      <div className="hidden gap-4 group-has-[#kind-driver:checked]:grid group-has-[#kind-carrier:checked]:grid sm:col-span-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4"><LicenseFields p={p} /></div>
     </ActionForm>
   );
 }
 
-/** Primeiro cadastro do TAC: a pessoa, a CNH e o veículo na mesma tela. */
-export async function CarrierForm() {
+const stepGrid = "grid gap-4 sm:grid-cols-2";
+/** Primeiro cadastro de motorista ou ajudante, uma etapa por tela. */
+export function ProfessionalSteps({ known }: { known: Known }) {
+  return <StepForm action={saveProfessional} button="Salvar e continuar" steps={[
+    { title: "O que você faz?", intro: "Marque todas as opções que valem.", needKind: "Marque pelo menos uma opção.", content: <KindOptions /> },
+    { title: "Seus dados", intro: "Preencha como está no seu documento.", content: <div className={stepGrid}><PersonFields p={known} /></div> },
+    { title: "Contato e cidade", intro: "A MLOG usa para falar com você. A empresa só vê seu telefone depois que você aceita um serviço.", content: <div className={stepGrid}><ContactFields p={known} /></div> },
+    { title: "Sua CNH", kinds: ["driver", "carrier"], content: <div className={stepGrid}><LicenseFields required /></div> },
+  ]} />;
+}
+
+/** Primeiro cadastro do TAC: a pessoa, a CNH e o veículo, uma etapa por tela. */
+export async function CarrierSteps({ known }: { known: Known }) {
   const { data, error } = await (await createClient()).from("vehicle_types").select("id, name").eq("active", true).order("id");
   if (error) throw error;
-  const grid = "mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
-  return (
-    <ActionForm action={saveCarrier} button="Agregar meu veículo" tone="btn-main" className="grid gap-9">
-      <input type="hidden" name="kinds" value="carrier" />
-      <fieldset><legend className="text-lg font-semibold">1. Condutor</legend>
-        <p className="mt-1 text-muted">Você, que vai dirigir o veículo.</p>
-        <div className={grid}>
-          <Input name="full_name" label="Nome completo" required autoComplete="name" />
-          <Input name="cpf" label="CPF" inputMode="numeric" required maxLength={14} />
-          <Input name="business_cnpj" label="CNPJ ou MEI" maxLength={18} hint="Necessário para aprovar e emitir nota fiscal." />
-          <Input name="phone" label="Telefone com DDD" type="tel" required autoComplete="tel-national" />
-          <Input name="email" label="E-mail de contato" type="email" required autoComplete="email" />
-          <div className="grid grid-cols-[1fr_5rem] gap-3"><Input name="city" label="Cidade onde mora" required /><Input name="state" label="UF" required maxLength={2} defaultValue="BA" /></div>
-        </div></fieldset>
-      <fieldset><legend className="text-lg font-semibold">2. CNH e RNTRC</legend>
-        <div className={`${grid} lg:grid-cols-4!`}>
-          <Input name="cnh_number" label="Número da CNH" inputMode="numeric" maxLength={11} required />
-          <Select name="cnh_category" label="Categoria" empty="Escolha" required options={cnhOptions} />
-          <Input name="cnh_expires_on" label="Validade da CNH" type="date" required />
-          <Input name="rntrc" label="RNTRC" maxLength={40} hint="Registro de transportador na ANTT. Dá para salvar e informar depois." />
-        </div></fieldset>
-      <fieldset><legend className="text-lg font-semibold">3. Veículo</legend>
-        <div className={`${grid} lg:grid-cols-4!`}><VehicleFields types={data} /></div></fieldset>
-      <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="kinds" value="driver" className="size-5 shrink-0 accent-brand-dark" />Também quero dirigir veículos de empresas</label>
-    </ActionForm>
-  );
+  return <StepForm action={saveCarrier} button="Agregar meu veículo" steps={[
+    { title: "Condutor", intro: "Você, que vai dirigir o veículo. Preencha como está no seu documento.", content: <><input type="hidden" name="kinds" value="carrier" /><div className={stepGrid}><PersonFields p={known} /></div></> },
+    { title: "Contato e cidade", intro: "A MLOG usa para falar com você.", content: <div className={stepGrid}><ContactFields p={known} /></div> },
+    { title: "CNH e RNTRC", content: <div className={stepGrid}><LicenseFields required rntrcHint="Registro de transportador na ANTT. Dá para salvar e informar depois." /></div> },
+    { title: "Seu veículo", content: <><div className={stepGrid}><VehicleFields types={data} /></div><label className="mt-5 flex min-h-11 items-center gap-3"><input type="checkbox" name="kinds" value="driver" className="size-5 shrink-0 accent-brand-dark" />Também quero dirigir veículos de empresas</label></> },
+  ]} />;
 }
 const cnhOptions = ["A", "B", "C", "D", "E", "AB", "AC", "AD", "AE"].map((v) => ({ value: v, label: v }));
 const VehicleFields = ({ types }: { types: { id: number; name: string }[] }) => <>
