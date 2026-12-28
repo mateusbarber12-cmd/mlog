@@ -168,7 +168,7 @@ test("cada perfil vê só o que pode", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/login/);
   await login(page, await user(), "errada");
-  await expect(page.getByText("E-mail ou senha incorretos.")).toBeVisible();
+  await expect(page.getByText("CPF, e-mail ou senha incorretos.")).toBeVisible();
   await login(page, await user());
   await expect(page).toHaveURL(/conta/);
   await page.getByRole("button", { name: "Sair" }).click();
@@ -733,8 +733,9 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
 
   // Sinistro pela empresa, com foto, e multa pelo motorista
   await page.goto("/conta/ocorrencias");
-  await page.getByRole("link", { name: "Registrar sinistro ou infração" }).click();
+  await page.getByRole("link", { name: "Registrar ocorrência" }).click();
   await page.getByLabel("Serviço", { exact: true }).selectOption(id);
+  await page.getByRole("radio", { name: /^Sinistro/ }).check();
   await page.getByRole("radio", { name: /Avaria ou perda de carga/ }).check();
   await page.getByLabel("Quando aconteceu").fill(local(-0.1));
   await page.getByLabel("Onde aconteceu").fill("BR-324, Salvador");
@@ -753,7 +754,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await expect(page.getByText(`Caixas molhadas ${tag}`)).toBeVisible();
   const photo = (await page.getByRole("link", { name: "Arquivo 1" }).getAttribute("href"))!;
   expect(await (await page.request.get(photo)).text()).toBe("foto");
-  await page.getByText("Registrar sinistro ou infração").click();
+  await page.getByText("Registrar problema, sinistro ou infração").click();
   await page.getByRole("radio", { name: /^Infração/ }).check();
   await page.getByRole("radio", { name: /Excesso de velocidade/ }).check();
   await page.getByLabel("Quando aconteceu").fill(local(-0.1));
@@ -764,6 +765,20 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await page.getByRole("button", { name: "Registrar infração" }).click();
   await expect(page.getByText("Infração: excesso de velocidade")).toBeVisible();
   await expect(page.getByText("Registrado. Veja na lista acima.")).toBeVisible();
+
+  // Problema na rota, pelo celular do motorista
+  await page.goto("/conta/ocorrencias");
+  await page.getByRole("link", { name: "Registrar ocorrência" }).click();
+  await page.getByLabel("Serviço", { exact: true }).selectOption(id);
+  await page.getByRole("radio", { name: /Cliente ausente/ }).check();
+  await expect(page.getByLabel("Quando aconteceu")).not.toHaveValue("");
+  await page.getByLabel("Onde aconteceu").fill("Rua Chile, Salvador");
+  await page.locator("#inc-desc").fill("Loja fechada");
+  await page.getByLabel(/Fotos do local/).setInputFiles({ name: "p.png", mimeType: "image/png", buffer: Buffer.from("porta") });
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Registrar problema" }).click();
+  await expect(page).toHaveURL(new RegExp(`${id}#ocorrencias`));
+  await expect(page.getByText("Na rota: cliente ausente ou fechado")).toBeVisible();
 
   await switchTo(page, ops);
   await page.getByRole("link", { name: "Serviços", exact: true }).click();
@@ -1094,6 +1109,9 @@ test("administrador cria contas de teste e a oferta avisa na hora", async ({ bro
   await page.getByLabel("Término previsto").fill(local(38));
   await page.getByLabel(/Valor de cada diária/).fill("120");
   await page.getByLabel("O que será feito").fill("Teste de aviso");
+  await page.getByLabel("Calça comprida").check();
+  await page.getByLabel("Colete refletivo").check();
+  await page.getByLabel("Outra exigência (opcional)").fill("Crachá na portaria");
   await page.getByRole("button", { name: "Publicar serviço" }).click();
   await expect(page.getByText("Aguardando contratação")).toBeVisible();
 
@@ -1101,6 +1119,8 @@ test("administrador cria contas de teste e a oferta avisa na hora", async ({ bro
   await expect(phone.getByText(/Ajudante por diária em Barreiras/).first()).toBeVisible();
   await noOverflow(phone);
   await phone.getByRole("link", { name: /para você/ }).first().click();
+  await expect(phone.getByRole("listitem").filter({ hasText: place }).getByText("Calça comprida, Colete refletivo")).toBeVisible();
+  await expect(phone.getByText("Crachá na portaria").first()).toBeVisible();
   await phone.getByRole("listitem").filter({ hasText: place }).getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await expect(phone.getByText("Você se candidatou").first()).toBeVisible();
   await page.reload();
@@ -1317,26 +1337,34 @@ test("profissional conclui curso do TreinaLog e o certificado é conferido", asy
   signContract(pid);
   await switchTo(page, email);
   await page.goto("/conta/inicio");
-  await page.getByRole("link", { name: /TreinaLog/ }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "TreinaLog" }).click();
   await expect(page.getByRole("heading", { name: "Biblioteca de cursos" })).toBeVisible();
+  await expect(page.getByText("Direção defensiva")).toHaveCount(0);
   await noOverflow(page);
-  await page.getByRole("link", { name: /Entrega de carga fracionada/ }).click();
-  const video = page.locator("video");
-  await expect(video).toBeVisible();
-  const part = await page.request.get("/treinalog/fracionada.mp4", { headers: { range: "bytes=0-99" } });
+  await page.getByRole("link", { name: /Entrega de carga fracionada/ }).first().click();
+  await expect(page.getByText("Abre quando você concluir as 5 aulas.")).toBeVisible();
+  expect((await page.request.get("/conta/treinalog/fracionada/certificado")).status()).toBe(404);
+  await noOverflow(page);
+  await page.getByRole("link", { name: "Começar o curso" }).click();
+  await expect(page.locator("video")).toBeVisible();
+  const part = await page.request.get("/treinalog/fracionada-1.mp4", { headers: { range: "bytes=0-99" } });
   expect(part.status()).toBe(206);
   expect(part.headers()["content-type"]).toBe("video/mp4");
-  expect((await page.request.get("/conta/treinalog/fracionada/certificado")).status()).toBe(404);
-  await page.getByLabel("O da primeira entrega").check();
-  await page.getByLabel("Fotografo e aviso antes de sair").check();
-  await page.getByLabel("Peço o motivo por escrito, tiro fotos e aviso na hora").check();
-  await page.getByRole("button", { name: "Concluir curso" }).click();
+  await page.getByLabel("Coloco embaixo dos outros volumes", { exact: true }).check();
+  await page.getByRole("button", { name: "Responder" }).click();
+  await expect(page.getByText("Ainda não. Reveja a aula")).toBeVisible();
+  for (const [i, answer] of ["Fotografo e aviso antes de sair", "O da última entrega", "Junto com quem recebe", "Ainda no local da entrega", "Procuro de novo no baú"].entries()) {
+    await expect(page.getByText(`Aula ${i + 1} de 5`)).toBeVisible();
+    await page.getByLabel(answer, { exact: true }).check();
+    await noOverflow(page);
+    await page.getByRole("button", { name: "Responder" }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Prova final" })).toBeVisible();
+  const pick = async (key: number[]) => { for (const [i, k] of key.entries()) await page.locator(`input[name="q${i}"][value="${k}"]`).check(); await page.getByRole("button", { name: "Concluir curso" }).click(); };
+  await pick([0, 2, 0, 2, 0]);
   await expect(page.getByText("Reveja a pergunta 1 e tente de novo.")).toBeVisible();
   await noOverflow(page);
-  await page.getByLabel("O da última entrega").check();
-  await page.getByLabel("Fotografo e aviso antes de sair").check();
-  await page.getByLabel("Peço o motivo por escrito, tiro fotos e aviso na hora").check();
-  await page.getByRole("button", { name: "Concluir curso" }).click();
+  await pick([1, 2, 0, 2, 0]);
   await expect(page.getByRole("heading", { name: "Curso concluído. Parabéns!" })).toBeVisible();
   const file = await page.request.get("/conta/treinalog/fracionada/certificado");
   expect(file.headers()["content-type"]).toBe("application/pdf");
@@ -1353,4 +1381,18 @@ test("profissional conclui curso do TreinaLog e o certificado é conferido", asy
   await visitor.goto("/login");
   await noOverflow(visitor);
   await visitor.context().close();
+});
+
+test("profissional entra com o CPF", async ({ page }) => {
+  const email = await user(), cpf = newCpf();
+  sql(`insert into professionals (user_id, kinds, full_name, cpf, status) select id, '{helper}', 'Entra Cpf', '${cpf}', 'pending' from auth.users where email = '${email}'`);
+  await page.goto("/login");
+  await expect(page.getByRole("link", { name: "Esqueci minha senha" })).toBeVisible();
+  await noOverflow(page);
+  const enter = async (secret: string) => { await page.getByLabel("CPF ou e-mail").fill(cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4")); await page.getByLabel("Senha", { exact: true }).fill(secret); await page.getByRole("button", { name: "Entrar", exact: true }).click(); };
+  await enter("senha-errada-1");
+  await expect(page.getByText("CPF ou senha incorretos.")).toBeVisible();
+  await enter(password);
+  await expect(page).toHaveURL(/\/conta/);
+  await expect(page.getByRole("heading", { name: /Olá, Entra/ })).toBeVisible();
 });

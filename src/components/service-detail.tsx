@@ -1,6 +1,8 @@
 import { courseTitle } from "@/lib/courses";
 import { workText, type Work } from "@/lib/work";
 import { Avatar } from "@/components/avatar";
+import { TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { dateTime, money, percent, phone } from "@/lib/format";
@@ -48,9 +50,10 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
       <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl">Serviço nº {s.code}</h1><StatusBadge status={s.status} unit={s.unit} late={s.late} /><LoadTags service={s as unknown as ServiceCard} /></div>
       <p className="mt-1 text-lg">{s.modality}: {route(s)}</p>
       <Progress status={s.status} unit={s.unit} />
-      {professional && (s.status === "awaiting_pickup" || s.status === "in_progress") && (
+      {professional && active && (
         <div className="mt-5 flex flex-wrap gap-3">
-          <a className="btn-line" target="_blank" rel="noopener noreferrer" href={mapLink(s)}>{s.status === "in_progress" && s.destination ? s.stops ? "Rota até o primeiro bairro" : "Rota até a entrega" : "Rota até o local"}</a>
+          <Link className="btn-main max-sm:w-full" href={`/conta/ocorrencias/nova?servico=${id}`}><TriangleAlert aria-hidden className="size-5" />Registrar ocorrência</Link>
+          {s.status !== "delivered" && <a className="btn-line" target="_blank" rel="noopener noreferrer" href={mapLink(s)}>{s.status === "in_progress" && s.destination ? s.stops ? "Rota até o primeiro bairro" : "Rota até a entrega" : "Rota até o local"}</a>}
           {s.company_contact?.phone && <a className="btn-line" href={`tel:+55${s.company_contact.phone}`}>Ligar para a empresa</a>}
         </div>)}
 
@@ -99,7 +102,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
         <Card id="ocorrencias" title="Ocorrências">
           {s.occurrences.length === 0 && <p className="text-muted">Nenhuma ocorrência registrada.</p>}
           <ul className="divide-y divide-line">{s.occurrences.map((o) => <li key={o.id} className="py-3"><p><strong>{incidentTitle(o)}</strong>, registrada em {dateTime(o.at)}</p>{incidentRows(o).length > 0 && <dl className="my-2 flex flex-wrap gap-x-6 gap-y-1">{incidentRows(o).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-sm text-muted">{k}</dt><dd className="break-words">{v}</dd></div>)}</dl>}<p className="break-words">{o.description}</p>{o.files.length > 0 && <p className="flex flex-wrap gap-x-4">{o.files.map((f, i) => <a key={f} href={`/documentos/${f}`} target="_blank" className="inline-flex min-h-11 items-center underline">Arquivo {i + 1}</a>)}</p>}{!o.resolution && (company || professional || ops) && <IncidentFiles id={o.id} />}{o.resolution ? <p>Solução: {o.resolution}</p> : ops ? <div className="mt-2"><ActionForm action={resolveOccurrence} button="Resolver" className="grid max-w-md gap-3"><input type="hidden" name="id" value={o.id} /><Input id={`res-${o.id}`} name="resolution" label="Solução" required minLength={5} maxLength={500} /></ActionForm></div> : <p className="text-muted">Em análise pela MLOG.</p>}</li>)}</ul>
-          {(company || professional || ops) && (active || settled) && <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center underline">Registrar sinistro ou infração</summary><div className="mt-3"><IncidentForm serviceId={id} base={ops ? "/admin/servicos" : "/conta/servicos"} /></div></details>}
+          {(company || professional || ops) && (active || settled) && <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center underline">Registrar problema, sinistro ou infração</summary><div className="mt-3"><IncidentForm serviceId={id} base={ops ? "/admin/servicos" : "/conta/servicos"} /></div></details>}
           {(company || professional || ops) && (active || settled) && <details><summary className="flex min-h-11 cursor-pointer items-center underline">Registrar outro problema</summary><ActionForm action={reportOccurrence} button="Registrar" resetOnOk className="grid max-w-md gap-3">{hid}<Select name="severity" label="Gravidade" defaultValue="medium" options={Object.entries(severities).map(([value, label]) => ({ value, label }))} /><Input name="description" label="O que aconteceu" required minLength={5} maxLength={500} /></ActionForm></details>}
         </Card>) : null}
       <Card title="Histórico"><ol className="grid gap-2">{s.history.map((h, i) => <li key={i}><strong>{statusLabel(h.to, s.unit)}</strong>, {dateTime(h.at)}{h.reason && <span className="block break-words text-muted">{h.reason}</span>}</li>)}</ol></Card>
@@ -132,7 +135,7 @@ async function Answer({ service: s, ops }: { service: Detail; ops: boolean }) {
   if (error) throw error;
   return (
     <Card title={ops ? "Responder pelo profissional" : "Você foi escolhido"} intro={ops ? "Use só depois de falar com a pessoa." : "Confira os detalhes abaixo antes de responder."}>
-      {s.distance_km && <div className="mb-5"><TermList service={s as unknown as ServiceCard} /><p className="mt-3">Ao aceitar, você concorda com este combinado. Ficou em dúvida? Fale com a empresa ou com a Mlog antes.</p></div>}
+      {(s.distance_km || s.dress || s.dress_note) && <div className="mb-5"><TermList service={s as unknown as ServiceCard} /><p className="mt-3">Ao aceitar, você concorda com este combinado. Ficou em dúvida? Fale com a empresa ou com a Mlog antes.</p></div>}
       <div className="flex flex-wrap items-end gap-4">
         <ActionForm action={answerChoice} button="Aceitar serviço" className="grid gap-3"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="true" />{freight && <Select name="vehicle_id" label="Veículo que vai usar" defaultValue={chosen} options={data!.map((v) => ({ value: v.id, label: v.plate }))} />}</ActionForm>
         <ActionForm action={answerChoice} button="Recusar serviço" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="false" /></ActionForm>

@@ -16,12 +16,12 @@ export function AuthForm({ action, fields, button, sentText, notice, children }:
       {fields.map((f) => (
         <div key={f.name}>
           <label htmlFor={f.name} className="label">{f.label}</label>
-          <input id={f.name} required className="field" name={f.name} type={f.type} autoComplete={f.autoComplete} defaultValue={f.name === "email" ? state.email : undefined} />
+          <input id={f.name} required className="field" name={f.name} type={f.type} autoComplete={f.autoComplete} autoCapitalize={f.name === "email" ? "none" : undefined} defaultValue={f.name === "email" ? state.email : undefined} />
         </div>
       ))}
       {children}
       {error && <p role="alert" className="font-medium text-red-800">{error}</p>}
-      <button className="btn-main disabled:opacity-60" disabled={pending}>{pending ? "Aguarde…" : button}</button>
+      <button className="btn-main min-h-14 text-xl font-semibold disabled:opacity-60" disabled={pending}>{pending ? "Aguarde…" : button}</button>
     </form>
     {state.unconfirmed && !pending && state.email && <ResendForm key={state.email} email={state.email} />}</>
   );

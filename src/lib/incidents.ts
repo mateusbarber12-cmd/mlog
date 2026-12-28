@@ -19,11 +19,21 @@ export const fines = {
   documents: ["Documento ou equipamento", "Licenciamento, CNH, pneu, farol ou tacógrafo."],
   other: ["Outra infração", "Não se encaixa nas opções acima."],
 } as const;
+export const problems = {
+  absent: ["Cliente ausente ou fechado", "Ninguém para receber no local."],
+  refused: ["Cliente recusou", "Recusou toda a entrega ou parte dela."],
+  address: ["Endereço errado", "Não existe, está incompleto ou não foi encontrado."],
+  missing: ["Falta ou troca de volume", "A quantidade ou o produto não bate com a nota."],
+  waiting: ["Espera na coleta ou descarga", "Fila ou demora para carregar ou descarregar."],
+  breakdown: ["Veículo quebrou", "Pneu, motor ou outro defeito no caminho."],
+  blocked: ["Trânsito ou via bloqueada", "Atraso por acidente, obra ou interdição."],
+  other: ["Outro problema", "Não se encaixa nas opções acima."],
+} as const;
 export const kinds = { claim: "Sinistro", fine: "Infração", other: "Ocorrência" } as const;
 export type Incident = { kind: keyof typeof kinds; category: string | null; severity: string; happened_at: string | null; place: string | null; injured: boolean | null; police_report: string | null; fine_number: string | null; amount_cents: number | null; due_on: string | null };
 
 const names = (o: Record<string, readonly [string, string]>, k: string | null) => (k && o[k]?.[0]) || "";
-export const incidentTitle = (i: Incident) => i.kind === "other" ? `Ocorrência de gravidade ${{ low: "baixa", medium: "média", high: "alta" }[i.severity] ?? i.severity}` : `${kinds[i.kind]}: ${names(i.kind === "claim" ? claims : fines, i.category).toLowerCase()}`;
+export const incidentTitle = (i: Incident) => i.kind === "other" ? i.category ? `Na rota: ${names(problems, i.category).toLowerCase()}` : `Ocorrência de gravidade ${{ low: "baixa", medium: "média", high: "alta" }[i.severity] ?? i.severity}` : `${kinds[i.kind]}: ${names(i.kind === "claim" ? claims : fines, i.category).toLowerCase()}`;
 export const incidentRows = (i: Incident): [string, string][] => ([
   ["Quando", i.happened_at && dateTime(i.happened_at)], ["Onde", i.place], ["Alguém ferido", i.injured === null ? null : i.injured ? "Sim" : "Não"], ["Boletim de ocorrência", i.police_report],
   ["Auto de infração", i.fine_number], [i.kind === "fine" ? "Valor da multa" : "Prejuízo estimado", i.amount_cents && money(i.amount_cents)], ["Prazo para defesa", i.due_on && day(i.due_on)],

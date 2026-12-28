@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { publishService } from "@/lib/service-actions";
 import { ActionForm } from "./action-form";
+import { DressFields } from "./dress-fields";
 import { Input, Select } from "./fields";
 
 type Option = { value: string | number; label: string };
@@ -31,6 +32,7 @@ export function PublishForm({ companyId, companies, modalities, vehicleTypes, re
       {(!daily || freight) && <><Input name="weight" label="Peso em kg (opcional)" inputMode="decimal" /><Input name="volume" label="Volume em m³ (opcional)" inputMode="decimal" /></>}
       {daily && <Input name="units" label="Quantidade de diárias" inputMode="numeric" defaultValue="1" required />}
       <Input name="price" label={daily ? "Valor de cada diária (R$)" : freight ? m?.unit === "per_stop" ? "Valor por entrega (R$)" : "Valor da carga (R$)" : "Valor para o profissional (R$)"} inputMode="decimal" required hint="A taxa da MLOG é somada a este valor." />
+      <DressFields />
       <div className="sm:col-span-2 lg:col-span-3"><label className="label" htmlFor="notes">{helper ? "O que será feito" : "Observações (opcional)"}</label><textarea id="notes" name="notes" required={helper} rows={3} maxLength={1000} className="field" /></div>
     </ActionForm>
   );

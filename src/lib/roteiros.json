@@ -1,504 +1,1080 @@
 {
- "boas-vindas": {
-  "title": "Bem-vindo à Mlog",
-  "photo": "equipe-galpao",
-  "scenes": [
-   {
-    "kind": "cover",
-    "title": "Bem-vindo à Mlog!",
-    "lines": [
-     "Oi! Que bom ter você aqui.",
-     "A Mlog conecta motoristas, ajudantes e transportadores às empresas da Bahia."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "user-check",
-    "title": "Comece pelo cadastro",
-    "items": [
-     "Preencha os seus dados",
-     "Envie os documentos",
-     "Aguarde a nossa análise"
-    ],
-    "lines": [
-     "Primeiro, preencha os seus dados.",
-     "Depois, envie as fotos dos documentos, bem legíveis.",
-     "A nossa equipe analisa e avisa você."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "search-check",
-    "title": "Escolha as ofertas",
-    "items": [
-     "Veja cidade, data e valor",
-     "Toque em Tenho interesse",
-     "Foi escolhido? Aceite"
-    ],
-    "lines": [
-     "Com o cadastro aprovado, veja a cidade, a data e o valor de cada oferta.",
-     "Gostou? Toque em Tenho interesse.",
-     "Se a empresa escolher você, chega um aviso. É só aceitar."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "camera",
-    "title": "No dia do serviço",
-    "items": [
-     "Registre o início",
-     "Faça o combinado",
-     "Envie a foto do comprovante"
-    ],
-    "lines": [
-     "No dia, registre o início pelo aplicativo.",
-     "Faça o serviço como combinado.",
-     "No fim, envie a foto do comprovante."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "star",
-    "title": "Cresça com a gente",
-    "items": [
-     "Cada serviço concluído vale pontos",
-     "Boa nota ajuda você a aparecer",
-     "Acompanhe tudo em Ganhos"
-    ],
-    "lines": [
-     "Cada serviço concluído vale pontos.",
-     "Com boas notas, você aparece melhor para as empresas.",
-     "E os seus valores ficam na aba Ganhos."
-    ]
-   },
-   {
-    "kind": "end",
-    "title": "Vamos juntos!",
-    "lines": [
-     "Aqui no TreinaLog, você aprende rápido e ganha certificado. Vamos juntos!"
-    ]
-   }
-  ]
- },
  "integracao": {
-  "title": "Integração Mlog",
-  "photo": "motorista",
-  "scenes": [
+  "title": "Boas-vindas e Integração",
+  "lessons": [
    {
-    "kind": "cover",
-    "title": "Integração Mlog",
-    "lines": [
-     "Antes do primeiro serviço, conheça as regras da casa.",
-     "É rápido, e as empresas veem quem concluiu."
+    "id": "boas-vindas",
+    "title": "Boas-vindas",
+    "photo": "equipe-galpao",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Bem-vindo à Mlog!",
+      "lines": [
+       "Oi! Que bom ter você aqui.",
+       "A Mlog conecta motoristas, ajudantes e transportadores às empresas da Bahia."
+      ]
+     },
+     {
+      "kind": "steps",
+      "icon": "route",
+      "title": "Seu caminho aqui",
+      "items": [
+       "Complete o cadastro",
+       "Faça esta integração",
+       "Escolha as ofertas"
+      ],
+      "lines": [
+       "Primeiro, complete o cadastro e envie os documentos, com fotos bem legíveis.",
+       "Enquanto a nossa equipe analisa, faça esta integração.",
+       "Com o cadastro aprovado, é só escolher as ofertas."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "list-checks",
+      "title": "Nesta integração",
+      "items": [
+       "Aulas de um minuto",
+       "Uma pergunta em cada",
+       "Certificado no final"
+      ],
+      "lines": [
+       "São aulas curtas, de mais ou menos um minuto.",
+       "Cada uma tem uma pergunta simples.",
+       "No final, você pega o seu certificado, e as empresas veem que você concluiu."
+      ],
+      "photo": "motorista"
+     },
+     {
+      "kind": "end",
+      "title": "Vamos juntos!",
+      "lines": [
+       "Comece agora pela primeira lição. Vamos juntos!"
+      ]
+     }
     ]
    },
    {
-    "kind": "list",
-    "icon": "handshake",
-    "title": "Como funciona",
-    "items": [
-     "Você escolhe as ofertas",
-     "O valor da oferta é o seu",
-     "Recusar não tira pontos"
-    ],
-    "lines": [
-     "Você trabalha por conta própria e escolhe as ofertas.",
-     "O valor que aparece é o seu. A taxa da Mlog é cobrada da empresa.",
-     "E recusar uma oferta não tira pontos."
+    "id": "mlog",
+    "title": "Como a Mlog funciona",
+    "photo": "equipe-galpao",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Como a Mlog funciona",
+      "lines": [
+       "Quem publica, quem escolhe e qual é o seu papel? Eu te explico."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "handshake",
+      "title": "Quem faz o quê",
+      "items": [
+       "A empresa publica",
+       "Você escolhe",
+       "Sem punição por recusar"
+      ],
+      "lines": [
+       "As empresas publicam diárias, viagens e cargas.",
+       "Você escolhe a quais quer se candidatar.",
+       "Recusar uma oferta não gera punição e não tira pontos."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "user-round",
+      "title": "Por conta própria",
+      "items": [
+       "MEI ou outro CNPJ",
+       "Sem exclusividade"
+      ],
+      "lines": [
+       "Você trabalha por conta própria, com MEI ou outro CNPJ.",
+       "Não existe exclusividade: você pode trabalhar para outras empresas também."
+      ],
+      "photo": "motorista"
+     },
+     {
+      "kind": "list",
+      "icon": "wallet",
+      "title": "O valor é seu",
+      "items": [
+       "Você vê o seu valor",
+       "A taxa é da empresa"
+      ],
+      "lines": [
+       "O valor que aparece na oferta é o seu.",
+       "A taxa da Mlog é cobrada da empresa, por fora."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Entendeu?",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ]
    },
    {
-    "kind": "list",
-    "icon": "badge-check",
-    "title": "Serviço fechado",
-    "items": [
-     "A empresa escolhe",
-     "Você aceita",
-     "Só então está fechado"
-    ],
-    "lines": [
-     "Candidatar-se ainda não fecha o serviço. A empresa escolhe.",
-     "Depois, você aceita.",
-     "Só então o serviço está fechado."
+    "id": "candidatura",
+    "title": "Da candidatura ao aceite",
+    "photo": "motorista",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Da candidatura ao aceite",
+      "lines": [
+       "Quando o serviço está fechado de verdade? Preste atenção nesta aula."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "search-check",
+      "title": "Antes de tocar",
+      "items": [
+       "Local e horário",
+       "Função e valor",
+       "Observações"
+      ],
+      "lines": [
+       "Leia o local e o horário.",
+       "Confira a função e o valor.",
+       "E veja as observações da empresa. Só depois toque em Tenho interesse."
+      ]
+     },
+     {
+      "kind": "steps",
+      "icon": "list-checks",
+      "title": "São três passos",
+      "items": [
+       "Você se candidata",
+       "A empresa escolhe",
+       "Você aceita"
+      ],
+      "lines": [
+       "Primeiro, você se candidata. Isso ainda não fecha o serviço.",
+       "Depois, a empresa escolhe entre os candidatos.",
+       "Se for você, chega um aviso, e você precisa aceitar. Aí, sim, está fechado."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "bell",
+      "title": "Não perca o convite",
+      "items": [
+       "Ative as notificações",
+       "Responda logo"
+      ],
+      "lines": [
+       "Ative as notificações no Início do aplicativo.",
+       "E responda logo, para a empresa se organizar."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Entendeu?",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ]
    },
    {
-    "kind": "list",
-    "icon": "camera",
-    "title": "No dia",
-    "items": [
-     "Chegue com folga",
-     "Registre o início",
-     "Envie o comprovante legível"
-    ],
-    "lines": [
-     "Saia com folga e confira o endereço.",
-     "Registre o início pelo aplicativo.",
-     "Ao terminar, envie o comprovante, com foto legível."
+    "id": "dia",
+    "title": "No dia do serviço",
+    "photo": "auxiliar-deposito",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "No dia do serviço",
+      "lines": [
+       "Chegou o dia! Veja o que fazer, do início ao comprovante."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "map-pin-check",
+      "title": "Antes de sair",
+      "items": [
+       "Confira o endereço",
+       "Contato da empresa"
+      ],
+      "lines": [
+       "Confira o endereço e saia com folga.",
+       "O contato da empresa aparece no serviço depois do aceite."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "clock",
+      "title": "Registre o início",
+      "items": [
+       "Diária: ao chegar",
+       "Viagem ou carga: na coleta"
+      ],
+      "lines": [
+       "Na diária, registre o início quando chegar ao local.",
+       "Na viagem ou na carga, registre na hora da coleta."
+      ],
+      "photo": "motorista"
+     },
+     {
+      "kind": "list",
+      "icon": "camera",
+      "title": "Ao terminar",
+      "items": [
+       "Envie o comprovante",
+       "Canhoto ou folha assinada",
+       "A empresa confirma"
+      ],
+      "lines": [
+       "Ao terminar, envie o comprovante, com foto legível.",
+       "Pode ser o canhoto, a folha de diárias ou outro documento assinado.",
+       "Depois, a empresa confere e confirma o serviço."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Entendeu?",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ]
    },
    {
-    "kind": "list",
-    "icon": "siren",
-    "title": "Imprevistos",
-    "items": [
-     "Alguém ferido? Ligue 192",
-     "Registre em Ocorrências",
-     "Não vai poder ir? Avise logo"
-    ],
-    "lines": [
-     "Se alguém se ferir, ligue primeiro para o SAMU, 192.",
-     "Atraso, avaria ou multa: registre em Ocorrências, com fotos.",
-     "Não vai poder ir? Desista pelo aplicativo o quanto antes e diga o motivo."
+    "id": "seguranca",
+    "title": "Segurança e imprevistos",
+    "photo": "empilhadeira",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Segurança e imprevistos",
+      "lines": [
+       "Nem tudo sai como combinado. Saiba o que fazer em cada caso."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "hard-hat",
+      "title": "Proteja-se",
+      "items": [
+       "Use os equipamentos",
+       "Siga as regras do local",
+       "Risco grave? Pare"
+      ],
+      "lines": [
+       "Use os equipamentos de proteção que a atividade pede.",
+       "Siga as regras do local.",
+       "Se houver risco grave, você pode parar. Avise a empresa e a Mlog."
+      ],
+      "photo": "auxiliar-deposito"
+     },
+     {
+      "kind": "list",
+      "icon": "ambulance",
+      "title": "Alguém se feriu?",
+      "items": [
+       "Ligue 192",
+       "Registre depois"
+      ],
+      "lines": [
+       "Se alguém se ferir, ligue primeiro para o SAMU, 192.",
+       "O registro no aplicativo vem depois, com todos atendidos."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "siren",
+      "title": "Outros problemas",
+      "items": [
+       "Atraso ou avaria",
+       "Ocorrências, com fotos"
+      ],
+      "lines": [
+       "Teve atraso, avaria, batida ou multa?",
+       "Registre em Ocorrências, dentro do serviço, com fotos."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Entendeu?",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ]
    },
    {
-    "kind": "list",
-    "icon": "wallet",
-    "title": "Pagamento",
-    "items": [
-     "A empresa confirma o serviço",
-     "Informe a nota, se for pedida",
-     "Pix na conta do seu cadastro"
-    ],
-    "lines": [
-     "A empresa confere e confirma o serviço.",
-     "Se a nota fiscal for pedida, informe o número.",
-     "O pagamento é por Pix, na conta do seu cadastro."
+    "id": "veiculo",
+    "title": "Veículo e carga",
+    "photo": "motorista",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Veículo e carga",
+      "lines": [
+       "Esta aula é para quem dirige, com veículo da empresa ou próprio."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "clipboard-check",
+      "title": "Antes de sair",
+      "items": [
+       "Pneus, freios e luzes",
+       "Documentos e carga",
+       "Fotografe avarias"
+      ],
+      "lines": [
+       "Confira pneus, freios e luzes.",
+       "Veja os documentos e se a carga está bem presa.",
+       "Se já existir algum dano, fotografe e avise antes de sair."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "route",
+      "title": "Na estrada",
+      "items": [
+       "Respeite o descanso",
+       "Ninguém pode exigir o contrário"
+      ],
+      "lines": [
+       "Respeite os limites de direção e o descanso obrigatório.",
+       "Ninguém pode exigir o contrário de você."
+      ],
+      "photo": "motorista"
+     },
+     {
+      "kind": "list",
+      "icon": "key-round",
+      "title": "De quem é o veículo?",
+      "items": [
+       "Da empresa: só para o serviço",
+       "Seu: valor fechado"
+      ],
+      "lines": [
+       "Se o veículo é da empresa, use só para o serviço e confira o estado na devolução.",
+       "Se é seu, o valor é fechado pela carga. Combustível, ajudante e descarga são por sua conta."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Entendeu?",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ]
    },
    {
-    "kind": "end",
-    "title": "Falta pouco",
-    "lines": [
-     "Agora, faça as lições da Integração e ganhe o seu certificado."
+    "id": "pagamento",
+    "title": "Nota fiscal e pagamento",
+    "photo": "conferente",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Nota fiscal e pagamento",
+      "lines": [
+       "Este é o caminho do valor até você."
+      ]
+     },
+     {
+      "kind": "steps",
+      "icon": "receipt-text",
+      "title": "Depois do serviço",
+      "items": [
+       "A empresa confirma",
+       "Informe a nota",
+       "Acompanhe em Ganhos"
+      ],
+      "lines": [
+       "Primeiro, a empresa confirma o serviço.",
+       "Se a nota fiscal for pedida, emita pelo seu CNPJ e informe o número no serviço.",
+       "Depois, acompanhe tudo na aba Ganhos."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "wallet",
+      "title": "Como você recebe",
+      "items": [
+       "Pix na sua conta",
+       "Confira os dados"
+      ],
+      "lines": [
+       "O pagamento é por Pix, na conta do seu cadastro.",
+       "Confira no Perfil se os dados estão certos."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "messages-square",
+      "title": "Teve contestação?",
+      "items": [
+       "O pagamento espera",
+       "Dê a sua versão"
+      ],
+      "lines": [
+       "Se a empresa contestar, o pagamento espera a decisão da Mlog.",
+       "Você também é ouvido: conte a sua versão no aplicativo."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Entendeu?",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pontos",
+    "title": "Pontos, avaliação e desistência",
+    "photo": "equipe-galpao",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Pontos e avaliação",
+      "lines": [
+       "Quer ser mais lembrado pelas empresas? Esta aula é para você."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "trophy",
+      "title": "Como somar pontos",
+      "items": [
+       "10 pontos por serviço",
+       "Nota alta soma mais",
+       "Mais pontos, mais destaque"
+      ],
+      "lines": [
+       "Cada serviço concluído vale dez pontos.",
+       "Notas quatro e cinco somam mais. Notas um e dois tiram pontos.",
+       "Entre os candidatos, quem tem mais pontos aparece primeiro."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "calendar-x",
+      "title": "Não vai poder ir?",
+      "items": [
+       "Desista pelo aplicativo",
+       "Escreva o motivo",
+       "Faltar sem avisar é pior"
+      ],
+      "lines": [
+       "Desista pelo aplicativo o quanto antes.",
+       "Escreva o motivo, para a empresa chamar outra pessoa.",
+       "Faltas repetidas, sem aviso, podem suspender o seu cadastro."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Última pergunta!",
+      "lines": [
+       "Responda a esta pergunta e pegue o seu certificado da Integração. Parabéns!"
+      ]
+     }
     ]
    }
   ]
  },
  "fracionada": {
   "title": "Entrega de carga fracionada",
-  "photo": "conferente",
-  "scenes": [
+  "lessons": [
    {
-    "kind": "cover",
-    "title": "Entrega de carga fracionada",
-    "lines": [
-     "Você sabe fazer uma entrega fracionada sem erro?",
-     "Em pouco mais de um minuto, eu te mostro."
-    ]
-   },
-   {
-    "kind": "stops",
-    "title": "O que é",
-    "lines": [
-     "Carga fracionada é quando o mesmo caminhão leva mercadoria de vários clientes.",
-     "São várias paradas, e cada uma tem a sua nota."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "clipboard-check",
-    "title": "Antes de carregar",
-    "items": [
-     "Volumes iguais aos da nota",
-     "Endereço legível",
-     "Embalagem inteira"
+    "id": "1",
+    "title": "Conferência antes de carregar",
+    "photo": "conferente",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Conferência antes de carregar",
+      "lines": [
+       "Oi! A boa entrega começa antes de o caminhão sair.",
+       "Nesta aula, você vai aprender a conferir a carga."
+      ]
+     },
+     {
+      "kind": "stops",
+      "title": "Carga fracionada",
+      "lines": [
+       "Carga fracionada é quando o mesmo caminhão leva mercadoria de vários clientes.",
+       "São várias paradas, e cada uma tem a sua nota."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "tags",
+      "title": "Conte e leia",
+      "items": [
+       "Volumes iguais aos da nota",
+       "Etiqueta legível",
+       "Não dá para ler? Peça outra"
+      ],
+      "lines": [
+       "Primeiro, conte os volumes. O número tem que bater com a nota.",
+       "Depois, leia a etiqueta: nome do cliente, endereço e número da nota.",
+       "Se não der para ler, peça outra antes de carregar."
+      ],
+      "photo": "conferente"
+     },
+     {
+      "kind": "list",
+      "icon": "package-search",
+      "title": "Olhe a embalagem",
+      "items": [
+       "Amassada, molhada ou aberta?",
+       "Fotografe na hora",
+       "Avise antes de sair"
+      ],
+      "lines": [
+       "Olhe a embalagem. Está amassada, molhada ou aberta?",
+       "Tire uma foto na hora.",
+       "E avise a empresa. Essa foto protege você de responder por um dano antigo."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Agora é com você",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ],
-    "lines": [
-     "Antes de carregar, confira a quantidade de volumes.",
-     "Depois, o endereço de cada um.",
-     "E veja a embalagem. Se já estiver amassada, fotografe e avise antes de sair."
+    "q": "A embalagem já está amassada antes de carregar. O que você faz?",
+    "options": [
+     "Coloco embaixo dos outros volumes",
+     "Fotografo e aviso antes de sair",
+     "Só falo se o cliente reclamar"
     ]
    },
    {
-    "kind": "load",
-    "title": "A ordem certa",
-    "lines": [
-     "Agora, o segredo: a última entrega entra primeiro no caminhão.",
-     "Assim, a primeira parada fica perto da porta, e você não precisa mexer em tudo."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "boxes",
-    "title": "Arrumação da carga",
-    "items": [
-     "Pesado embaixo",
-     "Leve e frágil em cima",
-     "Nada solto"
+    "id": "2",
+    "title": "Arrumação e ordem das entregas",
+    "photo": "auxiliar-deposito",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Arrumação da carga",
+      "lines": [
+       "A ordem certa economiza tempo em todas as paradas do dia."
+      ]
+     },
+     {
+      "kind": "load",
+      "title": "A ordem certa",
+      "lines": [
+       "O segredo é este: a última entrega entra primeiro, no fundo do baú.",
+       "Assim, a primeira parada fica perto da porta, e você não precisa mexer em tudo."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "boxes",
+      "title": "Empilhe direito",
+      "items": [
+       "Pesado embaixo",
+       "Leve e frágil em cima",
+       "Respeite as setas"
+      ],
+      "lines": [
+       "Coloque o mais pesado embaixo.",
+       "O leve e o frágil vão em cima.",
+       "E respeite as setas e os avisos da embalagem."
+      ],
+      "photo": "auxiliar-deposito"
+     },
+     {
+      "kind": "list",
+      "icon": "shield-check",
+      "title": "Nada solto",
+      "items": [
+       "Prenda a carga",
+       "Teste com a mão",
+       "Confira nas paradas"
+      ],
+      "lines": [
+       "Prenda bem a carga, com cinta ou rede.",
+       "Teste com a mão antes de fechar a porta.",
+       "E confira de novo a cada parada. Volume solto quebra e machuca."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Agora é com você",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ],
-    "lines": [
-     "Coloque o mais pesado embaixo.",
-     "O leve e o frágil, em cima.",
-     "E prenda a carga. Volume solto quebra e machuca."
+    "q": "Qual volume entra primeiro no caminhão?",
+    "options": [
+     "O da última entrega",
+     "O da primeira entrega",
+     "Tanto faz"
     ]
    },
    {
-    "kind": "list",
-    "icon": "map-pin-check",
-    "title": "No cliente",
-    "items": [
-     "Confira o número da nota",
-     "Conte os volumes juntos",
-     "Entregue só o que é dele"
+    "id": "3",
+    "title": "Atendimento no cliente",
+    "photo": "motorista",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Atendimento no cliente",
+      "lines": [
+       "Chegou no cliente? O jeito de atender conta muito.",
+       "Naquela porta, você representa a empresa."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "handshake",
+      "title": "Na chegada",
+      "items": [
+       "Cumprimente e se apresente",
+       "Siga as regras do local",
+       "Use a proteção pedida"
+      ],
+      "lines": [
+       "Cumprimente, diga o seu nome e o motivo da visita.",
+       "Siga as regras do local.",
+       "E use o equipamento de proteção que for pedido."
+      ],
+      "photo": "motorista"
+     },
+     {
+      "kind": "list",
+      "icon": "users",
+      "title": "Na descarga",
+      "items": [
+       "Confira o número da nota",
+       "Conte os volumes juntos",
+       "Entregue só o que é dele"
+      ],
+      "lines": [
+       "Antes de descarregar, confira o cliente e o número da nota.",
+       "Conte os volumes junto com quem recebe.",
+       "E entregue só o que é daquele cliente."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "package-x",
+      "title": "Volume trocado?",
+      "items": [
+       "Separe",
+       "Avise a empresa"
+      ],
+      "lines": [
+       "Achou um volume de outro cliente? Separe.",
+       "E avise a empresa. Não tente resolver sozinho."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Agora é com você",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ],
-    "lines": [
-     "Na entrega, confira o número da nota.",
-     "Conte os volumes junto com quem recebe.",
-     "E entregue só o que é daquele cliente."
+    "q": "Como contar os volumes na entrega?",
+    "options": [
+     "Sozinho, para ir mais rápido",
+     "Só depois de ir embora",
+     "Junto com quem recebe"
     ]
    },
    {
-    "kind": "list",
-    "icon": "signature",
-    "title": "Comprovante",
-    "items": [
-     "Nome legível e assinatura",
-     "Data do recebimento",
-     "Foto nítida do canhoto"
+    "id": "4",
+    "title": "Canhoto, foto e comprovante",
+    "photo": "conferente",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Comprovante sem erro",
+      "lines": [
+       "Entrega sem comprovante é problema na certa. Veja como fazer do jeito certo."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "signature",
+      "title": "No canhoto",
+      "items": [
+       "Nome legível",
+       "Assinatura",
+       "Data do recebimento"
+      ],
+      "lines": [
+       "Peça o nome legível de quem recebeu.",
+       "Peça também a assinatura.",
+       "E confira a data. Rabisco sem nome não mostra quem recebeu."
+      ],
+      "photo": "conferente"
+     },
+     {
+      "kind": "list",
+      "icon": "camera",
+      "title": "Na foto",
+      "items": [
+       "Boa luz",
+       "Sem cortar nada",
+       "Dá para ler tudo?"
+      ],
+      "lines": [
+       "Tire a foto com boa luz.",
+       "Mostre o papel inteiro, sem cortar nada.",
+       "Aproxime a imagem e veja se dá para ler tudo."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "folder-check",
+      "title": "Antes de ir embora",
+      "items": [
+       "Envie pelo aplicativo",
+       "Guarde o papel"
+      ],
+      "lines": [
+       "Envie pelo aplicativo ainda no local. Se precisar refazer, o cliente está ali do lado.",
+       "E guarde o papel seco e sem dobrar. A empresa pode pedir o original."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Agora é com você",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ],
-    "lines": [
-     "No comprovante, peça nome legível e assinatura.",
-     "Confira a data.",
-     "Tire uma foto nítida e envie pelo aplicativo."
+    "q": "Qual é a melhor hora de enviar a foto do canhoto?",
+    "options": [
+     "Ainda no local da entrega",
+     "No fim da semana",
+     "Só se a empresa pedir"
     ]
    },
    {
-    "kind": "list",
-    "icon": "siren",
-    "title": "Deu problema?",
-    "items": [
-     "Peça o motivo por escrito",
-     "Tire fotos na hora",
-     "Avise antes de ir embora"
+    "id": "5",
+    "title": "Avaria, falta e recusa",
+    "photo": "controle-acesso",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Avaria, falta e recusa",
+      "lines": [
+       "Nem toda entrega sai como planejado.",
+       "Quando der problema, mantenha a calma e siga estes passos."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "package-open",
+      "title": "Avaria ou falta",
+      "items": [
+       "Avaria: foto da caixa e do produto",
+       "Falta: procure no baú",
+       "Anote no comprovante"
+      ],
+      "lines": [
+       "Mercadoria danificada? Tire fotos da caixa e do produto.",
+       "Faltou volume? Procure de novo no baú.",
+       "Nos dois casos, anote no comprovante o que aconteceu e o que foi mesmo entregue."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "messages-square",
+      "title": "O cliente recusou",
+      "items": [
+       "Não discuta",
+       "Motivo por escrito, com nome"
+      ],
+      "lines": [
+       "O cliente recusou? Não discuta.",
+       "Peça o motivo por escrito, com o nome de quem recusou."
+      ],
+      "photo": "motorista"
+     },
+     {
+      "kind": "list",
+      "icon": "bell",
+      "title": "Sempre avise",
+      "items": [
+       "Avise na hora",
+       "Registre em Ocorrências"
+      ],
+      "lines": [
+       "Avise a empresa na hora, antes de ir embora.",
+       "E registre em Ocorrências, com fotos."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Falta a prova final",
+      "lines": [
+       "Responda à pergunta desta aula e faça a prova final. O certificado está perto!"
+      ]
+     }
     ],
-    "lines": [
-     "Faltou volume, avariou ou o cliente recusou? Não discuta. Peça o motivo por escrito.",
-     "Tire fotos na hora.",
-     "Avise a empresa antes de ir embora e registre em Ocorrências."
-    ]
-   },
-   {
-    "kind": "end",
-    "title": "Agora é com você",
-    "lines": [
-     "Pronto! Responda às perguntas e pegue o seu certificado."
-    ]
-   }
-  ]
- },
- "defensiva": {
-  "title": "Direção defensiva",
-  "photo": "motorista",
-  "scenes": [
-   {
-    "kind": "cover",
-    "title": "Direção defensiva",
-    "lines": [
-     "Dirigir bem não é só não errar.",
-     "É evitar o acidente, mesmo quando o erro é do outro."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "circle-gauge",
-    "title": "Antes de sair",
-    "items": [
-     "Pneus com sulco de 1,6 mm ou mais",
-     "Freios e luzes",
-     "Carga presa"
-    ],
-    "lines": [
-     "Comece pelos pneus: o sulco precisa ter pelo menos 1,6 mm.",
-     "Teste os freios e as luzes.",
-     "E confira se a carga está bem presa."
-    ]
-   },
-   {
-    "kind": "gap",
-    "title": "Distância segura",
-    "lines": [
-     "Escolha um poste. Quando o carro da frente passar por ele, conte dois segundos.",
-     "Se você passar antes disso, está perto demais.",
-     "Com chuva ou veículo pesado, aumente: quatro segundos ou mais."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "smartphone",
-    "title": "Celular",
-    "items": [
-     "Programe a rota parado",
-     "Mexer dirigindo é infração gravíssima",
-     "Precisa usar? Pare em local seguro"
-    ],
-    "lines": [
-     "Programe a rota antes de sair, com o veículo parado.",
-     "Segurar ou mexer no celular dirigindo é infração gravíssima.",
-     "Se precisar usar, pare em um local seguro."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "cloud-rain",
-    "title": "Na chuva",
-    "items": [
-     "Reduza a velocidade",
-     "Ligue o farol baixo",
-     "Volante leve? Tire o pé e não freie forte"
-    ],
-    "lines": [
-     "Na chuva, reduza a velocidade.",
-     "Ligue o farol baixo e evite movimentos bruscos.",
-     "Se o volante ficar leve, tire o pé do acelerador, segure firme e não freie forte."
-    ]
-   },
-   {
-    "kind": "rest",
-    "title": "Descanso",
-    "lines": [
-     "Quem dirige carga como profissional não pode passar de 5h30 seguidas ao volante.",
-     "A cada seis horas, são pelo menos 30 minutos de descanso.",
-     "Bateu o sono? Pare. Café e música não resolvem."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "shield-check",
-    "title": "Sempre",
-    "items": [
-     "Cinto em todos",
-     "Zero álcool",
-     "Na dúvida, não ultrapasse"
-    ],
-    "lines": [
-     "Cinto em todos, em todas as viagens.",
-     "Nada de álcool antes de dirigir.",
-     "E, na dúvida, não ultrapasse. Chegar é o que importa."
-    ]
-   },
-   {
-    "kind": "end",
-    "title": "Agora é com você",
-    "lines": [
-     "Pronto! Responda às perguntas e pegue o seu certificado."
+    "q": "Faltou um volume na entrega. O que você faz primeiro?",
+    "options": [
+     "Peço para assinar como completo",
+     "Procuro de novo no baú",
+     "Vou para a próxima parada"
     ]
    }
   ]
  },
  "nota-fiscal": {
   "title": "Como emitir a nota fiscal",
-  "photo": "auxiliar-deposito",
-  "scenes": [
+  "lessons": [
    {
-    "kind": "cover",
-    "title": "Como emitir a nota fiscal",
-    "lines": [
-     "Fez o serviço? Agora falta a nota fiscal.",
-     "Para quem é MEI, ela é gratuita e feita pela internet."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "file-check",
+    "id": "1",
     "title": "Quando emitir",
-    "items": [
-     "Cliente é empresa: obrigatória",
-     "Site oficial: gov.br/nfse",
-     "Não paga para emitir"
+    "photo": "conferente",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Quando emitir a nota",
+      "lines": [
+       "Fez o serviço? Agora falta a nota fiscal.",
+       "Neste curso, você vai ver que não é difícil."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "warehouse",
+      "title": "Para quem o MEI emite",
+      "items": [
+       "Cliente empresa: obrigatória",
+       "Pessoa física: quando pedir"
+      ],
+      "lines": [
+       "O seu cliente é uma empresa? Então, a nota é obrigatória.",
+       "Para pessoa física, o MEI só é obrigado a emitir quando o cliente pede."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "monitor",
+      "title": "Onde emitir",
+      "items": [
+       "Site oficial: gov.br/nfse",
+       "Não custa nada",
+       "Cobrou taxa? Desconfie"
+      ],
+      "lines": [
+       "A nota de serviço do MEI é emitida no site oficial: gov.br/nfse.",
+       "A emissão não custa nada.",
+       "Se um site cobrar taxa, desconfie."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Agora é com você",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ],
-    "lines": [
-     "Quando o cliente é uma empresa, o MEI precisa emitir a nota.",
-     "O site oficial é gov.br/nfse.",
-     "Emitir ali não custa nada. Desconfie de quem cobra."
+    "q": "Você é MEI e fez um serviço para uma empresa. Precisa de nota?",
+    "options": [
+     "Só se o valor for alto",
+     "Não, MEI nunca emite",
+     "Sim, é obrigatória"
     ]
    },
    {
-    "kind": "list",
-    "icon": "key-round",
+    "id": "2",
     "title": "O que ter em mãos",
-    "items": [
-     "Conta gov.br prata ou ouro",
-     "CNPJ de quem contratou",
-     "Valor e data do serviço"
+    "photo": "conferente",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "O que ter em mãos",
+      "lines": [
+       "Separe tudo antes. Assim, você faz a nota sem parar no meio."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "id-card",
+      "title": "Conta gov.br",
+      "items": [
+       "Nível prata ou ouro",
+       "Senha é só sua"
+      ],
+      "lines": [
+       "Você precisa da sua conta gov.br, no nível prata ou ouro.",
+       "E nunca passe a sua senha para ninguém."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "warehouse",
+      "title": "Dados do cliente",
+      "items": [
+       "CNPJ da empresa",
+       "Confira cada número"
+      ],
+      "lines": [
+       "Peça o CNPJ de quem vai receber a nota.",
+       "E confira número por número."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "file-text",
+      "title": "Dados do serviço",
+      "items": [
+       "Data e cidade",
+       "Descrição e valor"
+      ],
+      "lines": [
+       "Anote a data e a cidade do serviço.",
+       "Anote também o que foi feito e o valor combinado."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Agora é com você",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ],
-    "lines": [
-     "Você vai precisar da sua conta gov.br, nível prata ou ouro.",
-     "Do CNPJ de quem vai receber a nota.",
-     "E do valor e da data do serviço."
+    "q": "Alguém pede a sua senha do gov.br para emitir a nota por você. O que você faz?",
+    "options": [
+     "Não passo a senha para ninguém",
+     "Passo, se for conhecido",
+     "Mando por mensagem"
     ]
    },
    {
-    "kind": "steps",
-    "title": "Passo a passo",
-    "items": [
-     "Entre com a conta gov.br",
-     "Complete o cadastro, na primeira vez",
-     "Escolha emitir a nota",
-     "Data do serviço e CNPJ do cliente",
-     "Cidade, descrição e valor",
-     "Confira, emita e salve o PDF"
+    "id": "3",
+    "title": "Passo a passo da emissão",
+    "photo": "conferente",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Passo a passo",
+      "lines": [
+       "Com tudo separado, a emissão é rápida. Vamos juntos."
+      ]
+     },
+     {
+      "kind": "steps",
+      "icon": "receipt-text",
+      "title": "Preencha",
+      "items": [
+       "Entre com a conta gov.br",
+       "Data e CNPJ do cliente",
+       "Cidade, descrição e valor"
+      ],
+      "lines": [
+       "Entre no site com a conta gov.br. Na primeira vez, complete o seu cadastro.",
+       "Escolha emitir a nota. Informe a data e o CNPJ do cliente.",
+       "Depois, informe a cidade, descreva o serviço e coloque o valor."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "clipboard-check",
+      "title": "Confira e envie",
+      "items": [
+       "Leia tudo de novo",
+       "Salve o PDF",
+       "Informe o número"
+      ],
+      "lines": [
+       "Antes de emitir, leia tudo de novo.",
+       "Emitiu? Salve o PDF.",
+       "E informe o número da nota no aplicativo, dentro do serviço."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Agora é com você",
+      "lines": [
+       "Agora, responda à pergunta desta aula."
+      ]
+     }
     ],
-    "lines": [
-     "No site, entre com a conta gov.br.",
-     "Na primeira vez, complete o seu cadastro.",
-     "Escolha a opção de emitir a nota.",
-     "Informe a data do serviço e o CNPJ do cliente.",
-     "Depois, a cidade, a descrição e o valor.",
-     "Confira tudo, emita e salve o PDF."
+    "q": "Emitiu a nota. O que falta fazer?",
+    "options": [
+     "Nada, a empresa descobre sozinha",
+     "Salvar o PDF e informar o número no serviço",
+     "Emitir outra igual"
     ]
    },
    {
-    "kind": "list",
-    "icon": "truck",
-    "title": "Usa veículo próprio?",
-    "items": [
-     "Frete dentro da cidade: nota de serviço",
-     "Entre cidades: em geral, é o CT-e",
-     "Confirme com um contador"
+    "id": "4",
+    "title": "Frete próprio e correções",
+    "photo": "motorista",
+    "scenes": [
+     {
+      "kind": "cover",
+      "title": "Frete e correções",
+      "lines": [
+       "Faz frete com o seu veículo? Errou a nota? Esta aula é para você."
+      ]
+     },
+     {
+      "kind": "list",
+      "icon": "truck",
+      "title": "Frete com o seu veículo",
+      "items": [
+       "Mesma cidade: nota de serviço",
+       "Entre cidades: em geral, CT-e",
+       "Confirme com um contador"
+      ],
+      "lines": [
+       "Dentro da mesma cidade, em geral, é nota de serviço.",
+       "Entre cidades diferentes, em geral, o documento é outro: o CT-e.",
+       "Confirme o seu caso com um contador."
+      ],
+      "photo": "motorista"
+     },
+     {
+      "kind": "list",
+      "icon": "messages-square",
+      "title": "Errou a nota?",
+      "items": [
+       "Cancele ou substitua",
+       "Veja o prazo",
+       "Avise a empresa"
+      ],
+      "lines": [
+       "Errou? O próprio site permite cancelar ou substituir a nota.",
+       "Faça isso logo, porque pode haver prazo.",
+       "E mande a nota nova para a empresa."
+      ]
+     },
+     {
+      "kind": "end",
+      "title": "Falta a prova final",
+      "lines": [
+       "Responda à pergunta desta aula e faça a prova final. O certificado está perto!"
+      ]
+     }
     ],
-    "lines": [
-     "Faz frete com o próprio veículo? Dentro da cidade, é nota de serviço.",
-     "Entre cidades, em geral, o documento é outro: o CT-e.",
-     "A regra muda conforme o caso. Confirme com um contador."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "wallet",
-    "title": "No aplicativo",
-    "items": [
-     "Abra o serviço concluído",
-     "Informe o número da nota",
-     "Sem a nota pedida, o valor espera"
-    ],
-    "lines": [
-     "Depois, abra o serviço no aplicativo.",
-     "Informe o número da nota.",
-     "Se a nota foi pedida e não chegou, o valor fica aguardando."
-    ]
-   },
-   {
-    "kind": "list",
-    "icon": "undo-2",
-    "title": "Errou?",
-    "items": [
-     "Dá para cancelar ou substituir",
-     "Confira CNPJ, valor e data",
-     "Avise a empresa"
-    ],
-    "lines": [
-     "Errou alguma coisa? O próprio site permite cancelar ou substituir a nota.",
-     "Confira de novo o CNPJ, o valor e a data.",
-     "E avise a empresa sobre a nota nova."
-    ]
-   },
-   {
-    "kind": "end",
-    "title": "Agora é com você",
-    "lines": [
-     "Pronto! Responda às perguntas e pegue o seu certificado."
+    "q": "Percebeu um erro na nota já emitida. O que você faz?",
+    "options": [
+     "Deixo como está",
+     "Rasuro o PDF",
+     "Cancelo ou substituo no site e aviso a empresa"
     ]
    }
   ]

@@ -4,7 +4,6 @@ import { ProgressBar } from "@/components/start-steps";
 import { WhatsappLink } from "@/components/whatsapp";
 import { ActionForm } from "@/components/action-form";
 import { CourseVideo } from "@/components/course-video";
-import { course } from "@/lib/courses";
 import { loadStart } from "../start";
 import { finishCourse } from "../treinalog/actions";
 import { loadCourses } from "../treinalog/load";
@@ -13,9 +12,10 @@ export default async function Page() {
   const [{ lessons, done }, courses] = await Promise.all([loadStart(), loadCourses()]), finished = lessons.every((l) => done.has(l.id)), next = lessons.find((l) => !done.has(l.id)), certificate = courses.find((c) => c.course === "integracao");
   return (
     <>
-      <h1>Integração</h1>
-      <p className="mt-2 text-muted">Lições curtas para você começar sem dúvida. As empresas veem quem concluiu.</p>
-      <div className="mt-5 grid items-start gap-5 md:grid-cols-[16rem_1fr]"><CourseVideo course={course("integracao")!} className="mx-auto max-w-[17rem]" />
+      <Link href="/conta/treinalog" className="inline-flex min-h-11 items-center underline underline-offset-4">Biblioteca de cursos</Link>
+      <h1>Boas-vindas e Integração</h1>
+      <p className="mt-2 text-muted">Comece pelo vídeo de boas-vindas e siga as lições. As empresas veem quem concluiu.</p>
+      <div className="mt-5 grid items-start gap-5 md:grid-cols-[16rem_1fr]"><CourseVideo file="integracao-boas-vindas" title="Boas-vindas" className="mx-auto max-w-[17rem]" />
       <div className="bg-white p-5"><p className="mb-3 font-semibold">{finished ? "Integração concluída. Bom trabalho!" : `${lessons.length - lessons.filter((l) => !done.has(l.id)).length} de ${lessons.length} lições`}</p><ProgressBar value={lessons.filter((l) => done.has(l.id)).length} max={lessons.length} label="Lições concluídas" />
         {next && <Link href={`/conta/integracao/${next.id}`} className="btn-main mt-5 max-sm:w-full">{done.size ? "Continuar" : "Começar"}</Link>}
         {finished && (certificate ? <a href={`/conta/treinalog/${certificate.course}/certificado`} className="btn-main mt-5 max-sm:w-full">Baixar certificado</a> : <ActionForm action={finishCourse} button="Pegar meu certificado" tone="btn-main" className="hidden"><input type="hidden" name="course" value="integracao" /></ActionForm>)}</div></div>

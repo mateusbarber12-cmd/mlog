@@ -1,20 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
-import equipe from "@/assets/equipe-galpao.jpg";
+import caminhao from "@/assets/motorista.jpg";
 import { Logo } from "@/components/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="site auth grid min-h-dvh bg-[#0c2a46] max-md:grid-rows-[auto_1fr] md:grid-cols-2 md:bg-white">
-      <div className="relative isolate h-[19rem] overflow-hidden bg-[#0c2a46] md:h-auto">
-        <Image src={equipe} alt="" fill priority sizes="(min-width: 48rem) 50vw, 100vw" className="-z-10 object-cover object-[50%_22%]" />
-        <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0c2a46] from-8% via-[#0c2a46]/60 to-[#0c2a46]/10" />
+      <div className="relative isolate h-[21rem] overflow-hidden bg-[#0c2a46] md:h-auto">
+        <Image src={caminhao} alt="" fill priority sizes="(min-width: 48rem) 50vw, 100vw" className="-z-10 object-cover object-[42%_30%]" />
+        <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0c2a46] from-10% via-[#0c2a46]/35 to-transparent" />
         <Link href="/" className="absolute inset-x-0 bottom-14 flex justify-center px-6 md:bottom-16"><Logo dark className="h-20 md:h-28" /></Link>
       </div>
       <div className="relative -mt-8 flex flex-col rounded-t-[2.25rem] bg-white px-5 pb-10 pt-9 sm:px-12 md:mt-0 md:justify-center md:rounded-none md:py-10">
         <div className="mx-auto w-full max-w-sm">
           {children}
-          <Link href="/" className="mt-6 inline-flex min-h-11 items-center underline">Voltar ao site</Link>
+          <Link href="/" className="mt-3 flex min-h-12 items-center justify-center text-lg text-muted underline underline-offset-4">Voltar ao site</Link>
         </div>
       </div>
     </main>

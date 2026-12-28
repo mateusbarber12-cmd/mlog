@@ -2,7 +2,7 @@ begin;
 set local timezone to 'America/Bahia';
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(141);
+select plan(144);
 grant usage on schema extensions to authenticated;
 set local session_replication_role = replica;
 truncate contract_versions cascade;
@@ -210,6 +210,9 @@ create temp table ref2 (id uuid); grant all on ref2 to authenticated;
 -- Sinistros e infrações
 create function pg_temp.i(x jsonb default '{}') returns jsonb language sql as $$ select '{"kind":"claim","category":"cargo","place":"BR-324, Salvador","injured":false,"description":"Caixas molhadas"}'::jsonb || jsonb_build_object('happened_at', now()) || x $$;
 set local role authenticated; select pg_temp.login(4);
+select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"kind":"other","category":"cargo"}')) $$, 'P0001', 'invalid_category', 'categoria de sinistro não serve para problema na rota');
+select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"category":"absent"}')) $$, 'P0001', 'invalid_category', 'cliente ausente não é sinistro');
+savepoint rota; select lives_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"kind":"other","category":"absent"}')) $$, 'registra problema na rota'); rollback to rota;
 select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"category":"speed"}')) $$, 'P0001', 'invalid_category', 'categoria de multa não serve para sinistro');
 select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"happened_at":"2099-01-01"}')) $$, 'P0001', 'invalid_incident_date', 'data futura não');
 select throws_ok($$ select report_incident(pg_temp.s(1), pg_temp.i('{"injured":null}')) $$, 'P0001', 'missing_injured', 'exige dizer se há feridos');

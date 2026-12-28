@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { vehicleLine, type AvailableVehicle } from "@/lib/available-vehicle";
 import { publishLoads } from "@/lib/service-actions";
 import { ActionForm } from "./action-form";
+import { DressFields } from "./dress-fields";
 import { Input, Select } from "./fields";
 import { closedPrice } from "@/lib/load-terms";
 import type { Modality } from "./publish-fields";
@@ -56,7 +57,8 @@ export function LoadsForm({ companyId, modalities, vehicleTypes, regions, wanted
         <p className="mt-4 text-sm text-muted">Conte o KM da coleta até a última entrega. Carga dedicada quer dizer que o veículo leva só esta carga.</p>
         <p className="mt-2 text-sm text-muted">O valor é fechado, pela carga realizada. {closedPrice} A taxa da MLOG é somada a ele.</p>
       </fieldset>
-      <div><label className="label" htmlFor="notes">Observações para todas as cargas (opcional)</label><textarea id="notes" name="notes" rows={3} maxLength={1000} className="field" aria-describedby="notes-dica" /><p id="notes-dica" className="mt-1 text-sm text-muted">Exemplo: nota na portaria, uso de botina, telefone de quem recebe.</p></div>
+      <DressFields />
+      <div><label className="label" htmlFor="notes">Observações para todas as cargas (opcional)</label><textarea id="notes" name="notes" rows={3} maxLength={1000} className="field" aria-describedby="notes-dica" /><p id="notes-dica" className="mt-1 text-sm text-muted">Exemplo: nota na portaria, telefone de quem recebe.</p></div>
     </ActionForm>
   );
 }

@@ -11,13 +11,21 @@ const weak = (p: string) => p.length < 10 || !/[a-z]/i.test(p) || !/\d/.test(p);
 const weakText = "Use pelo menos 10 caracteres, com letras e números.";
 
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
-  const email = String(form.get("email") ?? "").trim();
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password: String(form.get("password") ?? "") });
+  const typed = String(form.get("email") ?? "").trim(), password = String(form.get("password") ?? "");
+  const supabase = await createClient(), cpf = typed.includes("@") ? "" : typed.replace(/\D/g, "");
+  let email = typed;
+  // Com CPF, o banco confere a senha e só então diz qual é o e-mail da conta.
+  if (cpf) {
+    const { data, error } = await supabase.rpc("cpf_sign_in", { p_cpf: cpf, p_password: password });
+    if (error) return { error: error.message === "too_many_attempts" ? "Muitas tentativas. Aguarde 15 minutos ou entre com o e-mail." : "Não foi possível entrar agora. Tente de novo em instantes.", email: typed };
+    if (!data) return { error: "CPF ou senha incorretos. Se ainda não terminou o cadastro, entre com o e-mail.", email: typed };
+    email = data as string;
+  }
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     if (error.status === 429) return { error: "Muitas tentativas. Aguarde alguns minutos.", email };
     if (error.code === "email_not_confirmed") return { error: "Confirme seu e-mail pelo link que enviamos antes de entrar.", email, unconfirmed: true };
-    if (error.code === "invalid_credentials" || error.code === "validation_failed") return { error: "E-mail ou senha incorretos.", email };
+    if (error.code === "invalid_credentials" || error.code === "validation_failed") return { error: "CPF, e-mail ou senha incorretos.", email };
     return { error: "Não foi possível entrar agora. Tente de novo em instantes.", email };
   }
   redirect("/admin");

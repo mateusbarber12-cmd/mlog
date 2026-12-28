@@ -5,14 +5,18 @@ export const closedPrice = "Combustível, ajudante e descarga são por conta do 
 export const fuelOptions = { driver: "Motorista, já incluído no valor", company: "Empresa paga à parte" } as const;
 export const tollOptions = { none: "Não há pedágio no trajeto", company: "Empresa paga à parte" } as const;
 export const unloadingOptions = { recipient: "Cliente que recebe", company: "Ajudante da empresa", driver: "Motorista" } as const;
-export type LoadTerms = { distance_km: number | null; dedicated: boolean; appointment: string | null; fuel: keyof typeof fuelOptions | null; toll: keyof typeof tollOptions | null; unloading: keyof typeof unloadingOptions | null };
+/** Vestimenta e equipamentos. As chaves são as mesmas conferidas no banco. */
+export const dressOptions = { trousers: "Calça comprida", closed_shoes: "Sapato fechado", boots: "Botina de segurança", vest: "Colete refletivo", helmet: "Capacete", gloves: "Luvas" } as const;
+export type LoadTerms = { dress: (keyof typeof dressOptions)[] | null; dress_note: string | null; distance_km: number | null; dedicated: boolean; appointment: string | null; fuel: keyof typeof fuelOptions | null; toll: keyof typeof tollOptions | null; unloading: keyof typeof unloadingOptions | null };
 
 type Priced = LoadTerms & { unit: string; unit_price_cents: number; value_cents: number };
 /** Linhas para a oferta, o convite e o detalhe. Vazio nas cargas publicadas antes deste recurso. */
 export function termRows(s: Priced): [string, string][] {
-  if (!s.distance_km) return [];
+  const dress = Object.entries(dressOptions).filter(([k]) => s.dress?.includes(k as keyof typeof dressOptions)).map(([, v]) => v).join(", ");
+  const wear: [string, string][] = dress || s.dress_note ? [["Vestimenta exigida", [dress, s.dress_note].filter(Boolean).join("\n")]] : [];
+  if (!s.distance_km) return wear;
   const daily = s.unit === "per_day", km = `${s.distance_km.toLocaleString("pt-BR")} km${daily ? " por dia" : ""}, cerca de ${money(Math.round((daily ? s.unit_price_cents : s.value_cents) / s.distance_km))} por km`;
-  return [["Distância estimada", km], ...(s.dedicated ? [["Carga dedicada", "Veículo só para esta carga"]] as [string, string][] : []), ["Agendamento", s.appointment ?? "Sem hora marcada"],
+  return [...wear, ["Distância estimada", km], ...(s.dedicated ? [["Carga dedicada", "Veículo só para esta carga"]] as [string, string][] : []), ["Agendamento", s.appointment ?? "Sem hora marcada"],
     // Só cargas antigas têm a resposta do pedágio; nelas vale o que foi mostrado na publicação.
     ...(s.toll ? [["Combustível", fuelOptions[s.fuel!]], ["Pedágio", tollOptions[s.toll]], ["Descarga", unloadingOptions[s.unloading!]]] as [string, string][] : [["Valor fechado", closedPrice]] as [string, string][])];
 }

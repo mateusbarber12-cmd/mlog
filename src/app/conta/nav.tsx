@@ -1,26 +1,26 @@
 "use client";
-import { AlertTriangle, Bell, Briefcase, Building2, ChartColumn, CircleDollarSign, ClipboardList, Eye, EyeOff, FileSignature, House, Search, Truck, UserPlus, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Bell, Briefcase, Building2, ChartColumn, CircleDollarSign, ClipboardList, Eye, EyeOff, FileSignature, GraduationCap, House, Search, Truck, UserPlus, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 type Item = [string, string, LucideIcon];
-const professionalItems: Item[] = [["/conta/inicio", "Início", House], ["/conta/ofertas", "Ofertas", Search], ["/conta/servicos", "Serviços", Briefcase], ["/conta/extrato", "Ganhos", Wallet], ["/conta", "Perfil", UserRound]];
+const professionalItems: Item[] = [["/conta/inicio", "Início", House], ["/conta/ofertas", "Ofertas", Search], ["/conta/servicos", "Serviços", Briefcase], ["/conta/treinalog", "TreinaLog", GraduationCap], ["/conta/extrato", "Ganhos", Wallet], ["/conta", "Perfil", UserRound]];
 /** Os cinco marcados aparecem no menu do celular. O resto fica na tela inicial. */
 const companyItems: [...Item, boolean][] = [["/conta/inicio", "Início", House, true], ["/conta/servicos/novo", "Contratar", UserPlus, true], ["/conta/veiculos", "Veículos", Truck, false], ["/conta/servicos", "Serviços", ClipboardList, true], ["/conta/ocorrencias", "Ocorrências", AlertTriangle, false], ["/conta/extrato", "Carteira", CircleDollarSign, true], ["/conta/contrato", "Contrato", FileSignature, false], ["/conta/relatorios", "Relatórios", ChartColumn, false], ["/conta", "Empresa", Building2, true], ["/conta/perfil", "Meu perfil", UserRound, false]];
 const isCurrent = (path: string, href: string) => (href === "/conta" || href === "/conta/servicos/novo" ? path === href : path.startsWith(href) && !(href === "/conta/servicos" && path === "/conta/servicos/novo"));
 
 /** No celular fica fixo embaixo, como em um aplicativo. No computador, vira uma linha no topo. */
 export function AccountNav() {
-  const path = usePathname(), at = professionalItems.findIndex(([href]) => isCurrent(path, href));
+  const path = usePathname(), at = professionalItems.findIndex(([href]) => isCurrent(path, href) || (href === "/conta/treinalog" && path.startsWith("/conta/integracao")));
   return (
     <nav aria-label="Minha conta" style={{ viewTransitionName: "app-nav" }} className="fixed inset-x-0 bottom-0 z-20 border-t border-[#e6e6e6] bg-white pb-[env(safe-area-inset-bottom)] md:static md:border-b md:border-t-0 md:pb-3">
       <ul className="mx-auto flex max-w-5xl md:gap-1 md:px-4">
         {professionalItems.map(([href, label, Icon], i) => (
-          <li key={href} className="flex-1 md:flex-none">
+          <li key={href} className="min-w-0 flex-1 md:flex-none">
             <Link href={href} transitionTypes={at < 0 || i === at ? undefined : [i > at ? "nav-forward" : "nav-back"]} aria-current={i === at ? "page" : undefined}
-              className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted transition-transform active:scale-90 aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark motion-reduce:transform-none md:min-h-11 md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-base md:aria-[current=page]:bg-peach">
-              <span className="rounded-full px-4 py-1 group-aria-[current=page]:bg-peach md:p-0"><Icon aria-hidden className="size-5.5 md:size-5" strokeWidth={1.8} /></span>{label}
+              className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.7rem] text-muted transition-transform active:scale-90 aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark motion-reduce:transform-none md:min-h-11 md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-base md:aria-[current=page]:bg-peach">
+              <span className="rounded-full px-3 py-1 group-aria-[current=page]:bg-peach md:p-0"><Icon aria-hidden className="size-5.5 md:size-5" strokeWidth={1.8} /></span>{label}
             </Link>
           </li>
         ))}

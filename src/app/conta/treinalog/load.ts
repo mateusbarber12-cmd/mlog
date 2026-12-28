@@ -8,3 +8,10 @@ export async function loadCourses() {
   if (error) throw error;
   return data as { course: string; code: string; completed_at: string }[];
 }
+/** Aulas concluídas, no formato "curso-número". */
+export async function loadLessons() {
+  const { professionalId } = await requireMember("professional"), db = await createClient();
+  const { data, error } = await db.from("course_lessons").select("course, lesson").eq("professional_id", professionalId!);
+  if (error) throw error;
+  return new Set((data as { course: string; lesson: number }[]).map((r) => `${r.course}-${r.lesson}`));
+}

@@ -1,5 +1,4 @@
-import { TreinaLogCard } from "@/components/treinalog-card";
-import { CalendarCheck, Camera, ChevronRight, FileSignature, FileText, GraduationCap, IdCard, MapPin, Truck, Wallet, type LucideIcon } from "lucide-react";
+import { CalendarCheck, Camera, ChevronRight, FileSignature, FileText, GraduationCap, IdCard, MapPin, TriangleAlert, Truck, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CompanyHome } from "@/components/company-home";
@@ -41,7 +40,6 @@ export default async function Page() {
         <section className="mt-5 rounded-3xl bg-[#0c2a46] p-6 text-white"><h2>Já posso me candidatar?</h2><p className="mt-2">{start.status === "suspended" ? "Seu cadastro está suspenso. Fale com a Mlog para regularizar." : start.status === "rejected" ? "Ainda não. Corrija os dados do cadastro e envie de novo." : pending.length ? "Ainda não. Complete os passos abaixo para a Mlog aprovar seu cadastro." : "Falta pouco. Está tudo enviado, e a Mlog dará a aprovação final."}</p></section>
         {stopped ? <p className="mt-5"><Link href="/conta/cadastro" className="btn-main">Ver meu cadastro</Link></p>
           : <StartSteps title="Seus primeiros passos" intro="As ofertas abrem quando o cadastro for aprovado." steps={[...registrationSteps(pending, start.kinds), ...steps]} />}
-        <TreinaLogCard />
         <Help />
       </>
     );
@@ -71,7 +69,6 @@ export default async function Page() {
       </Deck></div>
       <StartSteps title="Seus primeiros passos" intro="Conclua para ganhar a confiança das empresas." steps={steps} />
       {invites.map((s) => <Link key={s.id} href={`/conta/servicos/${s.id}`} className="mt-4 block rounded-3xl bg-brand p-6"><span className="block text-xl font-semibold">Você foi escolhido</span><span className="mt-1 block">{s.modality}: {route(s)}, {dateTime(s.starts_at)}</span><span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-medium">Responder convite</span></Link>)}
-      <TreinaLogCard />
       <h2 className="mt-9 text-2xl">{mine.length > 1 ? "Seus serviços" : "Seu próximo serviço"}</h2>
       {mine.length === 0 && <p className="mt-3 bg-white p-6 text-muted">Nada marcado ainda. Candidate-se a uma oferta para começar.</p>}
       <ul className="mt-3 grid gap-3">
@@ -79,6 +76,7 @@ export default async function Page() {
           <li key={s.id}><Link href={`/conta/servicos/${s.id}`} className="block bg-white p-5"><StatusBadge status={s.status} unit={s.unit} late={s.late} /><span className="mt-2 block text-lg font-semibold">{route(s)}</span><span className="block text-muted">{s.modality}, {dateTime(s.starts_at)}</span><span className="mt-2 flex items-center justify-between font-semibold tabular-nums">{money(s.value_cents)}<ChevronRight aria-hidden className="size-5 text-brand-dark" /></span></Link></li>
         ))}
       </ul>
+      {mine.some((s) => ["awaiting_pickup", "in_progress", "delivered"].includes(s.status)) && <Link href="/conta/ocorrencias/nova" className="mt-3 flex items-center gap-4 rounded-3xl bg-[#0c2a46] p-5 text-white"><TriangleAlert aria-hidden className="size-9 shrink-0 text-brand" strokeWidth={1.7} /><span className="min-w-0 flex-1"><span className="block text-lg font-semibold">Problema na rota?</span><span className="block text-[#dbe4ec]">Registre a ocorrência com foto. A empresa é avisada.</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>}
       <div className="mt-9 flex items-center justify-between gap-3"><h2 className="text-2xl">Para você</h2>{list.length > 0 && <Link href="/conta/ofertas" className="flex min-h-11 items-center font-medium text-brand-dark underline underline-offset-4">Ver todas ({list.length})</Link>}</div>
       {list.length === 0 && <p className="mt-3 bg-white p-6 text-muted">Nenhuma novidade nas suas cidades agora. <Link href="/conta/cadastro" className="underline">Atender mais cidades</Link></p>}
       {list.length > 0 && <div className="mt-3"><Deck label="Ofertas para você" unit="Oferta" desktop="md:grid md:grid-cols-2">{list.slice(0, 6).map((s) => <li key={s.id}><Link href={`/conta/ofertas#oferta-${s.code}`} className="block h-full bg-white p-5"><OfferSummary service={s} /></Link></li>)}</Deck></div>}
