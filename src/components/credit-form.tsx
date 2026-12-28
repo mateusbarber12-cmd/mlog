@@ -7,8 +7,8 @@ import { toCents, type FormState } from "@/lib/parse";
 import { Input } from "./fields";
 import { Modal } from "./modal";
 
-/** Pedido de crédito com resumo. Não gera cobrança: a equipe responde com os dados de pagamento. */
-export function AddCredit({ min, max, initial, start, test }: { test?: boolean; min: string; max: string; initial: string; start?: boolean }) {
+/** Pedido de crédito com resumo. Com o Asaas ligado (`pix`), a cobrança aparece na hora; sem ele, a equipe responde com os dados. */
+export function AddCredit({ min, max, initial, start, test, pix }: { test?: boolean; pix?: boolean; min: string; max: string; initial: string; start?: boolean }) {
   const [open, setOpen] = useState(false), [amount, setAmount] = useState(""), [due, setDue] = useState(initial);
   const [state, run, pending] = useActionState(async (s: FormState, f: FormData) => {
     const r = await requestCredit(s, f);
@@ -16,7 +16,7 @@ export function AddCredit({ min, max, initial, start, test }: { test?: boolean; 
     return r;
   }, {});
   useEffect(() => { if (!start) return; const t = setTimeout(() => setOpen(true)); return () => clearTimeout(t); }, [start]);
-  const cents = toCents(amount) ?? 0, rows = [["Valor do depósito", money(cents)], ["Forma de pagamento", "Pix ou transferência"], ["Data prevista", due ? day(due) : "Escolha a data"]];
+  const cents = toCents(amount) ?? 0, rows = [["Valor do depósito", money(cents)], ["Forma de pagamento", pix ? "Pix" : "Pix ou transferência"], ["Data prevista", due ? day(due) : "Escolha a data"]];
   return (
     <>
       <button type="button" className="btn-main" onClick={() => setOpen(true)}><Plus aria-hidden className="size-5" />Adicionar saldo</button>
@@ -31,12 +31,12 @@ export function AddCredit({ min, max, initial, start, test }: { test?: boolean; 
             <h3>Resumo do pedido</h3>
             <dl className="mt-3">{rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2"><dt className="text-muted">{k}</dt><dd className="text-right">{v}</dd></div>)}
               <div className="mt-2 flex justify-between gap-4 border-t border-[#c9d5e0] pt-4 text-lg font-semibold"><dt>Total em saldo</dt><dd>{money(cents)}</dd></div></dl>
-            <p className="mt-4 text-sm text-muted">{test ? "Conta de teste: o depósito é simulado, sem dinheiro real." : "Os dados de pagamento aparecem nesta página. O saldo entra depois que o parceiro financeiro confirma o depósito."}</p>
+            <p className="mt-4 text-sm text-muted">{test ? "Conta de teste: o depósito é simulado, sem dinheiro real." : pix ? "O QR Code e o Pix copia e cola aparecem em seguida. O saldo entra sozinho depois do pagamento." : "Os dados de pagamento aparecem nesta página. O saldo entra depois que o parceiro financeiro confirma o depósito."}</p>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-3 md:col-span-2">
             {!pending && state.error && <p role="alert" className="mr-auto font-medium text-red-800">{state.error}</p>}
             <button type="button" className="min-h-12 px-4 font-medium text-brand-dark" onClick={() => setOpen(false)}>Cancelar</button>
-            <button className="btn-main disabled:opacity-60" disabled={pending}>{pending ? "Aguarde…" : test ? "Criar depósito de teste" : "Pedir dados de pagamento"}</button>
+            <button className="btn-main disabled:opacity-60" disabled={pending}>{pending ? "Aguarde…" : test ? "Criar depósito de teste" : pix ? "Gerar Pix" : "Pedir dados de pagamento"}</button>
           </div>
         </form>
       </Modal>

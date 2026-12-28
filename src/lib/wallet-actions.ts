@@ -8,7 +8,7 @@ import { dbError } from "./db-errors";
 import { cnpj } from "./format";
 import { firstError, moneyField, toCents, type FormState } from "./parse";
 import { syncPartner, webhookToken } from "./partner";
-import { asaasReady, balanceCents, ensureWebhook, payTestCharge, PROVIDER } from "./partner/asaas";
+import { balanceCents, ensureWebhook, LIVE, payTestCharge, ready, TEST, type Provider } from "./partner/asaas";
 import { createClient } from "./supabase/server";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -41,7 +41,7 @@ export async function simulate(_: FormState, f: FormData): Promise<FormState> {
 /** Paga a cobrança de teste no Asaas, sem dinheiro. A linha só é encontrada se for da própria empresa (RLS). */
 export async function payTestPix(_: FormState, f: FormData): Promise<FormState> {
   if (!(await getAccount())) redirect("/login");
-  const { data: op } = await (await createClient()).from("partner_operations").select("partner_ref").eq("id", text(f, "id")).eq("provider", PROVIDER).eq("kind", "deposit").eq("status", "processing").maybeSingle();
+  const { data: op } = await (await createClient()).from("partner_operations").select("partner_ref").eq("id", text(f, "id")).eq("provider", TEST).eq("kind", "deposit").eq("status", "processing").maybeSingle();
   if (!op?.partner_ref) return { error: "Este Pix já mudou. Atualize a página." };
   try { await payTestCharge(op.partner_ref); await syncPartner(); } catch (e) { console.error("pix de teste", (e as Error).message); return { error: "O Asaas não confirmou agora. Aguarde um minuto e atualize a página." }; }
   revalidatePath("/conta", "layout"); revalidatePath("/admin", "layout");
@@ -67,15 +67,43 @@ export async function revealCompanyAccount(_: FormState, f: FormData): Promise<F
 export async function retryOperation(_: FormState, f: FormData) { await requireStaff("admin", "finance"); return run("retry_operation", { p_operation: text(f, "id") }, "Nova tentativa registrada."); }
 export async function reviewEvent(_: FormState, f: FormData) { await requireStaff("admin", "finance"); return run("review_partner_event", { p_event: text(f, "id"), p_accept: f.get("accept") === "true", p_note: text(f, "note") }, "Aviso resolvido."); }
 export async function savePartner(_: FormState, f: FormData) { await requireStaff("admin"); return run("set_payment_settings", { p_partner: text(f, "partner"), p_manual: f.get("manual") === "on" }, "Configuração salva."); }
-/** Confere a chave, liga os avisos do Asaas para este site e só então passa as contas de teste para ele. */
+/** Confere a chave e liga os avisos do Asaas para este site. Devolve o motivo quando não dá. */
+async function connect(p: Provider): Promise<string | null> {
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!ready(p) || !site?.startsWith("https://")) return `A chave ${p === LIVE ? "da conta real" : "de teste"} do Asaas não está configurada no site.`;
+  try { await balanceCents(p); await ensureWebhook(p, `${site.replace(/\/$/, "")}/api/parceiro/webhook${p === LIVE ? "?ambiente=real" : ""}`, webhookToken(p)); return null; } catch (e) { return `O Asaas não aceitou a ligação: ${(e as Error).message}.`; }
+}
 export async function setTestPartner(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");
-  const on = f.get("on") === "true", site = process.env.NEXT_PUBLIC_SITE_URL;
-  if (on) {
-    if (!asaasReady() || !site?.startsWith("https://")) return { error: "A chave de teste do Asaas não está configurada no site." };
-    try { await balanceCents(); await ensureWebhook(`${site.replace(/\/$/, "")}/api/parceiro/webhook`, webhookToken()); } catch (e) { return { error: `O Asaas não aceitou a ligação: ${(e as Error).message}.` }; }
-  }
-  return run("set_test_partner", { p_on: on }, on ? "Asaas de teste ligado." : "Asaas de teste desligado.");
+  const on = f.get("on") === "true", why = on ? await connect(TEST) : null;
+  return why ? { error: why } : run("set_test_partner", { p_on: on }, on ? "Asaas de teste ligado." : "Asaas de teste desligado.");
+}
+export async function activateLive(_: FormState, f: FormData): Promise<FormState> {
+  await requireStaff("admin");
+  const marks = ["partner_ok", "lawyer_ok", "accountant_ok"].map((k) => f.get(k) === "on");
+  if (marks.includes(false)) return { error: "Marque as três confirmações." };
+  const why = await connect(LIVE);
+  return why ? { error: why } : run("activate_live_partner", { p_partner_ok: marks[0], p_lawyer_ok: marks[1], p_accountant_ok: marks[2] }, "Dinheiro real ligado.");
+}
+export async function saveLiveLimits(_: FormState, f: FormData): Promise<FormState> {
+  await requireStaff("admin");
+  const max = toCents(text(f, "max"));
+  return max === null ? { error: "Informe um valor válido." } : run("set_live_limits", { p_paused: f.get("paused") === "on", p_max_cents: max, p_carrier: f.get("carrier") === "on" }, "Limites salvos.");
+}
+/** Compara o saldo do Asaas com o histórico da plataforma, sem digitar nada. */
+export async function checkWithPartner(_: FormState, f: FormData): Promise<FormState> {
+  await requireStaff("admin", "finance");
+  const test = f.get("simulated") === "true";
+  let cents: number;
+  try { cents = await balanceCents(test ? TEST : LIVE); } catch (e) { return { error: `Não consegui ler o saldo: ${(e as Error).message}.` }; }
+  return run("record_balance_check", { p_simulated: test, p_partner_cents: cents, p_note: "Lido direto no Asaas" }, (d) => (d ? "Saldo lido. Há diferença: veja abaixo." : "Saldo lido: os valores batem."));
+}
+/** A empresa pagou e quer ver o saldo agora, sem esperar a rotina de um minuto. */
+export async function refreshPix(): Promise<FormState> {
+  if (!(await getAccount())) redirect("/login");
+  try { await syncPartner(); } catch (e) { console.error("parceiro", (e as Error).message); return { error: "Não consegui conferir agora. Tente em um minuto." }; }
+  revalidatePath("/conta", "layout");
+  return { ok: "Conferido. Se o Pix já caiu, o saldo aparece acima." };
 }
 export async function setTestAccount(_: FormState, f: FormData) { await requireStaff("admin"); return run("set_test_account", { p_company: optional(f, "company"), p_professional: optional(f, "professional"), p_test: f.get("test") === "true" }, "Conta atualizada."); }
 export async function checkBalance(_: FormState, f: FormData): Promise<FormState> {

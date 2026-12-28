@@ -90,11 +90,23 @@ Configuração: `ASAAS_API_KEY` e `PARTNER_WEBHOOK_KEY` na Vercel; `partner_webh
 O Asaas desconta a tarifa do Pix do saldo. Por isso, a conferência de saldo mostra essa diferença.
 A transferência pode ficar aguardando autorização no painel do Asaas, conforme a configuração de segurança da conta.
 
-## Para operar com dinheiro real
+## Asaas, dinheiro real
 
-1. Aprovação do Asaas para o modelo, do advogado e do contador.
-2. Aceitar a chave de produção, enviar o CNPJ da empresa e a chave Pix verdadeira do profissional, e tratar a escolha da conta pelo TAC.
-3. Testar com um valor pequeno e só então preencher `payment_settings.provider`, por migração.
+Pronto e **desligado**. A chave fica em `ASAAS_LIVE_KEY`, na Vercel. Cada ambiente só aceita a própria chave.
+
+1. Asaas, advogado e contador confirmam o modelo.
+2. Publicar os contratos da empresa e do profissional.
+3. Guardar a chave de produção na Vercel e publicar o site de novo.
+4. **Financeiro, Parceiro, Contas reais, Ligar dinheiro real.** O site testa a chave e cria o aviso automático (`/api/parceiro/webhook?ambiente=real`).
+5. Fazer um depósito e um pagamento pequenos. O limite começa em R$ 50,00 por depósito.
+6. Conferir em **Ler saldo no Asaas** e só então aumentar o limite.
+
+- A cobrança sai no nome e CNPJ da empresa. O pagamento vai para a chave Pix ativa do profissional, e o reembolso para a conta aprovada da empresa. Abrir a chave fica na auditoria.
+- **Pausar** para depósitos novos e envios. O que já saiu continua sendo conferido.
+- Carga com veículo do agregado fica fechada até ser liberada na mesma tela, com contrato próprio publicado.
+- Pedido cancelado apaga o Pix. Se foi pago mesmo assim, vai para Divergências.
+- As tarifas do Asaas saem do saldo da Mlog. Para devolver tudo a um cliente, a conta precisa ter essa folga.
+- Pix devolvido pelo banco do profissional depois de concluído não é detectado sozinho: conferir pelo saldo.
 
 Antes da integração existe o **registro manual**, desligado. Ele serve para a equipe registrar o que um parceiro já contratado confirmou. Não use com conta comum da Mlog.
 

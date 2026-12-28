@@ -28,7 +28,11 @@ export async function requestCredit(_: FormState, f: FormData): Promise<FormStat
   if (r?.ok) await syncPartner().catch((e) => console.error("parceiro", (e as Error).message));
   return r;
 }
-export async function cancelCredit(_: FormState, f: FormData) { return run("cancel_credit_request", { p_id: text(f, "id"), p_reason: text(f, "reason") || null }, ""); }
+export async function cancelCredit(_: FormState, f: FormData) {
+  const r = await run("cancel_credit_request", { p_id: text(f, "id"), p_reason: text(f, "reason") || null }, "");
+  if (!r?.error) await syncPartner().catch((e) => console.error("parceiro", (e as Error).message)); // apaga o Pix no parceiro
+  return r;
+}
 export async function sendInstructions(_: FormState, f: FormData) {
   await requireStaff("admin", "finance");
   return run("send_payment_instructions", { p_id: text(f, "id"), p_text: text(f, "text") }, "Dados enviados para a empresa.");

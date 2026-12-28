@@ -1,21 +1,29 @@
 import "server-only";
 
-/** Cliente do Asaas. Hoje só aceita chave do ambiente de TESTE ($aact_hmlg_): chave de produção é recusada de propósito. */
-export const PROVIDER = "asaas-teste";
-const BASE = "https://api-sandbox.asaas.com/v3/";
+/**
+ * Cliente do Asaas, com dois ambientes que não se misturam. Cada um só aceita a própria chave:
+ * teste ($aact_hmlg_, sem dinheiro) e real ($aact_prod_). O banco diz qual operação vai para qual.
+ */
+export type Provider = "asaas-teste" | "asaas";
+export const TEST: Provider = "asaas-teste", LIVE: Provider = "asaas";
+const ENVS = {
+  "asaas-teste": { base: "https://api-sandbox.asaas.com/v3/", prefix: "$aact_hmlg_", key: () => process.env.ASAAS_API_KEY },
+  asaas: { base: "https://api.asaas.com/v3/", prefix: "$aact_prod_", key: () => process.env.ASAAS_LIVE_KEY },
+};
 /** Empresa e chave Pix fictícias. Nenhum dado de cadastro da Mlog vai para o ambiente de teste. */
-const TEST_CUSTOMER = { name: "Empresa de teste Mlog", cpfCnpj: "11222333000181" };
+const TEST_CUSTOMER = { name: "Empresa de teste Mlog", cnpj: "11222333000181" };
 const TEST_PIX = { pixAddressKey: "cliente-a00001@pix.bcb.gov.br", pixAddressKeyType: "EMAIL" };
+const PIX_TYPES: Record<string, string> = { cpf: "CPF", cnpj: "CNPJ", email: "EMAIL", phone: "PHONE", random: "EVP" };
 
-export const asaasReady = () => !!process.env.ASAAS_API_KEY?.startsWith("$aact_hmlg_") && !!process.env.PARTNER_WEBHOOK_KEY;
+export const ready = (p: Provider) => !!ENVS[p].key()?.startsWith(ENVS[p].prefix) && !!process.env.PARTNER_WEBHOOK_KEY;
 /** `refused`: o Asaas analisou e recusou. Nos outros erros não se sabe se o pedido chegou. */
 export class AsaasError extends Error { constructor(message: string, public refused: boolean) { super(message); } }
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
-  if (!asaasReady()) throw new AsaasError("Asaas não configurado", false);
+async function call<T>(p: Provider, method: string, path: string, body?: unknown): Promise<T> {
+  if (!ready(p)) throw new AsaasError("Asaas não configurado", false);
   let r: Response;
   try {
-    r = await fetch(BASE + path, { method, headers: { access_token: process.env.ASAAS_API_KEY!, "User-Agent": "Mlog", "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    r = await fetch(ENVS[p].base + path, { method, headers: { access_token: ENVS[p].key()!, "User-Agent": "Mlog", "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: AbortSignal.timeout(10_000) });
   } catch { throw new AsaasError("O Asaas não respondeu", false); }
   const data = await r.json().catch(() => null);
   if (!r.ok) throw new AsaasError(String(data?.errors?.[0]?.description ?? `Erro ${r.status}`).slice(0, 300), [400, 403, 404, 422].includes(r.status));
@@ -23,35 +31,43 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 type Payment = { id: string; status: string; value: number; deleted: boolean; externalReference: string | null };
-type Transfer = { id: string; status: string; value: number; failReason: string | null; authorized: boolean; externalReference: string | null };
+type Transfer = { id: string; status: string; value: number; failReason: string | null; externalReference: string | null };
 type List<T> = { data: T[] };
 export type Outcome = { event_id: string; operation_id: string; outcome: "succeeded" | "failed" | "returned"; amount_cents: number; external_id: string; detail: string | null };
+export type Payer = { name: string; cnpj: string };
+export type PixKey = { type: string | null; key: string | null };
 
 const reference = (id: string, attempt: number) => `${id}:${attempt}`;
 const operationOf = (ref: string | null) => /^([0-9a-f-]{36}):\d+$/.exec(ref ?? "")?.[1] ?? null;
 const reais = (cents: number) => cents / 100;
 
-export async function createCharge(id: string, attempt: number, cents: number, dueOn: string, retry: boolean) {
-  const ref = reference(id, attempt);
-  let p = retry ? (await call<List<Payment>>("GET", `payments?externalReference=${ref}&limit=1`)).data[0] : undefined;
-  if (!p) {
-    const found = (await call<List<{ id: string }>>("GET", `customers?cpfCnpj=${TEST_CUSTOMER.cpfCnpj}&limit=1`)).data[0];
-    const customer = found ?? await call<{ id: string }>("POST", "customers", { ...TEST_CUSTOMER, notificationDisabled: true });
-    p = await call<Payment>("POST", "payments", { customer: customer.id, billingType: "PIX", value: reais(cents), dueDate: dueOn, description: "Saldo Mlog", externalReference: ref });
+export async function createCharge(p: Provider, o: { id: string; attempt: number; cents: number; dueOn: string; retry: boolean; payer: Payer | null }) {
+  const ref = reference(o.id, o.attempt), who = p === LIVE ? o.payer : TEST_CUSTOMER;
+  if (!who?.cnpj) throw new AsaasError("Falta o CNPJ da empresa", true);
+  let c = o.retry ? (await call<List<Payment>>(p, "GET", `payments?externalReference=${ref}&limit=1`)).data[0] : undefined;
+  if (!c) {
+    const found = (await call<List<{ id: string }>>(p, "GET", `customers?cpfCnpj=${encodeURIComponent(who.cnpj)}&limit=1`)).data[0];
+    const customer = found ?? await call<{ id: string }>(p, "POST", "customers", { name: who.name, cpfCnpj: who.cnpj, notificationDisabled: true });
+    c = await call<Payment>(p, "POST", "payments", { customer: customer.id, billingType: "PIX", value: reais(o.cents), dueDate: o.dueOn, description: "Saldo Mlog", externalReference: ref });
   }
-  return { ref: p.id, pix_code: (await call<{ payload: string }>("GET", `payments/${p.id}/pixQrCode`)).payload };
+  // A cobrança já existe: se só o QR Code falhar, não é recusa. A próxima tentativa encontra a mesma cobrança.
+  try { return { ref: c.id, pix_code: (await call<{ payload: string }>(p, "GET", `payments/${c.id}/pixQrCode`)).payload }; } catch (e) { throw new AsaasError((e as Error).message, false); }
 }
-export async function createTransfer(id: string, attempt: number, cents: number, description: string, retry: boolean) {
-  const ref = reference(id, attempt);
+export async function createTransfer(p: Provider, o: { id: string; attempt: number; cents: number; description: string; retry: boolean; pix: PixKey | null }) {
+  const ref = reference(o.id, o.attempt), type = PIX_TYPES[o.pix?.type ?? ""];
+  if (p === LIVE && (!type || !o.pix?.key)) throw new AsaasError("Falta a chave Pix de quem vai receber", true);
   // Sem isso, uma resposta perdida poderia virar pagamento em dobro.
-  const sent = retry ? (await call<List<Transfer>>("GET", "transfers?limit=100")).data.find((t) => t.externalReference === ref) : undefined;
-  return { ref: (sent ?? await call<Transfer>("POST", "transfers", { value: reais(cents), ...TEST_PIX, operationType: "PIX", description, externalReference: ref })).id };
+  const sent = o.retry ? (await call<List<Transfer>>(p, "GET", "transfers?limit=100")).data.find((t) => t.externalReference === ref) : undefined;
+  const to = p === LIVE ? { pixAddressKey: o.pix!.key, pixAddressKeyType: type } : TEST_PIX;
+  return { ref: (sent ?? await call<Transfer>(p, "POST", "transfers", { value: reais(o.cents), ...to, operationType: "PIX", description: o.description, externalReference: ref })).id };
 }
+/** Apaga a cobrança de um pedido cancelado. Se já foi paga, o Asaas recusa e o pagamento segue para conferência. */
+export const deleteCharge = (p: Provider, id: string) => call(p, "DELETE", `payments/${id}`);
 
 /** Situação atual no Asaas. Devolve null enquanto não há resultado final. */
-export async function outcomeOf(kind: "payment" | "transfer", id: string): Promise<Outcome | null> {
+export async function outcomeOf(p: Provider, kind: "payment" | "transfer", id: string): Promise<Outcome | null> {
   if (!/^[\w-]{5,80}$/.test(id)) return null;
-  const x = await call<Payment & Transfer>("GET", `${kind}s/${id}`), operation = operationOf(x.externalReference);
+  const x = await call<Payment & Transfer>(p, "GET", `${kind}s/${id}`), operation = operationOf(x.externalReference);
   if (!operation) return null;
   const outcome = kind === "payment" ? (x.deleted ? "failed" : x.status === "RECEIVED" ? "succeeded" : x.status === "REFUNDED" ? "returned" : null)
     : x.status === "DONE" ? "succeeded" : x.status === "FAILED" || x.status === "CANCELLED" ? "failed" : null;
@@ -60,14 +76,15 @@ export async function outcomeOf(kind: "payment" | "transfer", id: string): Promi
   return { event_id: `${x.id}:${outcome}`, operation_id: operation, outcome, amount_cents: Math.round(x.value * 100), external_id: x.id, detail: outcome === "failed" ? (x.failReason ?? "O Asaas não concluiu a operação.") : null };
 }
 
-export const payTestCharge = (id: string) => call("POST", `sandbox/payment/${id}/confirm`);
-export const balanceCents = async () => Math.round((await call<{ balance: number }>("GET", "finance/balance")).balance * 100);
+/** Só existe no ambiente de teste. */
+export const payTestCharge = (id: string) => call(TEST, "POST", `sandbox/payment/${id}/confirm`);
+export const balanceCents = async (p: Provider) => Math.round((await call<{ balance: number }>(p, "GET", "finance/balance")).balance * 100);
 
 const EVENTS = ["PAYMENT_RECEIVED", "PAYMENT_DELETED", "PAYMENT_REFUNDED", "TRANSFER_DONE", "TRANSFER_FAILED", "TRANSFER_CANCELLED"];
 /** Liga os avisos automáticos do Asaas para este site, se ainda não estiverem ligados. */
-export async function ensureWebhook(url: string, authToken: string) {
-  const list = (await call<List<{ id: string; url: string; enabled: boolean; interrupted: boolean }>>("GET", "webhooks?limit=100")).data, found = list.find((w) => w.url === url);
+export async function ensureWebhook(p: Provider, url: string, authToken: string) {
+  const list = (await call<List<{ id: string; url: string; enabled: boolean; interrupted: boolean }>>(p, "GET", "webhooks?limit=100")).data, found = list.find((w) => w.url === url);
   const settings = { name: "Mlog", url, email: "avisos@mlogsolucoes.com.br", enabled: true, interrupted: false, authToken, events: EVENTS };
-  if (!found) await call("POST", "webhooks", { ...settings, apiVersion: 3, sendType: "NON_SEQUENTIALLY" });
-  else if (!found.enabled || found.interrupted) await call("PUT", `webhooks/${found.id}`, settings);
+  if (!found) await call(p, "POST", "webhooks", { ...settings, apiVersion: 3, sendType: "NON_SEQUENTIALLY" });
+  else if (!found.enabled || found.interrupted) await call(p, "PUT", `webhooks/${found.id}`, settings);
 }

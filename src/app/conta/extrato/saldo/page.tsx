@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
   const rows = list.data as (CreditRequest & { partner_operations: Operation | null })[], now = today();
   return (
     <>
-      <WalletHead w={w} action={company.data!.status === "approved" && w.mode !== "blocked" ? <AddCredit min={now} max={plus(now, 30)} initial={plus(now, 1)} start={query.adicionar === "1"} test={w.test} /> : <></>} />
+      <WalletHead w={w} action={company.data!.status === "approved" && w.mode !== "blocked" ? <AddCredit min={now} max={plus(now, 30)} initial={plus(now, 1)} start={query.adicionar === "1"} test={w.test} pix={w.mode === "live"} /> : <></>} />
       {w.mode === "blocked" && <Blocked />}
       <h2 className="mt-9">Depósitos</h2>
       {rows.length === 0 && <p className="mt-3 bg-white p-8 text-center text-muted">Nenhum depósito ainda.</p>}
