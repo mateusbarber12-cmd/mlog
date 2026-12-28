@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import caminhao from "@/assets/motorista.jpg";
+import equipe from "@/assets/equipe-caminhao.jpg";
 import { Logo } from "@/components/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="site auth grid min-h-dvh bg-[#0c2a46] max-md:grid-rows-[auto_1fr] md:grid-cols-2 md:bg-white">
       <div className="relative isolate h-[21rem] overflow-hidden bg-[#0c2a46] md:h-auto">
-        <Image src={caminhao} alt="" fill priority sizes="(min-width: 48rem) 50vw, 100vw" className="-z-10 object-cover object-[42%_30%]" />
+        <Image src={equipe} alt="" fill priority sizes="(min-width: 48rem) 50vw, 100vw" className="-z-10 object-cover object-[57%_30%]" />
         <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0c2a46] from-10% via-[#0c2a46]/35 to-transparent" />
         <Link href="/" className="absolute inset-x-0 bottom-14 flex justify-center px-6 md:bottom-16"><Logo dark className="h-20 md:h-28" /></Link>
       </div>
