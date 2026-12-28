@@ -152,6 +152,9 @@ export async function submitInvoice(service: string, number: string, amount: str
   if (!cents) return { error: "Informe o valor da nota." };
   return run("submit_invoice", { p_service: service, p_number: number, p_amount: cents, p_path: path }, "Nota enviada. O financeiro vai conferir.");
 }
+export async function recordClientInvoice(deposit: string, number: string, path: string): Promise<FormState> {
+  return run("record_client_invoice", { p_transaction: deposit, p_number: number, p_path: path }, "Nota anexada. A empresa foi avisada.");
+}
 export async function reviewInvoice(_: FormState, f: FormData) { return run("review_invoice", { p_id: text(f, "id"), p_approve: f.get("approve") === "true", p_note: text(f, "note") }, "Nota conferida."); }
 export async function releasePayment(_: FormState, f: FormData) { return run("release_payment", { p_service: text(f, "id") }, ""); }
 export async function setLoadDocs(_: FormState, f: FormData) { return run("set_load_docs", { p_service: text(f, "id"), d: { toll_voucher: text(f, "toll_voucher"), insurer: text(f, "insurer"), policy: text(f, "policy") } }, "Dados salvos."); }

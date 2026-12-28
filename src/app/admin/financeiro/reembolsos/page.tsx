@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <>
       <h1 className="text-3xl">Reembolsos</h1>
-      <p className="mt-2 max-w-3xl text-lg">O valor já saiu do saldo disponível da empresa. Confira a conta de destino antes de aprovar.</p>
+      <p className="mt-2 max-w-3xl text-lg">O valor já saiu do saldo disponível da empresa. Confira a conta de destino antes de aprovar. Se o depósito já tem nota fiscal, veja com o contador como ajustar a nota.</p>
       <nav aria-label="Situação" className="mt-4 flex gap-1">{[["", "Em aberto"], ["todos", "Todos"]].map(([v, l]) => <Link key={v} href={v ? `?situacao=${v}` : "/admin/financeiro/reembolsos"} aria-current={(v === "todos") === all ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:bg-[#0c2a46] aria-[current=page]:text-white">{l}</Link>)}</nav>
       {rows.length === 0 && <p className="mt-4 bg-white p-10 text-center text-muted">Nenhum pedido {all ? "ainda" : "em aberto"}.</p>}
       <ul className="mt-4 grid gap-4">{rows.map((r) => { const a = r.company_accounts, o = r.partner_operations; return (

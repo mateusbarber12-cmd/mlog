@@ -12,9 +12,10 @@ const plus = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ adicionar?: string }> }) {
   const { companyId } = await requireMember("company"), db = await createClient();
-  const [w, company, list, query] = await Promise.all([loadWallet(companyId!), db.from("companies").select("status").eq("id", companyId!).single(),
-    db.from("credit_requests").select("*, partner_operations(id, code, kind, environment, status)").eq("company_id", companyId!).order("created_at", { ascending: false }).limit(50), searchParams]);
-  for (const x of [company, list]) if (x.error) throw x.error;
+  const [w, company, list, query, bills] = await Promise.all([loadWallet(companyId!), db.from("companies").select("status").eq("id", companyId!).single(),
+    db.from("credit_requests").select("*, partner_operations(id, code, kind, environment, status)").eq("company_id", companyId!).order("created_at", { ascending: false }).limit(50), searchParams,
+    db.from("client_invoices").select("id, number, amount_cents, created_at").eq("company_id", companyId!).is("replaced_at", null).order("created_at", { ascending: false }).limit(100)]);
+  for (const x of [company, list, bills]) if (x.error) throw x.error;
   const rows = list.data as (CreditRequest & { partner_operations: Operation | null })[], now = today();
   return (
     <>
@@ -34,6 +35,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
           </li>
         ))}
       </ul>
+      <h2 id="notas" className="mt-9 scroll-mt-24">Notas fiscais da Mlog</h2>
+      {bills.data!.length === 0 ? <p className="mt-3 bg-white p-8 text-center text-muted">A nota de cada depósito aparece aqui depois que o valor for confirmado.</p> : (
+        <ul className="mt-3 grid gap-3">{bills.data!.map((n) => <li key={n.id} className="flex flex-wrap items-center justify-between gap-3 bg-white p-5"><div><h3 className="text-xl tabular-nums">{money(n.amount_cents)}</h3><p className="text-muted">Nota {n.number}, de {dateTime(n.created_at)}</p></div><a href={`/documentos/${n.id}`} target="_blank" className="btn-line">Baixar nota</a></li>)}</ul>)}
     </>
   );
 }

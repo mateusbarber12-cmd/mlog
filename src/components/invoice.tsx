@@ -31,7 +31,7 @@ export function InvoiceCard({ service, code, cents, freight, list, canSend, fina
       {form && <><h3 className="mt-5 text-lg">Dados para emitir</h3><dl className="mt-2 rounded-2xl bg-soft px-4 py-2">{lines.map(([k, v, c]) => <CopyLine key={k} label={k} value={v} copy={c} />)}</dl>
         <Reveal label="Como emitir, passo a passo"><ol className="list-decimal space-y-1.5 pl-5"><li>Entre no <a className="underline" href="https://www.gov.br/nfse" target="_blank" rel="noopener noreferrer">emissor nacional</a> ou no site da sua prefeitura, com o CNPJ do seu cadastro.</li><li>Escolha emitir a nota e informe a data do serviço.</li><li>Em cliente ou tomador, cole o CNPJ da Mlog.</li><li>Cole a descrição e o valor que estão acima.</li><li>Confira, emita e baixe o PDF.</li><li>Volte aqui e envie o arquivo.</li></ol></Reveal>
         {freight && <p className="mt-3 text-sm text-muted">Carga entre cidades pode exigir outro documento no lugar da nota de serviço. Na dúvida, fale com a Mlog antes de emitir.</p>}
-        {last?.status === "pending" ? <Reveal label="Enviar outra nota no lugar"><InvoiceForm service={service} cents={cents} /></Reveal> : <div className="mt-5"><InvoiceForm service={service} cents={cents} /></div>}</>}
+        {last?.status === "pending" ? <Reveal label="Enviar outra nota no lugar"><InvoiceForm id={service} cents={cents} /></Reveal> : <div className="mt-5"><InvoiceForm id={service} cents={cents} /></div>}</>}
       {old.length > 0 && <Reveal label={`Envios anteriores (${old.length})`}><ul className="space-y-1">{old.map((x) => <li key={x.id}><a href={`/documentos/${x.id}`} target="_blank" className="underline">Nota {x.number}</a>: {x.review_note}</li>)}</ul></Reveal>}
     </Card>
   );
