@@ -6,6 +6,8 @@ import { ActionForm } from "@/components/action-form";
 import { Card } from "@/components/fields";
 import { drives, Documents, Facts, pendingItems, professionalFacts, ProfessionalForm, Regions, Vehicles, type Professional } from "@/components/registration";
 import { requireStaff } from "@/lib/auth";
+import { removePhoto } from "@/app/conta/foto/actions";
+import { Avatar } from "@/components/avatar";
 import { lessonsFor } from "@/lib/onboarding";
 import { createClient } from "@/lib/supabase/server";
 import { revealAccount } from "../../review-actions";
@@ -24,6 +26,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (error) throw error;
   const learned = await db.from("onboarding_lessons").select("lesson", { count: "exact", head: true }).eq("professional_id", id);
   if (learned.error) throw learned.error;
+  const photo = await db.rpc("professional_photo_version", { p_id: id });
+  if (photo.error) throw photo.error;
   return (
     <div className="mx-auto max-w-5xl">
       <Link href="/admin/profissionais" className="inline-flex min-h-11 items-center underline">Profissionais</Link>
@@ -31,6 +35,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {p.review_note && <p className="mt-2">Observação da análise: {p.review_note}</p>}
       {pending.length > 0 && <Card title="Pendências" intro="A aprovação é liberada quando tudo estiver resolvido."><ul className="list-disc space-y-1 pl-5">{pending.map((x) => <li key={x}>{x}</li>)}</ul></Card>}
       {ops && <RegistrationReview id={id} table="professional" status={p.status} blocked={pending.length > 0} />}
+      {photo.data && <Card title="Foto de perfil"><div className="flex flex-wrap items-center gap-5"><Avatar id={id} version={photo.data} name={p.full_name} className="size-24" />{ops && <ActionForm action={removePhoto} button="Remover foto" tone="btn-line" className="hidden"><input type="hidden" name="id" value={id} /></ActionForm>}</div></Card>}
       <Card title="Dados do profissional"><Facts items={professionalFacts(p)} />
         {ops && <details className="mt-4"><summary className="flex min-h-11 cursor-pointer items-center underline">Editar dados</summary><ProfessionalForm professional={p} button="Salvar dados" /></details>}</Card>
       {ops && <><Documents professional={p} Review={DocumentReview} /><Regions professionalId={id} />{drives(p.kinds) && <Vehicles professionalId={id} Review={DocumentReview} />}</>}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { CompanyHome } from "@/components/company-home";
 import { PushAlerts } from "@/components/push-alerts";
 import { pendingItems } from "@/components/registration";
+import { Avatar } from "@/components/avatar";
 import { StartSteps } from "@/components/start-steps";
 import { Stars } from "@/components/stars";
 import { OfferSummary, type ServiceCard, route, StatusBadge } from "@/components/service-parts";
@@ -27,7 +28,8 @@ export default async function Page() {
   if (start.mustRead) redirect("/conta/contrato");
   const finished = start.lessons.filter((l) => start.done.has(l.id)).length, first = start.name.split(" ")[0];
   const steps = [...(start.published ? [{ title: "Contrato da Mlog", text: start.unsigned ? "Leia e aceite para se candidatar às ofertas." : "Aceito", href: "/conta/contrato", done: !start.unsigned }] : []),
-    { title: "Integração", text: `${finished} de ${start.lessons.length} lições. As empresas veem quem concluiu.`, href: "/conta/integracao", done: finished === start.lessons.length }];
+    { title: "Integração", text: `${finished} de ${start.lessons.length} lições. As empresas veem quem concluiu.`, href: "/conta/integracao", done: finished === start.lessons.length },
+    { title: "Foto de perfil", text: start.photo ? "Enviada" : "Ajuda a empresa a reconhecer você na chegada.", href: "/conta/foto", done: !!start.photo }];
   if (start.status !== "approved") {
     const pending = await pendingItems(start.id), stopped = start.status === "suspended" || start.status === "rejected";
     return (
@@ -49,7 +51,7 @@ export default async function Page() {
   return (
     <>
       <PushAlerts compact />
-      <h1 className="text-3xl">Olá, {first}</h1>
+      <div className="flex items-center gap-4"><Avatar id={start.id} version={start.photo} className="size-14" /><h1 className="text-3xl">Olá, {first}</h1></div>
       <Link href="/conta/extrato" className="mt-5 block rounded-3xl bg-[#0c2a46] p-6 text-white">
         <span className="flex items-center justify-between">A receber<ChevronRight aria-hidden className="size-5" /></span>
         <span className="mt-1 block text-4xl font-semibold tabular-nums">{money(released + held)}</span>

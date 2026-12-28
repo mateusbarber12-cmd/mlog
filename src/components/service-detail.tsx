@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/avatar";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { dateTime, money, percent, phone } from "@/lib/format";
@@ -19,10 +20,10 @@ import { moneyStages, type ServiceMoney } from "@/lib/wallet";
 
 type Detail = Omit<ServiceCard, "professional"> & {
   company_id: string; professional_id: string | null; invoice: string | null; fee_cents: number | null; total_cents: number | null; free_cancel_hours: number; late_cancel_bp: number | null; release_days: number; requires_invoice: boolean;
-  requires_ciot: boolean; ciot: string | null; payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
+  requires_ciot: boolean; ciot: string | null; payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null; photo: number | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
   history: { to: string; reason: string | null; at: string }[]; proofs: { id: string; receiver: string; at: string }[]; occurrences: (Incident & { id: string; description: string; resolution: string | null; at: string; files: string[] })[];
 };
-type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; onboarded: boolean; points: number; rating: number | null; done: number };
+type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; onboarded: boolean; photo: number | null; points: number; rating: number | null; done: number };
 export type Role = "company" | "professional" | "operations" | "finance" | "admin";
 const severities: Record<string, string> = { low: "Baixa", medium: "Média", high: "Alta" };
 const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.status === "in_progress" && s.destination ? `${s.stops ? s.areas!.split(",")[0] : s.destination}, ${s.destination_city}, BA` : `${s.origin}, ${s.origin_city}, BA`)}`;
@@ -76,7 +77,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           ...(company ? [] : [["Empresa", s.company]] as [string, React.ReactNode][]), [s.unit === "per_day" && !s.stops ? "Local de trabalho" : "Coleta", `${s.origin}, ${s.origin_city}`], ...(s.stops ? [["Entregas", `${stopsText(s)}${s.destination_city ? ` em ${s.destination_city}` : ""}`], ["Bairros", s.areas]] as [string, React.ReactNode][] : s.destination ? [["Entrega", `${s.destination}, ${s.destination_city}`]] as [string, React.ReactNode][] : []),
           ["Início", dateTime(s.starts_at)], ["Término previsto", dateTime(s.due_at)], ...(s.vehicle_type ? [["Veículo", [s.vehicle_type, s.plate].filter(Boolean).join(", ")], ["CNH mínima", s.cnh]] as [string, React.ReactNode][] : []),
           ...(s.weight_kg ? [["Peso", `${Number(s.weight_kg).toLocaleString("pt-BR")} kg`]] as [string, React.ReactNode][] : []), ...(s.volume_m3 ? [["Volume", `${Number(s.volume_m3).toLocaleString("pt-BR")} m³`]] as [string, React.ReactNode][] : []),
-          ...(s.professional ? [["Profissional", s.professional.name], ...(s.professional.phone ? [["Telefone do profissional", tel(s.professional.phone)]] : [])] as [string, React.ReactNode][] : []),
+          ...(s.professional ? [["Profissional", <span key="pro" className="flex items-center gap-3">{!professional && <Avatar id={s.professional_id!} version={s.professional.photo} name={s.professional.name} className="size-12" />}{s.professional.name}</span>], ...(s.professional.phone ? [["Telefone do profissional", tel(s.professional.phone)]] : [])] as [string, React.ReactNode][] : []),
           ...(!company && s.company_contact?.phone ? [["Contato na empresa", <span key="c">{s.company_contact.name}, {tel(s.company_contact.phone)}</span>]] as [string, React.ReactNode][] : []), ...(s.notes ? [["Observações", <span key="n" className="whitespace-pre-line">{s.notes}</span>]] as [string, React.ReactNode][] : []),
         ]} />
         {!(professional && s.status === "professional_selected") && <TermList service={s as unknown as ServiceCard} />}
@@ -111,7 +112,7 @@ async function Candidates({ id }: { id: string }) {
   if (error) throw error;
   const all = data as Candidate[];
   const list = (rows: Candidate[], button: string) => <ul className="divide-y divide-line">{rows.map((c) => (
-    <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-lg font-semibold">{c.name}{c.onboarded && <span className="ml-2 inline-block rounded-full bg-[#d9efe6] px-3 py-0.5 text-sm font-medium text-[#0b6455]">Integração feita</span>}</p><p className="text-muted">{[c.city, c.vehicle ?? (c.cnh && `CNH ${c.cnh}`), score(c)].filter(Boolean).join(" · ")}</p></div>
+    <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="flex min-w-0 items-center gap-3">{c.applied && <Avatar id={c.id} version={c.photo} name={c.name} className="size-14" />}<div className="min-w-0"><p className="text-lg font-semibold">{c.name}{c.onboarded && <span className="ml-2 inline-block rounded-full bg-[#d9efe6] px-3 py-0.5 text-sm font-medium text-[#0b6455]">Integração feita</span>}</p><p className="text-muted">{[c.city, c.vehicle ?? (c.cnh && `CNH ${c.cnh}`), score(c)].filter(Boolean).join(" · ")}</p></div></div>
       <ActionForm action={chooseProfessional} button={button} className="hidden"><input type="hidden" name="id" value={id} /><input type="hidden" name="professional_id" value={c.id} /></ActionForm></li>))}</ul>;
   const applied = all.filter((c) => c.applied), others = all.filter((c) => !c.applied);
   return (

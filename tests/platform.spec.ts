@@ -384,7 +384,7 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   await switchTo(page, email);
   await expect(page.getByRole("heading", { name: "Olá, Motorista" })).toBeVisible();
   await noOverflow(page);
-  await page.getByRole("link", { name: "Perfil" }).click();
+  await page.getByRole("link", { name: "Perfil", exact: true }).click();
   await page.getByRole("link", { name: "Dados, documentos e veículos" }).click();
   await expect(page.getByText("Seu cadastro está aprovado.")).toBeVisible();
 });
@@ -857,6 +857,8 @@ test("empresa sem saldo publica, só contrata com saldo, contesta e pede reembol
   const email = await user(), cid = crypto.randomUUID(), pid = crypto.randomUUID(), taxId = newCnpj(), company = `Carteira ${cid.slice(0, 8)}`, helper = `Ajudante ${cid.slice(0, 8)}`;
   sql(`insert into companies (id, legal_name, cnpj, status, is_test) values ('${cid}', '${company}', '${taxId}', 'approved', true); insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${email}';
     insert into professionals (id, kinds, full_name, cpf, status, is_test) values ('${pid}', '{helper}', '${helper}', '${newCpf()}', 'approved', true); insert into professional_regions select '${pid}', id from regions where city = 'Salvador';`);
+  // A lista mostra até 50 nomes: tira os ajudantes que sobraram de rodadas anteriores deste teste.
+  sql(`update professionals set status = 'suspended' where is_test and status = 'approved' and full_name ~ '^Ajudante [0-9a-f]{8}$' and created_at < now() - interval '10 minutes'`);
   const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
   await switchTo(page, email);
   await page.goto("/conta/servicos/novo");
@@ -1203,4 +1205,41 @@ test("profissional faz a integração e consulta a ajuda", async ({ page }) => {
   await page.goto("/conta/privacidade");
   await expect(page.getByRole("heading", { name: "Seus direitos" })).toBeVisible();
   await noOverflow(page);
+});
+
+test("profissional envia a foto e só a empresa em que se candidatou vê", async ({ page }) => {
+  const [email, companyEmail, otherEmail] = [await user(), await user(), await user()], [pid, cid, other, sid] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()], name = `Foto ${pid.slice(0, 8)}`;
+  sql(`insert into professionals (id, user_id, kinds, full_name, cpf, status) select '${pid}', id, '{helper}', '${name}', '${newCpf()}', 'approved' from auth.users where email = '${email}';
+    insert into professional_regions select '${pid}', id from regions where city = 'Salvador';
+    insert into companies (id, legal_name, cnpj, status) values ('${cid}', 'Empresa ${name}', '${newCnpj()}', 'approved'), ('${other}', 'Outra ${name}', '${newCnpj()}', 'approved');
+    insert into company_members (company_id, user_id) select '${cid}'::uuid, id from auth.users where email = '${companyEmail}' union all select '${other}'::uuid, id from auth.users where email = '${otherEmail}';
+    insert into services (id, company_id, modality_id, origin, origin_region_id, starts_at, due_at, unit_price_cents, units) select '${sid}', '${cid}', m.id, 'Rua Foto', r.id, now() + interval '2 days', now() + interval '3 days', 10000, 1 from service_modalities m, regions r where m.worker_kind = 'helper' and m.unit = 'per_day' and m.active and r.city = 'Salvador' limit 1`);
+  signContract(pid);
+  await switchTo(page, email);
+  await page.goto("/conta");
+  await page.getByRole("link", { name: "Adicionar foto de perfil" }).click();
+  await page.getByLabel("Escolher foto").setInputFiles({ name: "x.jpg", mimeType: "image/jpeg", buffer: Buffer.from("não é imagem") });
+  await expect(page.getByText("Não foi possível abrir esta foto.")).toBeVisible();
+  await page.getByLabel("Escolher foto").setInputFiles("src/assets/motorista.jpg");
+  await expect(page.getByAltText("Prévia da sua foto")).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Salvar foto" }).click();
+  await expect(page.getByAltText("Foto de você")).toBeVisible();
+  const url = (await page.getByAltText("Foto de você").getAttribute("src"))!, photo = await page.request.get(url);
+  expect(photo.headers()["content-type"]).toBe("image/jpeg");
+  expect((await photo.body()).length).toBeLessThan(150_000);
+  sql(`insert into service_applications (service_id, professional_id, status) values ('${sid}', '${pid}', 'applied')`);
+  await switchTo(page, companyEmail);
+  await page.goto(`/conta/servicos/${sid}`);
+  await expect(page.getByAltText(`Foto de ${name}`)).toBeVisible();
+  await noOverflow(page);
+  await switchTo(page, otherEmail);
+  expect((await page.request.get(url)).status()).toBe(404);
+  await page.context().clearCookies();
+  expect((await page.request.get(url)).status()).toBe(404);
+  await switchTo(page, await user("operations"));
+  await page.goto(`/admin/profissionais/${pid}`);
+  await expect(page.getByAltText(`Foto de ${name}`)).toBeVisible();
+  await page.getByRole("button", { name: "Remover foto" }).click();
+  await expect(page.getByAltText(`Foto de ${name}`)).toHaveCount(0);
 });

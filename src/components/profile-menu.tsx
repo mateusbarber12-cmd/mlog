@@ -1,7 +1,8 @@
-import { Bell, BookOpenCheck, ChevronRight, FileSignature, GraduationCap, IdCard, KeyRound, LogOut, MessageCircle, Star, UserRound, UserX, type LucideIcon } from "lucide-react";
+import { Bell, BookOpenCheck, Camera, ChevronRight, FileSignature, GraduationCap, IdCard, KeyRound, LogOut, MessageCircle, Star, UserX, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
 import type { loadStart } from "@/app/conta/start";
+import { Avatar } from "@/components/avatar";
 import { Stars } from "@/components/stars";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,11 +17,12 @@ export async function ProfileMenu({ start, compact }: { start: Awaited<ReturnTyp
   const left = start.lessons.filter((l) => !start.done.has(l.id)).length;
   const links: [string, LucideIcon, string, string?][] = [["/conta/integracao", GraduationCap, "Integração", left ? `Faltam ${left}` : undefined],
     ...(compact ? [] : [["/conta/cadastro", IdCard, "Dados, documentos e veículos"], ["/conta/avaliacoes", Star, "Pontos e avaliações"]] as [string, LucideIcon, string][]),
-    ["/conta/contrato", FileSignature, "Contrato", start.unsigned ? "Pendente" : undefined], ["/conta/privacidade", BookOpenCheck, "Aviso de privacidade"], ["/conta/avisos", Bell, "Avisos e notificações"], ["/conta/ajuda", MessageCircle, "Central de ajuda"], ["/recuperar-senha", KeyRound, "Trocar senha"]];
+    ["/conta/foto", Camera, "Foto de perfil", start.photo ? undefined : "Adicionar"], ["/conta/contrato", FileSignature, "Contrato", start.unsigned ? "Pendente" : undefined], ["/conta/privacidade", BookOpenCheck, "Aviso de privacidade"], ["/conta/avisos", Bell, "Avisos e notificações"], ["/conta/ajuda", MessageCircle, "Central de ajuda"], ["/recuperar-senha", KeyRound, "Trocar senha"]];
   return (
     <>
       {!compact && <><h1 className="sr-only">Perfil</h1>
-        <Link href="/conta/cadastro" className="flex items-center gap-4 bg-white p-5"><span className="grid size-16 shrink-0 place-items-center rounded-full bg-peach text-brand-dark"><UserRound aria-hidden className="size-8" strokeWidth={1.6} /></span><span className="min-w-0 flex-1"><span className="block text-xl font-semibold">{start.name}</span><span className="flex flex-wrap items-center gap-2 text-muted">{score.rating ? <><Stars value={Math.round(score.rating)} />{Number(score.rating).toLocaleString("pt-BR")}</> : score.done ? "Sem avaliação ainda" : "Novo na Mlog"} · {score.points} pontos</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link></>}
+        <div className="flex items-center gap-4 bg-white p-5"><Link href="/conta/foto" aria-label={start.photo ? "Trocar foto de perfil" : "Adicionar foto de perfil"} className="relative shrink-0"><Avatar id={start.id} version={start.photo} className="size-18" /><span className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full border-2 border-white bg-brand"><Camera aria-hidden className="size-4" /></span></Link>
+        <Link href="/conta/cadastro" className="flex min-w-0 flex-1 items-center gap-3"><span className="min-w-0 flex-1"><span className="block text-xl font-semibold">{start.name}</span><span className="flex flex-wrap items-center gap-2 text-muted">{score.rating ? <><Stars value={Math.round(score.rating)} />{Number(score.rating).toLocaleString("pt-BR")}</> : score.done ? "Sem avaliação ainda" : "Novo na Mlog"} · {score.points} pontos</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link></div></>}
       <nav aria-label="Perfil" className="mt-4 bg-white px-5 py-2"><ul className="divide-y divide-line">
         {links.map(([href, icon, label, tag]) => <li key={href}><Link href={href} className={row}><Row icon={icon} label={label} tag={tag} /></Link></li>)}
         <li><Link href="/conta/excluir" className={row}><Row icon={UserX} label="Excluir minha conta" /></Link></li>
