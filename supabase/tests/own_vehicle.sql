@@ -24,7 +24,8 @@ create temp table ref as select (select id from regions where city = 'Salvador')
 create temp table ids (n int, id uuid); grant all on ids to authenticated;
 create function pg_temp.d(extra jsonb default '{}') returns jsonb language sql as $$
   select jsonb_build_object('company_id', 'a0000000-0000-0000-0000-000000000000', 'modality_id', (select id from public.service_modalities where name = 'Veículo com motorista por carga'), 'origin', 'Rua Teste, 1', 'origin_region_id', reg,
-    'destination_region_id', reg, 'starts_at', now() + interval '2 hours', 'due_at', now() + interval '10 hours', 'vehicle_type_id', bongo, 'unit_price_cents', 30000, 'units', 1, 'distance_km', 30, 'stops', 8, 'areas', 'Cabula, Pernambués') || extra from ref $$;
+    'destination_region_id', reg, 'starts_at', now() + interval '2 hours', 'due_at', now() + interval '10 hours', 'vehicle_type_id', bongo, 'unit_price_cents', 30000, 'units', 1, 'load_kind', 'partial', 'cargo', 'general', 'toll', 'none', 'insurance_by', 'company', 'insurer', 'Seguradora Teste', 'policy', 'AP-123', 'distance_km', 30, 'stops', 8, 'areas', 'Cabula, Pernambués') || extra from ref $$;
+update vehicle_types set floor_axles = 0; -- o piso tem testes próprios em freight_safety.sql
 set local role authenticated;
 select pg_temp.login(1); select record_deposit('a0000000-0000-0000-0000-000000000000', 500000, current_date, 'teste', gen_random_uuid());
 select pg_temp.login(3);
@@ -87,10 +88,10 @@ select throws_ok($$ select publish_service(pg_temp.d('{"dress":["terno"]}')) $$,
 create temp table worn as select publish_service(pg_temp.d('{"dress":["boots"],"dress_note":"Crachá"}')) id;
 select is((select service_view(id) -> 'dress' from worn), '["boots", "closed_shoes", "vest"]'::jsonb, 'vestimenta padrão entra sempre, e a empresa acrescenta');
 select throws_ok($$ select publish_service(pg_temp.d('{"appointment":"8"}')) $$, 'P0001', 'invalid_appointment', 'agendamento precisa dos horários');
-select lives_ok($$ insert into ids select 91, publish_service(pg_temp.d('{"dedicated":true,"appointment":"1ª parada: 8h","distance_km":45}')) $$, 'publica dedicada com agendamento');
+select lives_ok($$ insert into ids select 91, publish_service(pg_temp.d('{"load_kind":"full","dedicated":true,"appointment":"1ª parada: 8h","distance_km":45}')) $$, 'publica dedicada com agendamento');
 select is((select array[x ->> 'dedicated', x ->> 'appointment', x ->> 'distance_km', x ->> 'fuel', x ->> 'unloading'] from service_view((select id from ids where n = 91)) x), array['true', '1ª parada: 8h', '45', 'driver', 'driver'], 'e o combinado aparece no serviço');
 reset role;
 select ok((select private.offer_line(s) like '%45 km, dedicada, com agendamento%' from services s where id = (select id from ids where n = 91)), 'e na notificação');
-select is((select toll from services where id = (select id from ids where n = 91)), null, 'e o pedágio não é atribuído a ninguém');
+select is((select toll from services where id = (select id from ids where n = 91)), 'none', 'e a resposta do pedágio fica guardada');
 select * from finish();
 rollback;

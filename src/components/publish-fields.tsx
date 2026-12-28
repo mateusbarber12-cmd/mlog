@@ -3,6 +3,7 @@ import { useState } from "react";
 import { publishService } from "@/lib/service-actions";
 import { ActionForm } from "./action-form";
 import { DressFields } from "./dress-fields";
+import { FreightFields } from "./freight-fields";
 import { Input, Select } from "./fields";
 
 type Option = { value: string | number; label: string };
@@ -11,7 +12,7 @@ export type FleetVehicle = { id: string; company_id: string; label: string };
 
 /** Mostra só os campos que a modalidade usa. As regras são conferidas de novo no banco. */
 export function PublishForm({ companyId, companies, modalities, vehicleTypes, regions, fleet }: { companyId?: string; companies?: Option[]; modalities: Modality[]; vehicleTypes: Option[]; regions: Option[]; fleet: FleetVehicle[] }) {
-  const [modalityId, setModality] = useState(String(modalities[0]?.id ?? "")), [company, setCompany] = useState(companyId ?? String(companies?.[0]?.value ?? "")), [vehicle, setVehicle] = useState("");
+  const [modalityId, setModality] = useState(String(modalities[0]?.id ?? "")), [company, setCompany] = useState(companyId ?? String(companies?.[0]?.value ?? "")), [vehicle, setVehicle] = useState(""), [kind, setKind] = useState("");
   const m = modalities.find((x) => String(x.id) === modalityId), daily = m?.unit === "per_day", helper = m?.kind === "helper_daily", own = m?.kind === "driver_daily" || m?.kind === "driver_trip", freight = m?.kind === "freight";
   const cars = fleet.filter((v) => v.company_id === company);
   return (
@@ -23,7 +24,7 @@ export function PublishForm({ companyId, companies, modalities, vehicleTypes, re
       {!daily && <>{!freight && <Input name="destination" label="Endereço de entrega" required maxLength={200} />}<Select name="destination_region_id" label={freight ? "Cidade das entregas" : "Cidade da entrega"} empty="Escolha" required options={regions} /></>}
       {freight && <><Input name="stops" label={daily ? "Paradas por dia" : "Quantidade de paradas"} type="number" min={1} max={200} required /><div className="sm:col-span-2"><Input name="areas" label="Bairros das entregas" required minLength={3} maxLength={500} hint="Separe por vírgula. Exemplo: Cabula, Pernambués, Brotas." /></div>
         <Input name="distance_km" label={daily ? "KM estimado por dia" : "KM estimado"} type="number" min={1} max={10000} required />
-        <label className="flex min-h-11 items-center gap-2 self-end"><input type="checkbox" name="dedicated" value="true" className="size-5 accent-brand-dark" />Carga dedicada</label>
+        {kind !== "partial" && <label className="flex min-h-11 items-center gap-2 self-end"><input type="checkbox" name="dedicated" value="true" className="size-5 accent-brand-dark" />Carga dedicada</label>}<FreightFields kind={kind} onKind={setKind} />
         <div className="sm:col-span-2 lg:col-span-3"><label className="label" htmlFor="appointment">Horário de cada parada, se houver agendamento (opcional)</label><textarea id="appointment" name="appointment" minLength={3} maxLength={500} rows={2} className="field" /></div></>}
       <Input name="starts_at" label="Início" type="datetime-local" required />
       <Input name="due_at" label="Término previsto" type="datetime-local" required />

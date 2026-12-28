@@ -44,7 +44,7 @@ export async function saveContractDraft(_: FormState, f: FormData): Promise<Form
 export async function saveContractSettings(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");
   const d = Object.fromEntries(["legal_name", "cnpj", "address", "city", "refund_days", "payout_days", "contact_months"].map((k) => [k, text(f, k)]));
-  return run("save_contract_settings", { d, p_drafts: drafts }, "Dados salvos nos dois contratos.");
+  return run("save_contract_settings", { d, p_drafts: drafts }, "Dados salvos nos contratos.");
 }
 export async function publishContracts(_: FormState, f: FormData): Promise<FormState> {
   await requireStaff("admin");

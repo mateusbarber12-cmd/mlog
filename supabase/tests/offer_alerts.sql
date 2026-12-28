@@ -63,7 +63,7 @@ delete from notifications; delete from private.email_items;
 
 -- Várias cargas de uma vez
 set local role authenticated; select pg_temp.login(3);
-select is(cardinality(publish_loads(pg_temp.d('freight', jsonb_build_object('vehicle_type_id', (select min(id) from vehicle_types where active), 'destination_region_id', 1)),
+select is(cardinality(publish_loads(pg_temp.d('freight', jsonb_build_object('load_kind', 'partial', 'cargo', 'general', 'toll', 'none', 'insurance_by', 'company', 'insurer', 'Seguradora Teste', 'policy', 'AP-123', 'vehicle_type_id', (select min(id) from vehicle_types where active), 'destination_region_id', 1)),
   (select jsonb_agg(jsonb_build_object('distance_km', 30, 'stops', i, 'areas', 'Brotas', 'unit_price_cents', 100000)) from generate_series(1, 7) i))), 7, 'publica 7 cargas');
 select is(pg_temp.n(6), 1, 'motorista com veículo recebe um aviso só');
 select pg_temp.login(6);

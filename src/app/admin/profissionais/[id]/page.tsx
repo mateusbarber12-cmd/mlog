@@ -1,3 +1,4 @@
+import { levelOf } from "@/lib/levels";
 import { date } from "@/lib/format";
 import Link from "next/link";
 import { TestAccount } from "@/components/test-account";
@@ -48,7 +49,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {roles.some((r) => r !== "operations") && <Link href={`/admin/financeiro/profissional/${id}`} className="mt-4 inline-flex min-h-11 items-center underline">Ver saldo e extrato</Link>}
       {roles.includes("admin") && <TestAccount professional={id} />}
       {ops && !p.user_id && <Card title="Acesso à plataforma"><LinkAccount professionalId={id} /></Card>}
-      <Card title="Desempenho"><Facts items={[["Pontos", total.points], ["Diárias feitas", total.days], ["Viagens e cargas feitas", total.trips], ["Nota média", total.rating ? `${Number(total.rating).toLocaleString("pt-BR")} em ${total.reviews} avaliações` : "Sem avaliação"], ["Desistências após aceitar", total.left], ["Integração", `${learned.count} de ${lessonsFor(p.kinds).length} lições`]]} /></Card>
+      <Card title="Desempenho"><Facts items={[["Nível", levelOf(total.points).name], ["Pontos", total.points], ["Diárias feitas", total.days], ["Viagens e cargas feitas", total.trips], ["Nota média", total.rating ? `${Number(total.rating).toLocaleString("pt-BR")} em ${total.reviews} avaliações` : "Sem avaliação"], ["Desistências após aceitar", total.left], ["Integração", `${learned.count} de ${lessonsFor(p.kinds).length} lições`]]} /></Card>
       <ServiceHistory rows={services.data!} />
     </div>
   );

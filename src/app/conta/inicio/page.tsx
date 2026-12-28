@@ -1,3 +1,4 @@
+import { levelOf } from "@/lib/levels";
 import { CalendarCheck, Camera, ChevronRight, FileSignature, FileText, GraduationCap, IdCard, MapPin, TriangleAlert, Truck, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -62,7 +63,7 @@ export default async function Page() {
         </Link></li>
         <li><dl className="grid h-full min-h-48 grid-cols-2 gap-4 rounded-3xl bg-brand p-6">{([["Diárias feitas", score.data.days, CalendarCheck], ["Viagens e cargas feitas", score.data.trips, Truck]] as const).map(([k, v, Icon]) => <div key={k} className="flex flex-col-reverse justify-end"><dt className="mt-1 font-medium">{k}</dt><dd className="text-5xl font-semibold tabular-nums"><Icon aria-hidden className="mb-3 size-7" strokeWidth={1.8} />{v}</dd></div>)}</dl></li>
         <li><Link href="/conta/avaliacoes" className="flex h-full min-h-48 flex-col rounded-3xl bg-white p-6">
-          <span className="flex items-center justify-between">Sua reputação<ChevronRight aria-hidden className="size-5" /></span>
+          <span className="flex items-center justify-between">{levelOf(score.data.points).name}<ChevronRight aria-hidden className="size-5" /></span>
           <span className="mt-1 block text-4xl font-semibold tabular-nums">{score.data.points} pontos</span>
           <span className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-muted">{score.data.rating ? <><Stars value={Math.round(score.data.rating)} />nota {Number(score.data.rating).toLocaleString("pt-BR")}</> : "Conclua serviços e receba boas notas para ganhar pontos."}</span>
         </Link></li>

@@ -1,5 +1,5 @@
 import { PushAlerts } from "./push-alerts";
-import { AlertTriangle, CalendarDays, ChartColumn, CheckCircle2, ChevronRight, Clock, ClipboardList, FileSignature, Plus, Truck, UserRound } from "lucide-react";
+import { AlertTriangle, CalendarDays, ChartColumn, CheckCircle2, ChevronRight, Clock, ClipboardList, FileSignature, Plus, Star, Truck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { dateTime, money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +8,7 @@ import { route, StatusBadge, type ServiceCard } from "./service-parts";
 import { loadBalances } from "./statement";
 
 type Item = ServiceCard & { candidates?: number; professional?: string | null };
-type Home = { open: number; running: number; late: number; done_month: number; occurrences: number; choose: Item[]; confirm: Item[]; review: Item[]; next: Item[] };
+type Home = { open: number; running: number; late: number; done_month: number; occurrences: number; choose: Item[]; proposals: Item[]; confirm: Item[]; review: Item[]; next: Item[] };
 const weekday = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Bahia", weekday: "long", day: "2-digit", month: "2-digit" }).replace("-feira", "");
 
 /** Tela inicial da empresa: o que depende dela, o saldo e os próximos 14 dias. */
@@ -39,11 +39,12 @@ export async function CompanyHome({ companyId, name, email, contact }: { company
       </div>
 
       <h2 className="mt-9">Precisa da sua atenção</h2>
-      {h.choose.length + h.confirm.length + h.review.length + h.occurrences === 0 && !unsigned && <p className="mt-3 bg-white p-6 text-muted">Tudo em dia. Candidatos e entregas para confirmar aparecem aqui.</p>}
+      {h.choose.length + h.proposals.length + h.confirm.length + h.review.length + h.occurrences === 0 && !unsigned && <p className="mt-3 bg-white p-6 text-muted">Tudo em dia. Candidatos e entregas para confirmar aparecem aqui.</p>}
       <ul className="mt-3 grid gap-3">
         {unsigned && <Todo href="/conta/contrato" title="Aceitar o contrato da Mlog" text="Leia e aceite para publicar serviços." />}
         {h.confirm.map((s) => <Todo key={s.id} href={`/conta/servicos/${s.id}`} title={`Confirmar e avaliar o serviço nº ${s.code}`} text={`${s.modality}, ${route(s)}. Confira o comprovante.`} />)}
         {h.review.map((s) => <Todo key={s.id} href={`/conta/servicos/${s.id}`} title={`Avaliar ${s.professional}`} text={`Serviço nº ${s.code}, ${s.modality}. A nota conta pontos para a pessoa.`} />)}
+        {h.proposals.map((s) => <Todo key={`p-${s.id}`} href={`/conta/servicos/${s.id}`} title={`Proposta de valor no serviço nº ${s.code}`} text={`${s.modality}, ${route(s)}. Aceite ou recuse.`} />)}
         {h.choose.map((s) => <Todo key={s.id} href={`/conta/servicos/${s.id}`} title={s.candidates === 1 ? "1 candidato para escolher" : `${s.candidates} candidatos para escolher`} text={`Nº ${s.code}, ${s.modality}, ${route(s)}, ${dateTime(s.starts_at)}`} />)}
         {h.occurrences > 0 && <Todo href="/conta/ocorrencias" title={h.occurrences === 1 ? "1 ocorrência em aberto" : `${h.occurrences} ocorrências em aberto`} text="Veja o que foi registrado nos seus serviços." />}
       </ul>
@@ -56,7 +57,7 @@ export async function CompanyHome({ companyId, name, email, contact }: { company
             <ul className="divide-y divide-line max-sm:mt-2">{list.map((s) => <li key={s.id}><Link href={`/conta/servicos/${s.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-brand-dark sm:first:pt-0"><span><span className="block font-semibold">{route(s)}</span><span className="block text-sm text-muted">{s.modality}, {s.professional ?? "sem profissional"}</span></span><StatusBadge status={s.status} unit={s.unit} late={s.late} /></Link></li>)}</ul></li>
         ))}
       </ol>
-      <nav aria-label="Mais opções" className="mt-9 grid gap-3 grid-cols-2 md:hidden">{([["/conta/veiculos", "Veículos", Truck], ["/conta/ocorrencias", "Ocorrências", AlertTriangle], ["/conta/contrato", "Contrato", FileSignature], ["/conta/relatorios", "Relatórios", ChartColumn], ["/conta/perfil", "Meu perfil", UserRound]] as const).map(([h, l, Icon]) => <Link key={h} href={h} className="flex min-h-14 items-center gap-3 bg-white px-5 font-medium"><Icon aria-hidden className="size-5 text-brand-dark" />{l}</Link>)}</nav>
+      <nav aria-label="Mais opções" className="mt-9 grid gap-3 grid-cols-2 md:hidden">{([["/conta/veiculos", "Veículos", Truck], ["/conta/favoritos", "Favoritos", Star], ["/conta/ocorrencias", "Ocorrências", AlertTriangle], ["/conta/contrato", "Contrato", FileSignature], ["/conta/relatorios", "Relatórios", ChartColumn], ["/conta/perfil", "Meu perfil", UserRound]] as const).map(([h, l, Icon]) => <Link key={h} href={h} className="flex min-h-14 items-center gap-3 bg-white px-5 font-medium"><Icon aria-hidden className="size-5 text-brand-dark" />{l}</Link>)}</nav>
     </>
   );
 }

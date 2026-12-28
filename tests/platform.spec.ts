@@ -186,7 +186,7 @@ test("cada perfil vê só o que pode", async ({ page }) => {
 test("recuperação de senha pelo e-mail", async ({ page, request }) => {
   const email = await user("admin");
   await page.goto("/recuperar-senha");
-  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("CPF ou e-mail").fill(email);
   await page.getByRole("button", { name: "Enviar link" }).click();
   await expect(page.getByText("o link chegará")).toBeVisible();
   const link = await mailLink(request, email);
@@ -216,6 +216,9 @@ test("administrador configura regras e simula o valor", async ({ page }) => {
   await page.getByRole("link", { name: "Modalidades, veículos e regiões" }).click();
   await page.getByLabel("Novo tipo de veículo").fill(type);
   await page.getByRole("button", { name: "Adicionar tipo" }).click();
+  // A lista mostra 60 itens por vez, então procura pelo nome.
+  await expect(page.getByText("Tipo de veículo criado.")).toBeVisible();
+  await page.locator("section").filter({ has: page.getByRole("heading", { name: "Tipos de veículo" }) }).getByRole("searchbox").fill(type);
   await expect(page.getByRole("listitem").filter({ hasText: type })).toContainText("Ativo");
 
   await page.getByRole("link", { name: "Taxas" }).click();
@@ -528,9 +531,19 @@ test("operação não abre o financeiro", async ({ page }) => {
   await expect(page).toHaveURL(/\/admin$/);
 });
 
+/** Tipo de carga, pedágio e seguro, exigidos em toda carga com veículo. */
+async function freightTerms(page: Page, kind: "Lotação" | "Fracionada" = "Fracionada") {
+  await page.getByLabel("Como a carga ocupa o veículo").selectOption({ label: kind });
+  await page.getByLabel("Tipo de carga", { exact: true }).selectOption({ label: "Carga geral" });
+  await page.getByLabel("Há pedágio no trajeto?").selectOption({ label: "Não há" });
+  await page.getByLabel("Quem contratou o seguro da carga").selectOption({ label: "Minha empresa" });
+  await page.getByLabel("Seguradora").fill("Seguradora Teste");
+  await page.getByLabel("Número da apólice").fill("AP-123");
+}
+
 /** Se houver contrato publicado no banco local, o profissional de teste já entra com o aceite. */
 const signContract = (pid: string) => sql(`insert into contract_acceptances (version_id, professional_id, party_name, party_document, signer_name, signer_role, signer_email, body_hash)
-  select id, '${pid}', 'Teste', '0', 'Teste', 'Profissional', 'teste@teste.local', 'teste' from contract_versions where audience = 'professional' and published_at is not null order by number desc limit 1`);
+  select id, '${pid}', 'Teste', '0', 'Teste', 'Profissional', 'teste@teste.local', 'teste' from (select distinct on (audience) id from contract_versions where audience in ('professional', 'carrier') and published_at is not null order by audience, number desc) v`);
 
 test("empresa publica várias cargas e chama um veículo com motorista", async ({ page }) => {
   test.setTimeout(120_000);
@@ -543,6 +556,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
     insert into vehicle_documents (vehicle_id, kind, storage_path, status) values ('${vid}', 'CRLV', 'teste/${vid}', 'approved');
     select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${finance}'), 'role', 'authenticated', 'aal', 'aal2')::text, false);
     select record_deposit('${cid}', 200000, current_date - 1, 'teste', gen_random_uuid());`);
+  sql(`insert into antt_rates (cargo, axles, ccd, cc_cents, valid_from, source) values ('general', 2, 1, 10000, '2020-01-01', 'Número de teste') on conflict do nothing`);
   signContract(pid);
   const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
   await switchTo(page, companyEmail);
@@ -554,6 +568,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await page.getByLabel("Término previsto").fill(local(9));
   await page.getByLabel("Tipo de veículo").selectOption({ label: "Bongo ou HR" });
   const load = (n: number) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: `Carga ${n}`, exact: true }) });
+  await freightTerms(page, "Lotação");
   await load(1).getByLabel("Cidade das entregas").selectOption({ label: "Salvador/BA" });
   await load(1).getByLabel("Paradas").fill("8");
   await load(1).getByLabel("Bairros das entregas").fill(`Cabula ${tag}`);
@@ -570,6 +585,13 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await load(2).getByLabel("Valor da carga (R$)").fill("200,00");
   await page.getByRole("button", { name: "Ver valor total" }).click();
   await expect(page.getByText("R$ 550,00")).toBeVisible();
+  // Piso de teste: 1 real por km mais 100 reais
+  await expect(page.getByText("Piso da ANTT, carga 1")).toBeVisible();
+  await expect(page.getByText("R$ 145,00")).toBeVisible();
+  await load(2).getByLabel("Valor da carga (R$)").fill("100,00");
+  await page.getByRole("button", { name: "Publicar 2 cargas" }).click();
+  await expect(page.getByText("O valor está abaixo do piso mínimo da ANTT para esta carga.")).toBeVisible();
+  await load(2).getByLabel("Valor da carga (R$)").fill("200,00");
   // Por entrega, o valor é multiplicado pelas paradas: 8 x 10 + 5 x 20, mais 10%
   await page.getByLabel("Forma de pagamento").selectOption({ label: "Por entrega" });
   await load(1).getByLabel("Valor por entrega (R$)").fill("10,00");
@@ -593,6 +615,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await page.getByLabel("Cidade da coleta").selectOption({ label: "Salvador/BA" });
   await page.getByLabel("Início").fill(local(30));
   await page.getByLabel("Término previsto").fill(local(34));
+  await freightTerms(page);
   await load(1).getByLabel("Cidade das entregas").selectOption({ label: "Salvador/BA" });
   await load(1).getByLabel("Paradas").fill("2");
   await load(1).getByLabel("Bairros das entregas").fill("Barra");
@@ -623,7 +646,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await expect(page.getByText("Ao aceitar, você concorda com este combinado.")).toBeVisible();
   await noOverflow(page);
   await page.getByRole("button", { name: "Aceitar serviço" }).click();
-  await expect(page.getByText("Falta a MLOG registrar o CIOT desta carga.")).toBeVisible();
+  await expect(page.getByText("Falta a Mlog registrar o CIOT.")).toBeVisible();
 });
 
 test("serviço vai da publicação à liberação do valor", async ({ page }) => {
@@ -905,7 +928,7 @@ test("empresa sem saldo publica, só contrata com saldo, contesta e pede reembol
   sql(`insert into companies (id, legal_name, cnpj, status, is_test) values ('${cid}', '${company}', '${taxId}', 'approved', true); insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${email}';
     insert into professionals (id, kinds, full_name, cpf, status, is_test) values ('${pid}', '{helper}', '${helper}', '${newCpf()}', 'approved', true); insert into professional_regions select '${pid}', id from regions where city = 'Salvador';`);
   // A lista mostra até 50 nomes: tira os ajudantes que sobraram de rodadas anteriores deste teste.
-  sql(`update professionals set status = 'suspended' where is_test and status = 'approved' and full_name ~ '^Ajudante [0-9a-f]{8}$' and created_at < now() - interval '10 minutes'`);
+  sql(`update professionals set status = 'suspended' where is_test and status = 'approved' and (full_name ~ '^Ajudante [0-9a-f]{8}$' or full_name = 'Pessoa de teste (teste)') and created_at < now() - interval '10 minutes'`);
   const local = (h: number) => new Date(Date.now() + (h - 3) * 36e5).toISOString().slice(0, 16);
   await switchTo(page, email);
   await page.goto("/conta/servicos/novo");
@@ -1218,7 +1241,7 @@ test("administrador preenche os contratos com os dados da Mlog", async ({ page }
   await page.getByLabel("Cidade do foro").fill("Salvador");
   await page.getByRole("button", { name: /Preencher os contratos|Salvar mudanças/ }).click();
   await expect(page.getByLabel("Texto do contrato").getByText(/Mlog Teste Ltda, CNPJ 11\.222\.333\/0001-81, com sede em Rua de Teste/)).toBeVisible();
-  await page.getByRole("link", { name: "Motoristas, ajudantes e agregados" }).click();
+  await page.getByRole("link", { name: "Agregados com veículo" }).click();
   await expect(page.getByLabel("Texto do contrato").getByText(/foro de Salvador\/BA/)).toBeVisible();
   await noOverflow(page);
 });
@@ -1395,4 +1418,102 @@ test("profissional entra com o CPF", async ({ page }) => {
   await enter(password);
   await expect(page).toHaveURL(/\/conta/);
   await expect(page.getByRole("heading", { name: /Olá, Entra/ })).toBeVisible();
+});
+
+test("administrador cadastra o piso da ANTT e os eixos", async ({ page }) => {
+  await switchTo(page, await user("admin"));
+  await page.goto("/admin/configuracoes/piso");
+  await page.getByLabel("Tipo de carga").selectOption({ label: "Granel sólido" });
+  await page.getByLabel("Em vigor desde").fill("2021-01-01");
+  await page.getByLabel("Portaria").fill("Número de teste");
+  const two = page.getByRole("group", { name: "2 eixos" });
+  await two.getByLabel("CCD").fill("abc");
+  await two.getByLabel("CC (R$)").fill("123,45");
+  await page.getByLabel("Conferi os números").check();
+  await page.getByRole("button", { name: "Salvar tabela" }).click();
+  await expect(page.getByText("Confira os números de 2 eixos.")).toBeVisible();
+  await two.getByLabel("CCD").fill("1,2345");
+  await page.getByRole("button", { name: "Salvar tabela" }).click();
+  await expect(page.getByText("Tabela salva.")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "1,2345" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "R$ 123,45" })).toBeVisible();
+  await noOverflow(page);
+});
+
+test("agregado propõe outro valor, empresa aceita e salva nos favoritos", async ({ page }) => {
+  test.setTimeout(120_000);
+  const tag = crypto.randomUUID().slice(0, 8), [companyEmail, driverEmail, admin] = [await user(), await user(), await user("admin")], [cid, pid, vid] = Array.from({ length: 3 }, () => crypto.randomUUID()), name = `Nina${tag}`;
+  const as = (email: string) => `select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = '${email}'), 'role', 'authenticated', 'aal', 'aal2')::text, false);`;
+  sql(`insert into companies (id, legal_name, cnpj, status) values ('${cid}', 'Proposta ${tag}', '${newCnpj()}', 'approved');
+    insert into company_members (company_id, user_id) select '${cid}', id from auth.users where email = '${companyEmail}';
+    insert into professionals (id, user_id, kinds, full_name, cpf, status, cnh_category, cnh_expires_on, phone, rntrc) select '${pid}', id, '{carrier}', '${name} Teste', '${newCpf()}', 'approved', 'B', '2099-12-31', '71988887777', '123' from auth.users where email = '${driverEmail}';
+    insert into professional_regions select '${pid}', id from regions where city = 'Feira de Santana';
+    insert into vehicles (id, vehicle_type_id, plate, capacity_kg, body, owner_professional_id) select '${vid}', id, '${random(3).map((n) => "ABCDEFGHIJ"[n]).join("")}${random(1)[0]}B${random(2).join("")}', 900, 'Baú', '${pid}' from vehicle_types where name = 'Van';
+    insert into vehicle_documents (vehicle_id, kind, storage_path, status) values ('${vid}', 'CRLV', 'teste/${vid}', 'approved');
+    insert into staff_roles select id, 'finance' from auth.users where email = '${admin}';
+    ${as(admin)} select record_deposit('${cid}', 100000, current_date - 1, 'teste', gen_random_uuid());`);
+  signContract(pid);
+  sql(`${as(companyEmail)} select publish_service(jsonb_build_object('company_id', '${cid}', 'modality_id', (select id from service_modalities where name = 'Veículo com motorista por carga'), 'origin', 'Galpão ${tag}', 'origin_region_id', r.id, 'destination_region_id', r.id, 'starts_at', now() + interval '3 hours', 'due_at', now() + interval '9 hours', 'vehicle_type_id', (select id from vehicle_types where name = 'Van'), 'unit_price_cents', 30000, 'units', 1, 'distance_km', 60, 'stops', 4, 'areas', 'Tomba ${tag}', 'load_kind', 'partial', 'cargo', 'general', 'toll', 'company', 'toll_cents', 2500, 'insurance_by', 'driver')) from regions r where r.city = 'Feira de Santana';`);
+  await switchTo(page, driverEmail);
+  await page.goto("/conta/ofertas");
+  const offer = page.getByRole("listitem").filter({ hasText: `Tomba ${tag}` });
+  await expect(offer).toContainText("Fracionada, carga geral");
+  await expect(offer).toContainText("Vale de R$ 25,00, pago à parte pela empresa");
+  await offer.getByText("Propor outro valor").click();
+  await offer.getByLabel("Quanto você pede pela carga (R$)").fill("250");
+  await offer.getByLabel("Motivo (a empresa vai ver)").fill("Trecho de terra");
+  await offer.getByRole("button", { name: "Enviar proposta" }).click();
+  await expect(offer.getByText("Informe um valor maior que o da oferta.")).toBeVisible();
+  await offer.getByLabel("Quanto você pede pela carga (R$)").fill("400");
+  await noOverflow(page);
+  await offer.getByRole("button", { name: "Enviar proposta" }).click();
+  await expect(offer.getByText("Você propôs R$ 400,00. Aguarde a resposta da empresa.")).toBeVisible();
+
+  await switchTo(page, companyEmail);
+  await page.goto("/conta/inicio");
+  await page.getByRole("link", { name: /Proposta de valor no serviço/ }).click();
+  await expect(page.getByText("Trecho de terra")).toBeVisible();
+  await expect(page.getByText("R$ 440,00")).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Aceitar proposta" }).click();
+  await expect(page.getByText("Proposta aceita. A oferta era de R$ 300,00.")).toBeVisible();
+  await page.getByLabel("Comprovante do vale-pedágio").fill("VP-1");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("Dados salvos.")).toBeVisible();
+  await page.getByRole("button", { name: "Salvar nos favoritos" }).click();
+  await expect(page.getByRole("button", { name: "Tirar dos favoritos" })).toBeVisible();
+  const url = page.url();
+  await page.goto("/conta/favoritos");
+  await expect(page.getByRole("heading", { name: `${name} Teste` })).toBeVisible();
+  await expect(page.getByText(/Novo na rota, 0 pontos/)).toBeVisible();
+  await noOverflow(page);
+
+  await switchTo(page, driverEmail);
+  await page.goto(url);
+  await page.getByRole("button", { name: "Aceitar serviço" }).click();
+  await expect(page.getByText("Falta a Mlog registrar o CIOT e o motorista informar o seguro.")).toBeVisible();
+  await page.getByLabel("Seguradora").fill("Seguradora Teste");
+  await page.getByLabel("Número da apólice").fill("AP-9");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("Falta a Mlog registrar o CIOT.", { exact: true })).toBeVisible();
+  await noOverflow(page);
+  sql(`insert into service_compliance (service_id, ciot) values ('${url.split("/").pop()}', '123456789012') on conflict (service_id) do update set ciot = excluded.ciot`);
+  await page.reload();
+  await page.getByRole("button", { name: "Registrar início" }).click();
+  await expect(page.getByText("Em andamento").first()).toBeVisible();
+});
+
+test("recupera a senha pelo CPF sem revelar o e-mail", async ({ page, request }) => {
+  const email = await user(), cpf = newCpf();
+  sql(`insert into professionals (user_id, kinds, full_name, cpf, status) select id, '{helper}', 'Recupera Teste', '${cpf}', 'pending' from auth.users where email = '${email}'`);
+  await page.goto("/recuperar-senha");
+  await page.getByLabel("CPF ou e-mail").fill("123");
+  await page.getByRole("button", { name: "Enviar link" }).click();
+  await expect(page.getByText("Informe os 11 números do CPF ou o e-mail.")).toBeVisible();
+  await page.getByLabel("CPF ou e-mail").fill(cpf.replace(/(...)(...)(...)(..)/, "$1.$2.$3-$4"));
+  await page.getByRole("button", { name: "Enviar link" }).click();
+  await expect(page.getByText("Se houver uma conta com esses dados")).toBeVisible();
+  await expect(page.getByText(email)).toHaveCount(0);
+  await page.goto(await mailLink(request, email));
+  await expect(page).toHaveURL(/nova-senha|auth\/confirm/);
 });

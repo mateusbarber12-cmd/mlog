@@ -66,8 +66,17 @@ export async function signOut() {
 }
 
 export async function requestReset(_: AuthState, form: FormData): Promise<AuthState> {
-  const parsed = z.email().safeParse(String(form.get("email") ?? "").trim());
-  if (!parsed.success) return { error: "Informe um e-mail válido." };
+  const typed = String(form.get("email") ?? "").trim(), cpf = typed.includes("@") ? "" : typed.replace(/\D/g, "");
+  // Com CPF, o próprio banco pede o e-mail de recuperação. O endereço nunca volta para o site.
+  if (cpf) {
+    const { error } = await (await createClient()).rpc("cpf_recover", { p_cpf: cpf });
+    if (error?.message === "invalid_cpf") return { error: "Informe os 11 números do CPF ou o e-mail.", email: typed };
+    if (error?.message === "too_many_attempts") return { error: "Muitos pedidos. Aguarde uma hora ou use o e-mail.", email: typed };
+    if (error) { console.error("cpf_recover", error.code, error.message); return { error: "Não foi possível usar o CPF agora. Informe o e-mail da conta.", email: typed }; }
+    return { sent: true };
+  }
+  const parsed = z.email().safeParse(typed);
+  if (!parsed.success) return { error: "Informe o CPF ou um e-mail válido.", email: typed };
   const { error } = await (await createClient()).auth.resetPasswordForEmail(parsed.data);
   if (error) console.error("reset", error.code);
   return { sent: true }; // mesma resposta exista ou não a conta

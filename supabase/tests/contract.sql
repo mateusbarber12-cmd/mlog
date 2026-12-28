@@ -52,7 +52,7 @@ create function pg_temp.try(st application_status) returns void language sql as 
 set local role authenticated;
 select pg_temp.login(1);
 select save_contract_draft('Contrato profissional', repeat('motorista ', 40), 'professional');
-select throws_ok($$ select save_contract_draft('Contrato', repeat('texto ', 50), 'outro') $$, 'P0001', 'invalid_contract', 'só dois públicos');
+select throws_ok($$ select save_contract_draft('Contrato', repeat('texto ', 50), 'outro') $$, 'P0001', 'invalid_contract', 'público desconhecido');
 select is(publish_contract('professional'), 1, 'numeração própria do profissional');
 reset role;
 select is((select count(*)::int from notifications where user_id in ('00000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000006') and title like 'Contrato%'), 2, 'profissionais aprovados são avisados');

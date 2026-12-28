@@ -8,9 +8,9 @@ export default function Page() {
   return (
     <>
       <h1 className="text-4xl">Recuperar senha</h1>
-      <p className="mt-3">Informe o e-mail da sua conta para receber o link.</p>
-      <AuthForm action={requestReset} button="Enviar link" sentText="Se houver uma conta com esse e-mail, o link chegará em alguns minutos. Confira também a caixa de spam."
-        fields={[{ name: "email", label: "E-mail", type: "email", autoComplete: "username" }]} />
+      <p className="mt-3">Informe o CPF ou o e-mail da sua conta. O link vai para o e-mail cadastrado.</p>
+      <AuthForm action={requestReset} button="Enviar link" sentText="Se houver uma conta com esses dados, o link chegará ao e-mail cadastrado em alguns minutos. Confira também a caixa de spam."
+        fields={[{ name: "email", label: "CPF ou e-mail", type: "text", autoComplete: "username" }]} />
     </>
   );
 }

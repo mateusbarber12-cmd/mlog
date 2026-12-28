@@ -26,6 +26,7 @@ export function ActionForm({ action, button, children, className = "grid gap-4 s
           <Row label={q.fee_rule ? `Taxa MLOG (regra de ${percent(q.fee_rule.percent_bp)})` : "Taxa MLOG"} value={money(q.fee_cents)} />
           <Row label="Total para a empresa" value={money(q.total_cents)} strong />
           {q.below_minimum && <p className="mt-2 font-medium text-red-800">Abaixo do valor mínimo de {money(q.minimum_cents!)}. A publicação será recusada.</p>}
+          {q.floors?.map((f, i) => { const name = q.floors!.length > 1 ? `Piso da ANTT, carga ${i + 1}` : "Piso mínimo da ANTT"; return f.cents === null ? <p key={i} className="mt-2 font-medium text-red-800">{name}: a tabela ainda não foi cadastrada. Fale com a Mlog.</p> : <div key={i}><Row label={name} value={money(f.cents)} />{f.below && <p className="font-medium text-red-800">O valor está abaixo do piso. A publicação será recusada.</p>}</div>; })}
         </dl>
       )}
     </form>

@@ -4,8 +4,9 @@ import { ActionForm } from "@/components/action-form";
 import { Deck } from "@/components/deck";
 import { TermList } from "@/components/load-terms";
 import { OfferSummary, stopsText, type ServiceCard } from "@/components/service-parts";
-import { dateTime } from "@/lib/format";
-import { answerOffer } from "@/lib/service-actions";
+import { dateTime, money } from "@/lib/format";
+import { Input } from "@/components/fields";
+import { answerOffer, proposePrice } from "@/lib/service-actions";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "../access";
 
@@ -43,6 +44,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             <div className="mt-auto pt-1 [&_button]:w-full">
               {passed(s) && <p role="status" className="mt-4 rounded-2xl bg-[#f3f3f3] p-3 text-center">{s.application === "withdrawn" ? "Você retirou a candidatura." : "Você recusou."} A oferta continua aberta se mudar de ideia.</p>}
               {s.application === "applied" ? <p role="status" className="mt-4 rounded-2xl bg-green-100 p-3 text-center font-medium text-green-950">Você se candidatou. Aguarde a empresa escolher.</p> : <ActionForm action={answerOffer} button="Tenho interesse" tone="btn-main" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="true" /></ActionForm>}
+              {s.proposal && <p role="status" className="mt-4 rounded-2xl bg-peach p-3 text-center">{s.proposal.status === "pending" ? `Você propôs ${money(s.proposal.unit_price_cents)}. Aguarde a resposta da empresa.` : s.proposal.status === "refused" ? "A empresa não aceitou sua proposta. A carga continua aberta pelo valor publicado." : "Sua proposta para esta carga foi encerrada."}</p>}
+              {s.kind === "freight" && !s.proposal && !passed(s) && <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center justify-center underline underline-offset-4">Propor outro valor</summary><ActionForm action={proposePrice} button="Enviar proposta" className="grid gap-3"><input type="hidden" name="id" value={s.id} /><Input id={`valor-${s.id}`} name="price" label={s.unit === "per_day" ? "Quanto você pede por diária (R$)" : s.unit === "per_stop" ? "Quanto você pede por entrega (R$)" : "Quanto você pede pela carga (R$)"} inputMode="decimal" required maxLength={20} /><Input id={`motivo-${s.id}`} name="reason" label="Motivo (a empresa vai ver)" required minLength={5} maxLength={300} /><p className="text-sm text-muted">Vale uma proposta por carga. Se a empresa aceitar, você ainda confirma antes de fechar.</p></ActionForm></details>}
               {!passed(s) && <ActionForm action={answerOffer} button={s.application === "applied" ? "Retirar candidatura" : "Não tenho interesse"} tone="btn-line" className="hidden"><input type="hidden" name="id" value={s.id} /><input type="hidden" name="yes" value="false" /></ActionForm>}
             </div>
           </li>

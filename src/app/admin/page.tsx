@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { EmailAlerts } from "@/components/email-alerts";
 import { requireStaff } from "@/lib/auth";
 import { money } from "@/lib/format";
@@ -19,6 +20,9 @@ export default async function Page() {
   const { roles } = await requireStaff();
   const { data, error } = await (await createClient()).rpc("admin_dashboard");
   if (error) throw error;
+  const ops = roles.some((r) => r !== "finance"), repeats = ops ? await (await createClient()).rpc("repeat_alerts") : null;
+  if (repeats?.error) throw repeats.error;
+  const repeated = (repeats?.data ?? []) as { professional_id: string; professional: string; company_id: string; company: string; days: number }[];
   const d = data as Dashboard;
   const sum = (...keys: string[]) => keys.reduce((t, k) => t + (d.services[k] ?? 0), 0);
   const max = Math.max(1, ...Object.values(d.services));
@@ -66,7 +70,9 @@ export default async function Page() {
           ) : <Empty>Nenhum serviço publicado ainda.</Empty>}
         </section>
       </div>
-      {roles.some((r) => r !== "finance") && <EmailAlerts>Cotações e ocorrências chegam na hora. Contatos e cadastros novos vêm agrupados.</EmailAlerts>}
+      {repeated.length > 0 && <section className="mt-4 bg-white p-5"><h2 className="text-xl">Mesma pessoa, mesma empresa</h2><p className="mt-1 text-muted">10 dias ou mais nos últimos 30. A repetição pode ser entendida como vínculo de emprego: converse com a empresa sobre revezar.</p>
+        <ul className="mt-3 divide-y divide-line">{repeated.map((x) => <li key={x.professional_id + x.company_id} className="flex flex-wrap justify-between gap-2 py-3"><span><Link className="font-semibold underline" href={`/admin/profissionais/${x.professional_id}`}>{x.professional}</Link> em <Link className="underline" href={`/admin/empresas/${x.company_id}`}>{x.company}</Link></span><strong>{x.days} dias</strong></li>)}</ul></section>}
+      {ops && <EmailAlerts>Cotações e ocorrências chegam na hora. Contatos e cadastros novos vêm agrupados.</EmailAlerts>}
     </div>
   );
 }

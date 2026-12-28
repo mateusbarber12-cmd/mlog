@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle, Bell, Briefcase, Building2, ChartColumn, CircleDollarSign, ClipboardList, Eye, EyeOff, FileSignature, GraduationCap, House, Search, Truck, UserPlus, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Bell, Briefcase, Building2, ChartColumn, CircleDollarSign, ClipboardList, Eye, EyeOff, FileSignature, GraduationCap, House, Search, Star, Truck, UserPlus, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
 type Item = [string, string, LucideIcon];
 const professionalItems: Item[] = [["/conta/inicio", "Início", House], ["/conta/ofertas", "Ofertas", Search], ["/conta/servicos", "Serviços", Briefcase], ["/conta/treinalog", "TreinaLog", GraduationCap], ["/conta/extrato", "Ganhos", Wallet], ["/conta", "Perfil", UserRound]];
 /** Os cinco marcados aparecem no menu do celular. O resto fica na tela inicial. */
-const companyItems: [...Item, boolean][] = [["/conta/inicio", "Início", House, true], ["/conta/servicos/novo", "Contratar", UserPlus, true], ["/conta/veiculos", "Veículos", Truck, false], ["/conta/servicos", "Serviços", ClipboardList, true], ["/conta/ocorrencias", "Ocorrências", AlertTriangle, false], ["/conta/extrato", "Carteira", CircleDollarSign, true], ["/conta/contrato", "Contrato", FileSignature, false], ["/conta/relatorios", "Relatórios", ChartColumn, false], ["/conta", "Empresa", Building2, true], ["/conta/perfil", "Meu perfil", UserRound, false]];
+const companyItems: [...Item, boolean][] = [["/conta/inicio", "Início", House, true], ["/conta/servicos/novo", "Contratar", UserPlus, true], ["/conta/veiculos", "Veículos", Truck, false], ["/conta/favoritos", "Favoritos", Star, false], ["/conta/servicos", "Serviços", ClipboardList, true], ["/conta/ocorrencias", "Ocorrências", AlertTriangle, false], ["/conta/extrato", "Carteira", CircleDollarSign, true], ["/conta/contrato", "Contrato", FileSignature, false], ["/conta/relatorios", "Relatórios", ChartColumn, false], ["/conta", "Empresa", Building2, true], ["/conta/perfil", "Meu perfil", UserRound, false]];
 const isCurrent = (path: string, href: string) => (href === "/conta" || href === "/conta/servicos/novo" ? path === href : path.startsWith(href) && !(href === "/conta/servicos" && path === "/conta/servicos/novo"));
 
 /** No celular fica fixo embaixo, como em um aplicativo. No computador, vira uma linha no topo. */

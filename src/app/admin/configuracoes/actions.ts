@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { axleList } from "./axles";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth";
 import { today } from "@/lib/format";
@@ -115,4 +116,25 @@ export async function addRegion(_: FormState, form: FormData): Promise<FormState
   if (!p.success) return { error: firstError(p.error) };
   const { error } = await db.from("regions").insert({ ...p.data, active: true });
   return error ? fail(error) : done("Cidade criada.");
+}
+
+/** Coeficientes oficiais do piso mínimo. Só entram os eixos com os dois números. */
+export async function saveAnttRates(_: FormState, form: FormData): Promise<FormState> {
+  const db = await admin(), rows: { axles: number; ccd: string; cc_cents: number }[] = [];
+  if (form.get("sure") !== "1") return { error: "Confirme que conferiu os números." };
+  for (const n of axleList) {
+    const ccd = String(form.get(`ccd_${n}`) ?? "").trim().replace(",", "."), cc = String(form.get(`cc_${n}`) ?? "").trim();
+    if (!ccd && !cc) continue;
+    const value = moneyField("").safeParse(cc);
+    if (!/^\d{1,3}(\.\d{1,4})?$/.test(ccd) || Number(ccd) <= 0 || !value.success) return { error: `Confira os números de ${n} eixos. O CCD usa vírgula, como 1,2345.` };
+    rows.push({ axles: n, ccd, cc_cents: value.data });
+  }
+  if (!rows.length) return { error: "Preencha pelo menos uma quantidade de eixos." };
+  const { error } = await db.rpc("save_antt_rates", { p_cargo: String(form.get("cargo")), p_valid_from: String(form.get("valid_from")) || null, p_source: String(form.get("source") ?? ""), p_rows: rows });
+  return error ? { error: error.message === "invalid_rates" ? "Confira a data, a portaria e os números." : fail(error).error } : done("Tabela salva.");
+}
+export async function setFloorAxles(_: FormState, form: FormData): Promise<FormState> {
+  const db = await admin();
+  const { error } = await db.rpc("set_floor_axles", { p_type: Number(form.get("id")), p_axles: Number(form.get("axles")) });
+  return error ? fail(error) : done("Salvo.");
 }
