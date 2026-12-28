@@ -1,0 +1,506 @@
+{
+ "boas-vindas": {
+  "title": "Bem-vindo à Mlog",
+  "photo": "equipe-galpao",
+  "scenes": [
+   {
+    "kind": "cover",
+    "title": "Bem-vindo à Mlog!",
+    "lines": [
+     "Oi! Que bom ter você aqui.",
+     "A Mlog conecta motoristas, ajudantes e transportadores às empresas da Bahia."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "user-check",
+    "title": "Comece pelo cadastro",
+    "items": [
+     "Preencha os seus dados",
+     "Envie os documentos",
+     "Aguarde a nossa análise"
+    ],
+    "lines": [
+     "Primeiro, preencha os seus dados.",
+     "Depois, envie as fotos dos documentos, bem legíveis.",
+     "A nossa equipe analisa e avisa você."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "search-check",
+    "title": "Escolha as ofertas",
+    "items": [
+     "Veja cidade, data e valor",
+     "Toque em Tenho interesse",
+     "Foi escolhido? Aceite"
+    ],
+    "lines": [
+     "Com o cadastro aprovado, veja a cidade, a data e o valor de cada oferta.",
+     "Gostou? Toque em Tenho interesse.",
+     "Se a empresa escolher você, chega um aviso. É só aceitar."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "camera",
+    "title": "No dia do serviço",
+    "items": [
+     "Registre o início",
+     "Faça o combinado",
+     "Envie a foto do comprovante"
+    ],
+    "lines": [
+     "No dia, registre o início pelo aplicativo.",
+     "Faça o serviço como combinado.",
+     "No fim, envie a foto do comprovante."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "star",
+    "title": "Cresça com a gente",
+    "items": [
+     "Cada serviço concluído vale pontos",
+     "Boa nota ajuda você a aparecer",
+     "Acompanhe tudo em Ganhos"
+    ],
+    "lines": [
+     "Cada serviço concluído vale pontos.",
+     "Com boas notas, você aparece melhor para as empresas.",
+     "E os seus valores ficam na aba Ganhos."
+    ]
+   },
+   {
+    "kind": "end",
+    "title": "Vamos juntos!",
+    "lines": [
+     "Aqui no TreinaLog, você aprende rápido e ganha certificado. Vamos juntos!"
+    ]
+   }
+  ]
+ },
+ "integracao": {
+  "title": "Integração Mlog",
+  "photo": "motorista",
+  "scenes": [
+   {
+    "kind": "cover",
+    "title": "Integração Mlog",
+    "lines": [
+     "Antes do primeiro serviço, conheça as regras da casa.",
+     "É rápido, e as empresas veem quem concluiu."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "handshake",
+    "title": "Como funciona",
+    "items": [
+     "Você escolhe as ofertas",
+     "O valor da oferta é o seu",
+     "Recusar não tira pontos"
+    ],
+    "lines": [
+     "Você trabalha por conta própria e escolhe as ofertas.",
+     "O valor que aparece é o seu. A taxa da Mlog é cobrada da empresa.",
+     "E recusar uma oferta não tira pontos."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "badge-check",
+    "title": "Serviço fechado",
+    "items": [
+     "A empresa escolhe",
+     "Você aceita",
+     "Só então está fechado"
+    ],
+    "lines": [
+     "Candidatar-se ainda não fecha o serviço. A empresa escolhe.",
+     "Depois, você aceita.",
+     "Só então o serviço está fechado."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "camera",
+    "title": "No dia",
+    "items": [
+     "Chegue com folga",
+     "Registre o início",
+     "Envie o comprovante legível"
+    ],
+    "lines": [
+     "Saia com folga e confira o endereço.",
+     "Registre o início pelo aplicativo.",
+     "Ao terminar, envie o comprovante, com foto legível."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "siren",
+    "title": "Imprevistos",
+    "items": [
+     "Alguém ferido? Ligue 192",
+     "Registre em Ocorrências",
+     "Não vai poder ir? Avise logo"
+    ],
+    "lines": [
+     "Se alguém se ferir, ligue primeiro para o SAMU, 192.",
+     "Atraso, avaria ou multa: registre em Ocorrências, com fotos.",
+     "Não vai poder ir? Desista pelo aplicativo o quanto antes e diga o motivo."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "wallet",
+    "title": "Pagamento",
+    "items": [
+     "A empresa confirma o serviço",
+     "Informe a nota, se for pedida",
+     "Pix na conta do seu cadastro"
+    ],
+    "lines": [
+     "A empresa confere e confirma o serviço.",
+     "Se a nota fiscal for pedida, informe o número.",
+     "O pagamento é por Pix, na conta do seu cadastro."
+    ]
+   },
+   {
+    "kind": "end",
+    "title": "Falta pouco",
+    "lines": [
+     "Agora, faça as lições da Integração e ganhe o seu certificado."
+    ]
+   }
+  ]
+ },
+ "fracionada": {
+  "title": "Entrega de carga fracionada",
+  "photo": "conferente",
+  "scenes": [
+   {
+    "kind": "cover",
+    "title": "Entrega de carga fracionada",
+    "lines": [
+     "Você sabe fazer uma entrega fracionada sem erro?",
+     "Em pouco mais de um minuto, eu te mostro."
+    ]
+   },
+   {
+    "kind": "stops",
+    "title": "O que é",
+    "lines": [
+     "Carga fracionada é quando o mesmo caminhão leva mercadoria de vários clientes.",
+     "São várias paradas, e cada uma tem a sua nota."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "clipboard-check",
+    "title": "Antes de carregar",
+    "items": [
+     "Volumes iguais aos da nota",
+     "Endereço legível",
+     "Embalagem inteira"
+    ],
+    "lines": [
+     "Antes de carregar, confira a quantidade de volumes.",
+     "Depois, o endereço de cada um.",
+     "E veja a embalagem. Se já estiver amassada, fotografe e avise antes de sair."
+    ]
+   },
+   {
+    "kind": "load",
+    "title": "A ordem certa",
+    "lines": [
+     "Agora, o segredo: a última entrega entra primeiro no caminhão.",
+     "Assim, a primeira parada fica perto da porta, e você não precisa mexer em tudo."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "boxes",
+    "title": "Arrumação da carga",
+    "items": [
+     "Pesado embaixo",
+     "Leve e frágil em cima",
+     "Nada solto"
+    ],
+    "lines": [
+     "Coloque o mais pesado embaixo.",
+     "O leve e o frágil, em cima.",
+     "E prenda a carga. Volume solto quebra e machuca."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "map-pin-check",
+    "title": "No cliente",
+    "items": [
+     "Confira o número da nota",
+     "Conte os volumes juntos",
+     "Entregue só o que é dele"
+    ],
+    "lines": [
+     "Na entrega, confira o número da nota.",
+     "Conte os volumes junto com quem recebe.",
+     "E entregue só o que é daquele cliente."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "signature",
+    "title": "Comprovante",
+    "items": [
+     "Nome legível e assinatura",
+     "Data do recebimento",
+     "Foto nítida do canhoto"
+    ],
+    "lines": [
+     "No comprovante, peça nome legível e assinatura.",
+     "Confira a data.",
+     "Tire uma foto nítida e envie pelo aplicativo."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "siren",
+    "title": "Deu problema?",
+    "items": [
+     "Peça o motivo por escrito",
+     "Tire fotos na hora",
+     "Avise antes de ir embora"
+    ],
+    "lines": [
+     "Faltou volume, avariou ou o cliente recusou? Não discuta. Peça o motivo por escrito.",
+     "Tire fotos na hora.",
+     "Avise a empresa antes de ir embora e registre em Ocorrências."
+    ]
+   },
+   {
+    "kind": "end",
+    "title": "Agora é com você",
+    "lines": [
+     "Pronto! Responda às perguntas e pegue o seu certificado."
+    ]
+   }
+  ]
+ },
+ "defensiva": {
+  "title": "Direção defensiva",
+  "photo": "motorista",
+  "scenes": [
+   {
+    "kind": "cover",
+    "title": "Direção defensiva",
+    "lines": [
+     "Dirigir bem não é só não errar.",
+     "É evitar o acidente, mesmo quando o erro é do outro."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "circle-gauge",
+    "title": "Antes de sair",
+    "items": [
+     "Pneus com sulco de 1,6 mm ou mais",
+     "Freios e luzes",
+     "Carga presa"
+    ],
+    "lines": [
+     "Comece pelos pneus: o sulco precisa ter pelo menos 1,6 mm.",
+     "Teste os freios e as luzes.",
+     "E confira se a carga está bem presa."
+    ]
+   },
+   {
+    "kind": "gap",
+    "title": "Distância segura",
+    "lines": [
+     "Escolha um poste. Quando o carro da frente passar por ele, conte dois segundos.",
+     "Se você passar antes disso, está perto demais.",
+     "Com chuva ou veículo pesado, aumente: quatro segundos ou mais."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "smartphone",
+    "title": "Celular",
+    "items": [
+     "Programe a rota parado",
+     "Mexer dirigindo é infração gravíssima",
+     "Precisa usar? Pare em local seguro"
+    ],
+    "lines": [
+     "Programe a rota antes de sair, com o veículo parado.",
+     "Segurar ou mexer no celular dirigindo é infração gravíssima.",
+     "Se precisar usar, pare em um local seguro."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "cloud-rain",
+    "title": "Na chuva",
+    "items": [
+     "Reduza a velocidade",
+     "Ligue o farol baixo",
+     "Volante leve? Tire o pé e não freie forte"
+    ],
+    "lines": [
+     "Na chuva, reduza a velocidade.",
+     "Ligue o farol baixo e evite movimentos bruscos.",
+     "Se o volante ficar leve, tire o pé do acelerador, segure firme e não freie forte."
+    ]
+   },
+   {
+    "kind": "rest",
+    "title": "Descanso",
+    "lines": [
+     "Quem dirige carga como profissional não pode passar de 5h30 seguidas ao volante.",
+     "A cada seis horas, são pelo menos 30 minutos de descanso.",
+     "Bateu o sono? Pare. Café e música não resolvem."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "shield-check",
+    "title": "Sempre",
+    "items": [
+     "Cinto em todos",
+     "Zero álcool",
+     "Na dúvida, não ultrapasse"
+    ],
+    "lines": [
+     "Cinto em todos, em todas as viagens.",
+     "Nada de álcool antes de dirigir.",
+     "E, na dúvida, não ultrapasse. Chegar é o que importa."
+    ]
+   },
+   {
+    "kind": "end",
+    "title": "Agora é com você",
+    "lines": [
+     "Pronto! Responda às perguntas e pegue o seu certificado."
+    ]
+   }
+  ]
+ },
+ "nota-fiscal": {
+  "title": "Como emitir a nota fiscal",
+  "photo": "auxiliar-deposito",
+  "scenes": [
+   {
+    "kind": "cover",
+    "title": "Como emitir a nota fiscal",
+    "lines": [
+     "Fez o serviço? Agora falta a nota fiscal.",
+     "Para quem é MEI, ela é gratuita e feita pela internet."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "file-check",
+    "title": "Quando emitir",
+    "items": [
+     "Cliente é empresa: obrigatória",
+     "Site oficial: gov.br/nfse",
+     "Não paga para emitir"
+    ],
+    "lines": [
+     "Quando o cliente é uma empresa, o MEI precisa emitir a nota.",
+     "O site oficial é gov.br/nfse.",
+     "Emitir ali não custa nada. Desconfie de quem cobra."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "key-round",
+    "title": "O que ter em mãos",
+    "items": [
+     "Conta gov.br prata ou ouro",
+     "CNPJ de quem contratou",
+     "Valor e data do serviço"
+    ],
+    "lines": [
+     "Você vai precisar da sua conta gov.br, nível prata ou ouro.",
+     "Do CNPJ de quem vai receber a nota.",
+     "E do valor e da data do serviço."
+    ]
+   },
+   {
+    "kind": "steps",
+    "title": "Passo a passo",
+    "items": [
+     "Entre com a conta gov.br",
+     "Complete o cadastro, na primeira vez",
+     "Escolha emitir a nota",
+     "Data do serviço e CNPJ do cliente",
+     "Cidade, descrição e valor",
+     "Confira, emita e salve o PDF"
+    ],
+    "lines": [
+     "No site, entre com a conta gov.br.",
+     "Na primeira vez, complete o seu cadastro.",
+     "Escolha a opção de emitir a nota.",
+     "Informe a data do serviço e o CNPJ do cliente.",
+     "Depois, a cidade, a descrição e o valor.",
+     "Confira tudo, emita e salve o PDF."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "truck",
+    "title": "Usa veículo próprio?",
+    "items": [
+     "Frete dentro da cidade: nota de serviço",
+     "Entre cidades: em geral, é o CT-e",
+     "Confirme com um contador"
+    ],
+    "lines": [
+     "Faz frete com o próprio veículo? Dentro da cidade, é nota de serviço.",
+     "Entre cidades, em geral, o documento é outro: o CT-e.",
+     "A regra muda conforme o caso. Confirme com um contador."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "wallet",
+    "title": "No aplicativo",
+    "items": [
+     "Abra o serviço concluído",
+     "Informe o número da nota",
+     "Sem a nota pedida, o valor espera"
+    ],
+    "lines": [
+     "Depois, abra o serviço no aplicativo.",
+     "Informe o número da nota.",
+     "Se a nota foi pedida e não chegou, o valor fica aguardando."
+    ]
+   },
+   {
+    "kind": "list",
+    "icon": "undo-2",
+    "title": "Errou?",
+    "items": [
+     "Dá para cancelar ou substituir",
+     "Confira CNPJ, valor e data",
+     "Avise a empresa"
+    ],
+    "lines": [
+     "Errou alguma coisa? O próprio site permite cancelar ou substituir a nota.",
+     "Confira de novo o CNPJ, o valor e a data.",
+     "E avise a empresa sobre a nota nova."
+    ]
+   },
+   {
+    "kind": "end",
+    "title": "Agora é com você",
+    "lines": [
+     "Pronto! Responda às perguntas e pegue o seu certificado."
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+begin;
+set local timezone to 'America/Bahia';
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+select plan(16);
+set local session_replication_role = replica;
+truncate companies, professionals, contract_versions, contract_acceptances, contract_settings, onboarding_lessons, course_completions cascade;
+set local session_replication_role = origin;
+grant usage on schema extensions to authenticated;
+insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'o' || i || '@teste.local', now() from generate_series(1, 4) i;
+create function pg_temp.login(i int) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
+insert into professionals (id, user_id, kinds, full_name, cpf, status) values
+  ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002', '{helper}', 'Ajudante A', '52998224725', 'pending'),
+  ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003', '{driver}', 'Motorista B', '11144477735', 'suspended');
+set local role authenticated;
+select pg_temp.login(4);
+select throws_ok($$ select complete_course('fracionada', '{1,0,2}') $$, '42501', null, 'sem cadastro não conclui');
+select pg_temp.login(2);
+select throws_ok($$ insert into course_completions (professional_id, course) values ('20000000-0000-0000-0000-000000000002', 'fracionada') $$, '42501', null, 'não grava direto na tabela');
+select throws_ok($$ select private.course_key('fracionada') $$, '42501', null, 'não lê o gabarito');
+select is(complete_course('fracionada', '{1,1,2}')->'wrong', '[2]'::jsonb, 'aponta a pergunta errada');
+select is(complete_course('fracionada')->'wrong', '[1, 2, 3]'::jsonb, 'sem resposta não passa');
+select is((select count(*)::int from course_completions), 0, 'erro não gera certificado');
+select is(complete_course('fracionada', '{1,0,2}')->'wrong', '[]'::jsonb, 'acerta tudo');
+select is(complete_course('fracionada', '{1,0,2}')->'wrong', '[]'::jsonb, 'repetir não dá erro');
+select is((select count(*)::int from course_completions), 1, 'um certificado por curso');
+select throws_ok($$ select complete_course('outro', '{1}') $$, 'P0001', 'course_unfinished', 'curso desconhecido');
+select throws_ok($$ select complete_course('integracao') $$, 'P0001', 'course_unfinished', 'integração exige as lições');
+select count(complete_lesson(x)) from unnest('{mlog,candidatura,dia,seguranca,pagamento,pontos}'::text[]) x;
+select lives_ok($$ select complete_course('integracao') $$, 'integração concluída gera certificado');
+select set_config('test.code', (select code from course_completions where course = 'fracionada'), true);
+select pg_temp.login(3);
+select is((select count(*)::int from course_completions), 0, 'não vê certificado de outra pessoa');
+reset role;
+set local role anon;
+select is(check_certificate(lower(current_setting('test.code'))) - 'completed_at', '{"name":"Ajudante A","course":"fracionada","test":false}'::jsonb, 'conferência pública mostra só o necessário');
+select is(check_certificate('NAOEXISTE'), null, 'código inexistente');
+reset role;
+update professionals set user_id = null where id = '20000000-0000-0000-0000-000000000002';
+select is((select count(*)::int from course_completions), 0, 'conta excluída perde os certificados');
+select * from finish();
+rollback;

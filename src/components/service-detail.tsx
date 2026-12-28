@@ -1,3 +1,4 @@
+import { courseTitle } from "@/lib/courses";
 import { workText, type Work } from "@/lib/work";
 import { Avatar } from "@/components/avatar";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ type Detail = Omit<ServiceCard, "professional"> & {
   requires_ciot: boolean; ciot: string | null; payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null; photo: number | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
   history: { to: string; reason: string | null; at: string }[]; proofs: { id: string; receiver: string; at: string }[]; occurrences: (Incident & { id: string; description: string; resolution: string | null; at: string; files: string[] })[];
 };
-type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; onboarded: boolean; photo: number | null; points: number; rating: number | null } & Work;
+type Candidate = { id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; onboarded: boolean; courses: string[]; photo: number | null; points: number; rating: number | null } & Work;
 export type Role = "company" | "professional" | "operations" | "finance" | "admin";
 const severities: Record<string, string> = { low: "Baixa", medium: "Média", high: "Alta" };
 const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.status === "in_progress" && s.destination ? `${s.stops ? s.areas!.split(",")[0] : s.destination}, ${s.destination_city}, BA` : `${s.origin}, ${s.origin_city}, BA`)}`;
@@ -113,7 +114,7 @@ async function Candidates({ id }: { id: string }) {
   if (error) throw error;
   const all = data as Candidate[];
   const list = (rows: Candidate[], button: string) => <ul className="divide-y divide-line">{rows.map((c) => (
-    <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="flex min-w-0 items-center gap-3">{c.applied && <Avatar id={c.id} version={c.photo} name={c.name} className="size-14" />}<div className="min-w-0"><p className="text-lg font-semibold">{c.name}{c.onboarded && <span className="ml-2 inline-block rounded-full bg-[#d9efe6] px-3 py-0.5 text-sm font-medium text-[#0b6455]">Integração feita</span>}</p><p className="text-muted">{[c.city, c.vehicle ?? (c.cnh && `CNH ${c.cnh}`), score(c)].filter(Boolean).join(" · ")}</p></div></div>
+    <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="flex min-w-0 items-center gap-3">{c.applied && <Avatar id={c.id} version={c.photo} name={c.name} className="size-14" />}<div className="min-w-0"><p className="text-lg font-semibold">{c.name}{c.onboarded && <span className="ml-2 inline-block rounded-full bg-[#d9efe6] px-3 py-0.5 text-sm font-medium text-[#0b6455]">Integração feita</span>}</p>{c.courses.length > 0 && <p className="mt-1 flex flex-wrap gap-1.5">{c.courses.map((x) => <span key={x} className="rounded-full bg-peach px-3 py-0.5 text-sm font-medium text-brand-dark">Curso: {courseTitle(x)}</span>)}</p>}<p className="text-muted">{[c.city, c.vehicle ?? (c.cnh && `CNH ${c.cnh}`), score(c)].filter(Boolean).join(" · ")}</p></div></div>
       <ActionForm action={chooseProfessional} button={button} className="hidden"><input type="hidden" name="id" value={id} /><input type="hidden" name="professional_id" value={c.id} /></ActionForm></li>))}</ul>;
   const applied = all.filter((c) => c.applied), others = all.filter((c) => !c.applied);
   return (

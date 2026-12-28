@@ -1,4 +1,4 @@
-import { Bell, BookOpenCheck, Camera, ChevronRight, FileSignature, GraduationCap, IdCard, KeyRound, LogOut, MessageCircle, Star, UserX, type LucideIcon } from "lucide-react";
+import { Bell, BookOpenCheck, Camera, ChevronRight, CirclePlay, FileSignature, GraduationCap, IdCard, KeyRound, LogOut, MessageCircle, Star, UserX, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
 import type { loadStart } from "@/app/conta/start";
@@ -16,7 +16,7 @@ export async function ProfileMenu({ start, compact }: { start: Awaited<ReturnTyp
   const { data: score, error } = await (await createClient()).rpc("professional_score", { p_id: start.id });
   if (error) throw error;
   const left = start.lessons.filter((l) => !start.done.has(l.id)).length;
-  const links: [string, LucideIcon, string, string?][] = [["/conta/integracao", GraduationCap, "Integração", left ? `Faltam ${left}` : undefined],
+  const links: [string, LucideIcon, string, string?][] = [["/conta/integracao", GraduationCap, "Integração", left ? `Faltam ${left}` : undefined], ["/conta/treinalog", CirclePlay, "TreinaLog: cursos e certificados", "Novo"],
     ...(compact ? [] : [["/conta/cadastro", IdCard, "Dados, documentos e veículos"], ["/conta/avaliacoes", Star, "Pontos e avaliações"]] as [string, LucideIcon, string][]),
     ["/conta/foto", Camera, "Foto de perfil", start.photo ? undefined : "Adicionar"], ["/conta/contrato", FileSignature, "Contrato", start.unsigned ? "Pendente" : undefined], ["/conta/privacidade", BookOpenCheck, "Aviso de privacidade"], ["/conta/avisos", Bell, "Avisos e notificações"], ["/conta/ajuda", MessageCircle, "Central de ajuda"], ["/recuperar-senha", KeyRound, "Trocar senha"]];
   return (
