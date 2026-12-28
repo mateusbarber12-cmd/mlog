@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { dateTime, money, percent, phone } from "@/lib/format";
-import { answerChoice, cancelService, chooseProfessional, confirmDelivery, leaveService, releasePayment, reviewService, reportOccurrence, answerProposal, setLoadDocs, resolveOccurrence, setCiot, setInvoice, startService } from "@/lib/service-actions";
+import { answerChoice, cancelService, chooseProfessional, confirmDelivery, leaveService, releasePayment, reviewService, reportOccurrence, answerProposal, setLoadDocs, resolveOccurrence, setCiot, startService } from "@/lib/service-actions";
 import { statusLabel } from "@/lib/service-status";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
@@ -15,6 +15,7 @@ import { FavoriteButton } from "./favorite";
 import { contractRecord, type ServiceContract } from "@/lib/service-contract";
 import { levelOf } from "@/lib/levels";
 import { Card, Input, Select } from "./fields";
+import { InvoiceCard, type Invoice } from "./invoice";
 import { Facts } from "./registration";
 import { priceText, Progress, route, StatusBadge, stopsText, type ServiceCard } from "./service-parts";
 import { LoadTags, TermList } from "./load-terms";
@@ -43,10 +44,11 @@ const quick = "card flex min-h-22 flex-1 flex-col items-center justify-center ga
 export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }) {
   if (!z.uuid().safeParse(id).success) notFound();
   const db = await createClient();
-  const [{ data, error }, cash, paper] = await Promise.all([db.rpc("service_view", { p_id: id }), db.rpc("service_money", { p_id: id }), db.rpc("service_contract", { p_service: id })]);
+  const [{ data, error }, cash, paper, notes] = await Promise.all([db.rpc("service_view", { p_id: id }), db.rpc("service_money", { p_id: id }), db.rpc("service_contract", { p_service: id }), db.from("service_invoices").select("id, number, amount_cents, status, review_note, created_at").eq("service_id", id).order("created_at", { ascending: false })]);
   if (error) throw error;
   if (cash.error) throw cash.error;
   if (paper.error) throw paper.error;
+  if (notes.error) throw notes.error;
   const contract = paper.data as ServiceContract | null;
   if (!data) notFound();
   const m = cash.data as ServiceMoney, disputed = !!m.dispute && !m.dispute.resolution, s = data as Detail, company = roles.includes("company"), professional = roles.includes("professional"), ops = roles.includes("operations") || roles.includes("admin"), finance = roles.includes("finance") || roles.includes("admin");
@@ -91,8 +93,8 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           <ActionForm action={confirmDelivery} button="Confirmar serviço" className="grid max-w-md gap-4">{hid}{company && <StarInput />}<Input name="comment" label={company ? "Comentário (opcional)" : "Motivo da confirmação pela MLOG"} required={!company} maxLength={500} /></ActionForm>
           {company && !disputed && <Reveal label="Algo deu errado? Contestar"><ActionForm action={openDispute} button="Abrir contestação" tone="btn-line" className="grid max-w-md gap-3">{hid}<Input id="dispute" name="reason" label="O que aconteceu (o profissional vai ver)" required minLength={5} maxLength={500} /></ActionForm></Reveal>}</Card>)}
       {company && settled && !s.rating && s.professional && <Card title="Avaliar profissional" intro={`Como foi o serviço de ${s.professional.name}? A nota conta pontos para a pessoa e não pode ser trocada.`}><ActionForm action={reviewService} button="Enviar avaliação" className="grid max-w-md gap-4">{hid}<StarInput /><Input name="comment" label="Comentário (opcional)" maxLength={500} /></ActionForm></Card>}
-      {(professional || ops) && (s.status === "delivered" || s.status === "awaiting_payment") && !s.released && s.requires_invoice && <Card title="Nota fiscal" intro={s.invoice ? `Informada: ${s.invoice}` : "Necessária para liberar o valor."}><ActionForm action={setInvoice} button={s.invoice ? "Corrigir número" : "Salvar nota fiscal"} className="grid max-w-md gap-3">{hid}<Input name="number" label="Número da nota fiscal" required maxLength={60} /></ActionForm></Card>}
-      {finance && s.status === "awaiting_payment" && !s.released && <Card title="Liberar valor" intro={`${s.requires_invoice ? (s.invoice ? `Confira a nota fiscal ${s.invoice}. ` : "Falta a nota fiscal do profissional. ") : ""}${s.release_days ? `Prazo de ${s.release_days} dias após a confirmação.` : "Sem prazo de espera."}`}>{(!s.requires_invoice || s.invoice) && <ActionForm action={releasePayment} button="Liberar valor" className="hidden">{hid}</ActionForm>}</Card>}
+      {(professional || ops || finance) && s.requires_invoice && (s.status === "delivered" || settled) && (notes.data!.length > 0 || !s.released) && <InvoiceCard service={id} code={Number(s.code)} cents={s.unit_price_cents * s.units} freight={s.kind === "freight"} list={notes.data as Invoice[]} canSend={professional && !s.released} finance={finance} />}
+      {finance && s.status === "awaiting_payment" && !s.released && <Card title="Liberar valor" intro={`${s.requires_invoice ? (s.invoice ? `Nota fiscal ${s.invoice} aprovada. ` : "Falta aprovar a nota fiscal do prestador. ") : ""}${s.release_days ? `Prazo de ${s.release_days} dias após a confirmação.` : "Sem prazo de espera."}`}>{(!s.requires_invoice || s.invoice) && <ActionForm action={releasePayment} button="Liberar valor" className="hidden">{hid}</ActionForm>}</Card>}
 
       <Card title="Detalhes">
         <Facts items={[

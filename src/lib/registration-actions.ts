@@ -110,7 +110,7 @@ export async function savePaymentAccount(_: FormState, form: FormData): Promise<
 }
 
 const extensions: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
-export type UploadTarget = { professionalId?: string; vehicleId?: string; serviceId?: string; occurrenceId?: string };
+export type UploadTarget = { professionalId?: string; vehicleId?: string; serviceId?: string; occurrenceId?: string; invoiceFor?: string };
 
 /** Autoriza o envio direto do navegador ao armazenamento privado. */
 export async function startUpload(target: UploadTarget, type: string, size: number): Promise<{ path: string; token: string } | { error: string }> {
@@ -120,6 +120,7 @@ export async function startUpload(target: UploadTarget, type: string, size: numb
   let folder = `professional/${target.professionalId}`;
   if (target.serviceId) folder = `service/${target.serviceId}`;
   if (target.occurrenceId) folder = `occurrence/${target.occurrenceId}`;
+  if (target.invoiceFor) folder = `invoice/${target.invoiceFor}`;
   if (target.vehicleId) {
     const { data } = await db.from("vehicles").select("owner_company_id, owner_professional_id").eq("id", target.vehicleId).maybeSingle();
     if (!data) return { error: "Veículo não encontrado." };

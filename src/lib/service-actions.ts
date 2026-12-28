@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getAccount } from "./auth";
 import { dbError } from "./db-errors";
 import { bahiaTime } from "./format";
-import { firstError, moneyField, type Floor, type FormState } from "./parse";
+import { firstError, moneyField, type Floor, type FormState, toCents } from "./parse";
 import { createClient } from "./supabase/server";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -147,7 +147,12 @@ export async function reportIncident(f: FormData): Promise<{ id: string; service
 export async function attachIncidentFile(id: string, path: string): Promise<FormState> { return run("attach_occurrence_file", { p_occurrence: id, p_path: path }, "Enviado."); }
 export async function reportOccurrence(_: FormState, f: FormData) { return run("report_occurrence", { p_service: text(f, "id"), p_severity: z.enum(["low", "medium", "high"]).catch("medium").parse(f.get("severity")), p_description: text(f, "description") }, "Ocorrência registrada."); }
 export async function resolveOccurrence(_: FormState, f: FormData) { return run("resolve_occurrence", { p_id: text(f, "id"), p_resolution: text(f, "resolution") }, ""); }
-export async function setInvoice(_: FormState, f: FormData) { return run("set_invoice", { p_service: text(f, "id"), p_number: text(f, "number") }, "Nota fiscal salva."); }
+export async function submitInvoice(service: string, number: string, amount: string, path: string): Promise<FormState> {
+  const cents = toCents(amount);
+  if (!cents) return { error: "Informe o valor da nota." };
+  return run("submit_invoice", { p_service: service, p_number: number, p_amount: cents, p_path: path }, "Nota enviada. O financeiro vai conferir.");
+}
+export async function reviewInvoice(_: FormState, f: FormData) { return run("review_invoice", { p_id: text(f, "id"), p_approve: f.get("approve") === "true", p_note: text(f, "note") }, "Nota conferida."); }
 export async function releasePayment(_: FormState, f: FormData) { return run("release_payment", { p_service: text(f, "id") }, ""); }
 export async function setLoadDocs(_: FormState, f: FormData) { return run("set_load_docs", { p_service: text(f, "id"), d: { toll_voucher: text(f, "toll_voucher"), insurer: text(f, "insurer"), policy: text(f, "policy") } }, "Dados salvos."); }
 export async function proposePrice(_: FormState, f: FormData): Promise<FormState> {

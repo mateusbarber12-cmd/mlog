@@ -5,6 +5,7 @@ set search_path = public, extensions;
 select plan(24);
 set local session_replication_role = replica;
 truncate companies, professionals, audit_log cascade;
+update risk_settings set provider = null, required_kinds = default; -- o banco local pode ter sobras do teste de tela
 set local session_replication_role = origin;
 grant usage on schema extensions to authenticated;
 insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-00000000000' || i)::uuid, 'r' || i || '@teste.local', now() from generate_series(1, 4) i;
