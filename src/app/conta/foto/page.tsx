@@ -1,5 +1,4 @@
 import { Check } from "lucide-react";
-import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Avatar } from "@/components/avatar";
 import { loadStart } from "../start";
@@ -10,7 +9,6 @@ export default async function Page() {
   const start = await loadStart();
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/conta" className="inline-flex min-h-11 items-center underline underline-offset-4">Voltar ao perfil</Link>
       <h1 className="mt-1">Foto de perfil</h1>
       <p className="mt-2 text-muted">A empresa reconhece você na chegada. Só a Mlog e as empresas em que você se candidatou ou foi escolhido podem ver.</p>
       <section className="mt-5 bg-white p-6">

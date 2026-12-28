@@ -19,7 +19,7 @@ export default async function Page() {
   const next = library.find((c) => !c.ok);
   return (
     <>
-      <section className="rounded-[1.75rem] bg-[radial-gradient(circle_at_85%_0,#1d4c78,#0c2a46_60%)] p-6 text-white sm:p-9">
+      <section className="rounded-[1.75rem] bg-[radial-gradient(circle_at_85%_0,#1d4c78,#0c2a46_60%)] p-6 text-white sm:p-9 [&>p]:first-of-type:mt-0">
         <h1 className="text-[2.1rem]!">Treina<span className="text-brand">Log</span></h1><p className="mt-3 max-w-md text-lg text-[#dbe4ec]">Cursos gratuitos com aulas curtas, prova e certificado.</p>
         <div className="mt-5 flex flex-wrap items-center gap-4">{next && <Link href={next.href} className="btn-main max-sm:w-full"><Play aria-hidden className="size-5" />{next.seen ? "Continuar" : "Começar"}: {next.id === "integracao" ? "Integração" : next.title}</Link>}
           <p className="inline-flex items-center gap-2 font-medium"><Award aria-hidden className="size-6 text-brand" />{done.length === 1 ? "1 certificado" : `${done.length} certificados`}</p></div>

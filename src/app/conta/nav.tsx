@@ -5,16 +5,16 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 type Item = [string, string, LucideIcon];
-const professionalItems: Item[] = [["/conta/inicio", "Início", House], ["/conta/ofertas", "Ofertas", Search], ["/conta/servicos", "Serviços", Briefcase], ["/conta/treinalog", "TreinaLog", GraduationCap], ["/conta/extrato", "Ganhos", Wallet], ["/conta", "Perfil", UserRound]];
+const professionalItems: Item[] = [["/conta/inicio", "Início", House], ["/conta/ofertas", "Ofertas", Search], ["/conta/servicos", "Serviços", Briefcase], ["/conta/treinalog", "TreinaLog", GraduationCap], ["/conta/extrato", "Ganhos", Wallet]];
 /** Os cinco marcados aparecem no menu do celular. O resto fica na tela inicial. */
 const companyItems: [...Item, boolean][] = [["/conta/inicio", "Início", House, true], ["/conta/servicos/novo", "Contratar", UserPlus, true], ["/conta/veiculos", "Veículos", Truck, false], ["/conta/favoritos", "Favoritos", Star, false], ["/conta/servicos", "Serviços", ClipboardList, true], ["/conta/ocorrencias", "Ocorrências", AlertTriangle, false], ["/conta/extrato", "Carteira", CircleDollarSign, true], ["/conta/contrato", "Contrato", FileSignature, false], ["/conta/relatorios", "Relatórios", ChartColumn, false], ["/conta", "Empresa", Building2, true], ["/conta/perfil", "Meu perfil", UserRound, false]];
 const isCurrent = (path: string, href: string) => (href === "/conta" || href === "/conta/servicos/novo" ? path === href : path.startsWith(href) && !(href === "/conta/servicos" && path === "/conta/servicos/novo"));
 
-/** No celular fica fixo embaixo, como em um aplicativo. No computador, vira uma linha no topo. */
+/** No celular fica fixo embaixo e some nas telas internas, que têm a seta de voltar. No computador, vira uma linha no topo. */
 export function AccountNav() {
-  const path = usePathname(), at = professionalItems.findIndex(([href]) => isCurrent(path, href) || (href === "/conta/treinalog" && path.startsWith("/conta/integracao")));
+  const path = usePathname(), at = professionalItems.findIndex(([href]) => isCurrent(path, href) || (href === "/conta/treinalog" && path.startsWith("/conta/integracao"))), root = professionalItems.some(([href]) => href === path);
   return (
-    <nav aria-label="Minha conta" style={{ viewTransitionName: "app-nav" }} className="fixed inset-x-0 bottom-0 z-20 border-t border-[#e6e6e6] bg-white pb-[env(safe-area-inset-bottom)] md:static md:border-b md:border-t-0 md:pb-3">
+    <nav aria-label="Minha conta" style={{ viewTransitionName: "app-nav" }} className={`fixed inset-x-0 bottom-0 z-20 border-t border-[#e3e8ee] bg-white pb-[env(safe-area-inset-bottom)] md:static md:border-b md:border-t-0 md:py-2 ${root ? "" : "max-md:hidden"}`}>
       <ul className="mx-auto flex max-w-5xl md:gap-1 md:px-4">
         {professionalItems.map(([href, label, Icon], i) => (
           <li key={href} className="min-w-0 flex-1 md:flex-none">
@@ -61,8 +61,8 @@ export function HideValues() {
 
 export function NoticeBell({ unread }: { unread: number }) {
   return (
-    <Link href="/conta/avisos" aria-label={unread ? `Avisos, ${unread} não ${unread === 1 ? "lido" : "lidos"}` : "Avisos"} className="relative grid size-12 place-items-center rounded-full hover:bg-[#f3f3f3]">
-      <Bell aria-hidden strokeWidth={1.8} />{unread > 0 && <span aria-hidden className="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-brand px-1 text-xs font-semibold leading-5">{unread > 9 ? "9+" : unread}</span>}
+    <Link href="/conta/avisos" aria-label={unread ? `Avisos, ${unread} não ${unread === 1 ? "lido" : "lidos"}` : "Avisos"} className="relative grid size-11 shrink-0 place-items-center rounded-full hover:bg-black/5">
+      <Bell aria-hidden strokeWidth={1.8} />{unread > 0 && <span aria-hidden className="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-brand px-1 text-xs font-semibold leading-5 text-ink">{unread > 9 ? "9+" : unread}</span>}
     </Link>
   );
 }

@@ -30,11 +30,7 @@ export async function Statement({ view, id = null, query, links }: { view: View;
   const cash = view === "mlog", inName = cash ? "Entradas" : "Créditos", outName = cash ? "Saídas" : "Débitos";
   const title = (r: Row) => links ? <Link href={`/admin/financeiro/lancamento/${r.id}`} className="font-semibold underline">{r.description}</Link> : <span className="font-semibold">{r.description}</span>;
   const amount = (v: number | null, sign = "") => (v ? `${sign}${money(v)}` : "–");
-  return (
-    <section id="extrato" className="mt-4 bg-white p-5 sm:p-6">
-      <h2 className="text-2xl">Extrato</h2>
-      <nav aria-label="Período rápido" className="mt-4 flex flex-wrap gap-2">{[7, 30, 90].map((n) => { const start = new Date(Date.parse(today()) - n * 864e5).toISOString().slice(0, 10); return <Link key={n} scroll={false} href={`?${new URLSearchParams({ de: start, ate: today(), tipo: kind })}`} aria-current={from === start && to === today() ? "true" : undefined} className="flex min-h-11 items-center rounded-full border border-[#cfd3d6] px-4 text-[0.95rem] aria-[current=true]:border-brand-dark aria-[current=true]:bg-peach aria-[current=true]:font-semibold">Últimos {n} dias</Link>; })}</nav>
-      {view === "company" && <nav aria-label="Histórico" className="mt-3 flex flex-wrap gap-2">{[["", "Todas"], ...Object.entries(walletGroups).map(([k, [l]]) => [k, l])].map(([k, l]) => <Link key={k} scroll={false} href={`?${new URLSearchParams({ de: from, ate: to, tipo: k })}`} aria-current={kind === k ? "true" : undefined} className="flex min-h-11 items-center rounded-full border border-[#cfd3d6] px-4 text-[0.95rem] aria-[current=true]:border-brand-dark aria-[current=true]:bg-peach aria-[current=true]:font-semibold">{l}</Link>)}</nav>}
+  const filter = <>
       <form className="mt-4 flex flex-wrap items-end gap-3">
         <div><label className="label" htmlFor="de">De</label><input id="de" name="de" type="date" defaultValue={from} className="field" /></div>
         <div><label className="label" htmlFor="ate">Até</label><input id="ate" name="ate" type="date" defaultValue={to} className="field" /></div>
@@ -42,6 +38,13 @@ export async function Statement({ view, id = null, query, links }: { view: View;
         <button className="btn-line">Filtrar</button>
       </form>
       <ExportLinks href={`/exportar/extrato?${new URLSearchParams({ visao: view, id: id ?? "", de: from, ate: to, tipo: kind })}`} />
+  </>;
+  return (
+    <section id="extrato" className="mt-4 bg-white p-5 sm:p-6">
+      <h2 className="text-2xl">Extrato</h2>
+      <nav aria-label="Período rápido" className="mt-4 flex flex-wrap gap-2">{[7, 30, 90].map((n) => { const start = new Date(Date.parse(today()) - n * 864e5).toISOString().slice(0, 10); return <Link key={n} scroll={false} href={`?${new URLSearchParams({ de: start, ate: today(), tipo: kind })}`} aria-current={from === start && to === today() ? "true" : undefined} className="flex min-h-11 items-center rounded-full border border-[#cfd3d6] px-4 text-[0.95rem] aria-[current=true]:border-brand-dark aria-[current=true]:bg-peach aria-[current=true]:font-semibold">Últimos {n} dias</Link>; })}</nav>
+      {view === "company" && <nav aria-label="Histórico" className="mt-3 flex flex-wrap gap-2">{[["", "Todas"], ...Object.entries(walletGroups).map(([k, [l]]) => [k, l])].map(([k, l]) => <Link key={k} scroll={false} href={`?${new URLSearchParams({ de: from, ate: to, tipo: k })}`} aria-current={kind === k ? "true" : undefined} className="flex min-h-11 items-center rounded-full border border-[#cfd3d6] px-4 text-[0.95rem] aria-[current=true]:border-brand-dark aria-[current=true]:bg-peach aria-[current=true]:font-semibold">{l}</Link>)}</nav>}
+      {view === "professional" ? <details open={!!(query.de || query.ate || query.tipo) || undefined} className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center font-medium text-brand-dark">Filtrar e baixar extrato</summary>{filter}</details> : filter}
       <dl className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[["Saldo anterior", d.opening_cents], [inName, d.credit_cents], [outName, d.debit_cents], ["Saldo final", d.closing_cents]].map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="text-xl font-semibold tabular-nums">{money(Number(v))}</dd></div>)}
       </dl>

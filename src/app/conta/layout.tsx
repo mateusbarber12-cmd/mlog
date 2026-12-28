@@ -8,11 +8,11 @@ import { money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../(auth)/actions";
 import { SwipeTabs } from "./swipe-tabs";
+import { AppBar } from "./app-bar";
 import { AccountNav, CompanyNav, HideValues, NoticeBell } from "./nav";
 
 export const metadata: Metadata = { title: "Minha conta", robots: { index: false } };
-/** viewportFit deixa o menu de baixo respeitar a área segura do celular. */
-export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#0c2a46" };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const account = await getAccount();
@@ -21,21 +21,30 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const { count } = await (await createClient()).from("notifications").select("id", { count: "exact", head: true }).is("read_at", null);
   const member = account.active && !account.roles.length && (account.companyId || account.professionalId);
   if (member && account.companyId) return <CompanyShell companyId={account.companyId} unread={count ?? 0}>{children}</CompanyShell>;
-  const test = member && (await (await createClient()).from("professionals").select("is_test").eq("id", account.professionalId!).maybeSingle()).data?.is_test;
+  if (member) return <AppShell id={account.professionalId!} unread={count ?? 0}>{children}</AppShell>;
   return (
     <div className="app min-h-dvh bg-[#f6f6f7]">
-      {test && <TestBanner />}
-      <header style={{ viewTransitionName: "app-top" }} className="border-b border-[#eaeaea] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2"><Logo className="h-11" />
-          <div className="flex items-center">{member && <NoticeBell unread={count ?? 0} />}<form action={signOut}><button className="min-h-11 px-3 text-[0.95rem] underline underline-offset-4">Sair</button></form></div></div>
-      </header>
-      {member && <AccountNav />}
-      <main className={`mx-auto max-w-5xl px-4 pt-6 sm:pt-8 ${member ? "pb-28 md:pb-12" : "pb-12"}`}>{member ? <SwipeTabs>{children}</SwipeTabs> : children}</main>
+      <header className="border-b border-[#eaeaea] bg-white"><div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2"><Logo className="h-11" /><form action={signOut}><button className="min-h-11 px-3 text-[0.95rem] underline underline-offset-4">Sair</button></form></div></header>
+      <main className="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:pt-8">{children}</main>
     </div>
   );
 }
 
-const TestBanner = () => <p className="bg-[#0c2a46] px-4 py-2 text-center text-sm font-medium text-white">Conta de teste. Depósitos, pagamentos e reembolsos são simulados, sem dinheiro real.</p>;
+/** Aplicativo do profissional: barra no topo, conteúdo em uma folha clara e menu embaixo. */
+async function AppShell({ id, unread, children }: { id: string; unread: number; children: React.ReactNode }) {
+  const db = await createClient(), [me, photo, score] = await Promise.all([db.from("professionals").select("full_name, is_test").eq("id", id).single(), db.rpc("professional_photo_version", { p_id: id }), db.rpc("professional_score", { p_id: id })]);
+  for (const x of [me, photo, score]) if (x.error) throw x.error;
+  return (
+    <div className="app pro flex min-h-dvh flex-col bg-[#0c2a46]">
+      {me.data!.is_test && <TestBanner />}
+      <AppBar id={id} name={me.data!.full_name.split(" ")[0]} photo={photo.data as number | null} rating={score.data.rating ? Number(score.data.rating) : null} unread={unread} />
+      <AccountNav />
+      <main className="flex-1 rounded-t-[1.75rem] bg-sheet md:rounded-none"><div className="mx-auto max-w-5xl px-4 pb-28 pt-5 md:pb-12 md:pt-8"><SwipeTabs>{children}</SwipeTabs></div></main>
+    </div>
+  );
+}
+
+const TestBanner = () => <p className="bg-peach px-4 py-1.5 text-center text-xs font-medium text-brand-dark">Conta de teste. Depósitos, pagamentos e reembolsos são simulados, sem dinheiro real.</p>;
 
 /** Painel da empresa: barra no topo com saldo e avisos, e menu lateral. */
 async function CompanyShell({ companyId, unread, children }: { companyId: string; unread: number; children: React.ReactNode }) {

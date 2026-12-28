@@ -412,10 +412,17 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   await switchTo(page, email);
   await expect(page.getByRole("heading", { name: "Olá, Motorista" })).toBeVisible();
   await noOverflow(page);
-  await page.getByRole("link", { name: "Perfil", exact: true }).click();
+  await page.getByRole("link", { name: /Meu perfil/ }).click();
   await page.getByRole("link", { name: "Dados, documentos e veículos" }).click();
   await expect(page.getByText("Seu cadastro está aprovado.")).toBeVisible();
 });
+
+/** Abre a oferta pela lista, como no aplicativo, e devolve a tela dela. */
+const openOffer = async (page: Page, text: string) => {
+  await page.getByRole("listitem").filter({ hasText: text }).first().getByRole("link").first().click();
+  await expect(page).toHaveURL(/conta\/ofertas\/[0-9a-f-]{36}$/);
+  return page.getByRole("article");
+};
 
 /** Executa etapas que ainda não têm tela (reserva, confirmação e liberação) no banco local. */
 const sql = (q: string) => execFileSync("docker", ["exec", "-i", "supabase_db_mlog", "psql", "-U", "postgres", "-At", "-v", "ON_ERROR_STOP=1"], { input: q }).toString();
@@ -629,7 +636,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
 
   await switchTo(page, driverEmail);
   await page.goto("/conta/ofertas?tipo=veiculo");
-  const offer = page.getByRole("listitem").filter({ hasText: `Cabula ${tag}` });
+  const offer = await openOffer(page, `Cabula ${tag}`);
   await expect(offer).toContainText("8 paradas em Salvador");
   await expect(offer.getByText("Dedicada", { exact: true })).toBeVisible();
   await expect(offer).toContainText("45 km, cerca de R$");
@@ -692,14 +699,19 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
 
   await switchTo(page, driverEmail);
   await page.getByRole("link", { name: "Ofertas", exact: true }).click();
-  const offer = page.getByRole("listitem").filter({ hasText: place });
-  await expect(offer).toContainText("R$ 500,00");
+  const row = page.getByRole("listitem").filter({ hasText: place });
+  await expect(row).toContainText("R$ 500,00");
   await noOverflow(page);
   await signContract(pid);
+  const offer = await openOffer(page, place);
+  await noOverflow(page);
   await offer.getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await expect(offer.getByText("Você se candidatou")).toBeVisible();
+  await page.getByRole("link", { name: "Voltar", exact: true }).click();
+  await expect(row).toContainText("Candidatura enviada");
   await page.getByRole("link", { name: "Viagens" }).click();
-  await expect(offer).toHaveCount(0);
+  await expect(page).toHaveURL(/tipo=viagem/);
+  await expect(row).toHaveCount(0);
 
   await switchTo(page, companyEmail);
   await expect(page.getByLabel("Avisos, 1 não lido")).toBeVisible();
@@ -739,7 +751,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
 
   await switchTo(page, driverEmail);
   await page.goto("/conta/inicio");
-  await expect(page.locator("dl > div").filter({ hasText: "Diárias feitas" })).toContainText(/[1-9]/);
+  await expect(page.getByRole("list", { name: "Seu resumo" })).toContainText(/[1-9] diárias?/);
   await page.getByRole("link", { name: /20 pontos/ }).click();
   await expect(page.locator("dl > div").filter({ hasText: "Diárias feitas" })).toContainText(/[1-9]/);
   await expect(page.getByRole("heading", { name: "Seus pontos" })).toBeVisible();
@@ -1144,9 +1156,10 @@ test("administrador cria contas de teste e a oferta avisa na hora", async ({ bro
   await expect(phone.getByText(/Ajudante por diária em Barreiras/).first()).toBeVisible();
   await noOverflow(phone);
   await phone.getByRole("link", { name: /para você/ }).first().click();
-  await expect(phone.getByRole("listitem").filter({ hasText: place }).getByText("Calça comprida, Sapato fechado, Colete refletivo")).toBeVisible();
+  await openOffer(phone, place);
+  await expect(phone.getByText("Calça comprida, Sapato fechado, Colete refletivo")).toBeVisible();
   await expect(phone.getByText("Crachá na portaria").first()).toBeVisible();
-  await phone.getByRole("listitem").filter({ hasText: place }).getByRole("button", { name: "Tenho interesse", exact: true }).click();
+  await phone.getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await expect(phone.getByText("Você se candidatou").first()).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: /Escolher/ }).first()).toBeVisible();
@@ -1229,7 +1242,8 @@ test("celular ativa a notificação, recebe o aviso na tela e desliga ao sair", 
   await cdp.send("ServiceWorker.deliverPushMessage", { origin: "http://localhost:3000", registrationId: await id, data: JSON.stringify({ title: "Nova oferta para você", body: "Ajudante em Salvador", path: "/conta/ofertas", tag: "t1" }) });
   await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => `${n.title}|${n.body}|${n.data.path}`))).toEqual(["Nova oferta para você|Ajudante em Salvador|/conta/ofertas"]);
 
-  await page.getByRole("button", { name: "Sair" }).filter({ visible: true }).first().click();
+  await page.goto("/conta");
+  await page.getByRole("button", { name: "Sair da conta" }).click();
   await expect(page).toHaveURL(/\/login/);
   expect(devices()).toBe("0");
 });
@@ -1254,7 +1268,7 @@ test("profissional faz a integração e consulta a ajuda", async ({ page }) => {
   signContract(pid);
   await switchTo(page, email);
   await page.goto("/conta/inicio");
-  await expect(page.getByRole("heading", { name: "Já posso me candidatar?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Falta pouco para começar" })).toBeVisible();
   await noOverflow(page);
   await page.getByRole("link", { name: /Integração.*0 de 6/ }).click();
   await page.getByRole("link", { name: "Começar" }).click();
@@ -1337,22 +1351,23 @@ test("aplicativo abre com a apresentação e troca de aba ao deslizar", async ({
   await page.goto("/conta/inicio");
   await expect(page.getByRole("heading", { name: "Olá, Desliza" })).toBeVisible();
   await noOverflow(page);
-  if (!isMobile) { await expect(page.getByRole("button", { name: "Próximo: cartão" })).toBeHidden(); return; }
+  if (!isMobile) return;
   const touch = await page.context().newCDPSession(page);
   const swipe = async (from: number, to: number, y: number) => {
     await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from, y }] });
     for (let i = 1; i <= 8; i++) { await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from + ((to - from) * i) / 8, y }] }); await page.waitForTimeout(15); }
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
-  // No carrossel, o gesto passa o cartão e não troca de aba.
-  const card = (await page.getByRole("group", { name: "Seu resumo" }).boundingBox())!;
-  await swipe(320, 60, card.y + 90);
-  await expect(page.getByText("2 de 3")).toBeAttached();
+  // Nos cartões do topo, o gesto rola os cartões e não troca de aba.
+  const cards = page.getByRole("list", { name: "Seu resumo" }), box = (await cards.boundingBox())!;
+  await swipe(320, 60, box.y + 60);
+  await expect.poll(() => cards.evaluate((e) => e.scrollLeft)).toBeGreaterThan(50);
   await expect(page).toHaveURL(/inicio$/);
-  await swipe(320, 60, 105);
+  const y = (await page.getByRole("heading", { name: "Fique por dentro" }).boundingBox())!.y;
+  await swipe(320, 60, y);
   await expect(page).toHaveURL(/ofertas$/);
   await expect(page.getByRole("heading", { name: "Ofertas para você" })).toBeVisible();
-  await swipe(60, 330, 110);
+  await swipe(60, 330, 500);
   await expect(page).toHaveURL(/inicio$/);
 });
 
@@ -1458,7 +1473,7 @@ test("agregado propõe outro valor, empresa aceita e salva nos favoritos", async
   sql(`${as(companyEmail)} select publish_service(jsonb_build_object('company_id', '${cid}', 'modality_id', (select id from service_modalities where name = 'Veículo com motorista por carga'), 'origin', 'Galpão ${tag}', 'origin_region_id', r.id, 'destination_region_id', r.id, 'starts_at', now() + interval '3 hours', 'due_at', now() + interval '9 hours', 'vehicle_type_id', (select id from vehicle_types where name = 'Van'), 'unit_price_cents', 30000, 'units', 1, 'distance_km', 60, 'stops', 4, 'areas', 'Tomba ${tag}', 'load_kind', 'partial', 'cargo', 'general', 'toll', 'company', 'toll_cents', 2500, 'insurance_by', 'driver')) from regions r where r.city = 'Feira de Santana';`);
   await switchTo(page, driverEmail);
   await page.goto("/conta/ofertas");
-  const offer = page.getByRole("listitem").filter({ hasText: `Tomba ${tag}` });
+  const offer = await openOffer(page, `Tomba ${tag}`);
   await expect(offer).toContainText("Fracionada, carga geral");
   await expect(offer).toContainText("Vale de R$ 25,00, pago à parte pela empresa");
   await offer.getByText("Propor outro valor").click();

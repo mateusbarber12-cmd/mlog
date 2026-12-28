@@ -10,6 +10,7 @@
   --color-soft: #f2f1ef;
   --color-line: #d8d5d0;
   --color-peach: #fff4ea;
+  --color-sheet: #f3f6f9;
 }
 
 @utility btn {
@@ -18,7 +19,10 @@
 
 @layer base {
   html { color-scheme: light; scroll-padding-top: 5rem; }
-  body { @apply bg-white font-sans text-ink antialiased; }
+  body { @apply bg-white font-sans text-ink antialiased; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  /* No aplicativo instalado, o relógio do celular fica sobre esta faixa, e nada passa por trás dele. */
+  .app.min-h-dvh, .auth.min-h-dvh { min-height: calc(100dvh - env(safe-area-inset-top)); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top); background: #0c2a46; z-index: 60; }
   h1, h2, h3 { @apply font-display font-bold; text-wrap: balance; line-height: 1.1; }
   :focus-visible { outline: 3px solid var(--color-brand-dark); outline-offset: 2px; }
 }
@@ -65,6 +69,21 @@
   .field { @apply rounded-xl; }
   [aria-current="page"]:not(.tab) { border-radius: 999px; }
 }
+
+/* Aplicativo do motorista: letra compacta, cartões com contorno leve e botões presos embaixo. */
+.pro {
+  -webkit-tap-highlight-color: transparent;
+  main { font-size: 0.94rem; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.1rem; }
+  /* O título já está na barra do topo. */
+  header:not([data-own-title]) ~ main h1:not(.keep) { @apply sr-only; }
+  .card, main .bg-white:where(section, ul, form, p, div, a) { border: 1px solid #e3e8ee; }
+  form .btn-main, form .btn-dark { @apply max-md:w-full; }
+  .card { background: #fff; border-radius: 1.25rem; }
+  .dock { @apply sticky bottom-0 z-10 -mx-4 mt-5 border-t border-[#e3e8ee] bg-white px-4 pt-3 md:static md:mx-0 md:rounded-2xl md:border md:pb-4; padding-bottom: max(0.9rem, env(safe-area-inset-bottom)); }
+}
+html:has(.pro) { background: #0c2a46; overscroll-behavior-y: none; }
 
 /* Painel da Mlog: muita tabela e lista, então letra e títulos um pouco menores. */
 .admin {

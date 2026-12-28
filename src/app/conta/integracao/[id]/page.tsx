@@ -13,7 +13,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const next = lessons[i + 1];
   return (
     <article className="mx-auto max-w-2xl">
-      <Link href="/conta/integracao" className="inline-flex min-h-11 items-center underline underline-offset-4">Todas as lições</Link>
       <p className="mb-2 mt-2 text-muted">Lição {i + 1} de {lessons.length}</p>
       <ProgressBar value={i + 1} max={lessons.length} label="Lição atual" />
       <h1 className="mt-6">{l.title}</h1>

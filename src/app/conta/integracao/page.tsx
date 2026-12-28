@@ -12,7 +12,6 @@ export default async function Page() {
   const [{ lessons, done }, courses] = await Promise.all([loadStart(), loadCourses()]), finished = lessons.every((l) => done.has(l.id)), next = lessons.find((l) => !done.has(l.id)), certificate = courses.find((c) => c.course === "integracao");
   return (
     <>
-      <Link href="/conta/treinalog" className="inline-flex min-h-11 items-center underline underline-offset-4">Biblioteca de cursos</Link>
       <h1>Boas-vindas e Integração</h1>
       <p className="mt-2 text-muted">Comece pelo vídeo de boas-vindas e siga as lições. As empresas veem quem concluiu.</p>
       <div className="mt-5 grid items-start gap-5 md:grid-cols-[16rem_1fr]"><CourseVideo file="integracao-boas-vindas" title="Boas-vindas" className="mx-auto max-w-[17rem]" />

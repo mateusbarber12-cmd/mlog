@@ -1,7 +1,7 @@
 import { courseTitle } from "@/lib/courses";
 import { workText, type Work } from "@/lib/work";
 import { Avatar } from "@/components/avatar";
-import { TriangleAlert } from "lucide-react";
+import { Navigation, Phone, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -39,6 +39,7 @@ const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destinati
 const tel = (p: string | null | undefined) => p && <a className="underline" href={`tel:+55${p}`}>{phone(p)}</a>;
 export const score = (c: { points: number; rating: number | null } & Work) => `${levelOf(c.points).name}, ${c.points} pontos, ` + (c.rating ? `nota ${Number(c.rating).toLocaleString("pt-BR")}, ` : "sem avaliação, ") + `${workText(c)}`;
 
+const quick = "card flex min-h-22 flex-1 flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center text-sm font-medium leading-tight";
 export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }) {
   if (!z.uuid().safeParse(id).success) notFound();
   const db = await createClient();
@@ -60,10 +61,10 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
       <p className="mt-1 text-lg">{s.modality}: {route(s)}</p>
       <Progress status={s.status} unit={s.unit} />
       {professional && active && (
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link className="btn-main max-sm:w-full" href={`/conta/ocorrencias/nova?servico=${id}`}><TriangleAlert aria-hidden className="size-5" />Registrar ocorrência</Link>
-          {s.status !== "delivered" && <a className="btn-line" target="_blank" rel="noopener noreferrer" href={mapLink(s)}>{s.status === "in_progress" && s.destination ? s.stops ? "Rota até o primeiro bairro" : "Rota até a entrega" : "Rota até o local"}</a>}
-          {s.company_contact?.phone && <a className="btn-line" href={`tel:+55${s.company_contact.phone}`}>Ligar para a empresa</a>}
+        <div className="mt-5 flex gap-2.5">
+          {s.status !== "delivered" && <a className={quick} target="_blank" rel="noopener noreferrer" href={mapLink(s)}><Navigation aria-hidden className="size-6 text-brand-dark" strokeWidth={1.8} />{s.status === "in_progress" && s.destination ? s.stops ? "Rota até o primeiro bairro" : "Rota até a entrega" : "Rota até o local"}</a>}
+          {s.company_contact?.phone && <a className={quick} href={`tel:+55${s.company_contact.phone}`}><Phone aria-hidden className="size-6 text-brand-dark" strokeWidth={1.8} />Ligar para a empresa</a>}
+          <Link className={quick} href={`/conta/ocorrencias/nova?servico=${id}`}><TriangleAlert aria-hidden className="size-6 text-brand-dark" strokeWidth={1.8} />Registrar ocorrência</Link>
         </div>)}
 
       {(company || ops) && open && s.kind === "freight" && <Proposals id={id} service={s} company={company} />}
@@ -79,7 +80,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           </ActionForm></Card>)}
       {(professional || ops) && s.status === "awaiting_pickup" && (
         <Card title="Iniciar serviço" intro={waiting.length ? `Falta ${new Intl.ListFormat("pt-BR").format(waiting)}.` : s.unit === "per_day" ? "Registre quando chegar ao local de trabalho." : "Registre quando fizer a coleta."}>
-          {!waiting.length && <ActionForm action={startService} button="Registrar início" className="hidden">{hid}</ActionForm>}
+          {!waiting.length && <ActionForm action={startService} button="Registrar início" tone="btn-main" className="hidden">{hid}</ActionForm>}
           <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center underline">Desistir do serviço</summary><ActionForm action={leaveService} button="Confirmar desistência" className="grid max-w-md gap-3">{hid}<Input id="leave" name="reason" label="Motivo (a empresa vai ver)" required minLength={5} maxLength={500} /></ActionForm></details>
         </Card>)}
       {professional && (s.status === "in_progress" || s.status === "delivered") && <Card title={s.status === "in_progress" ? s.unit === "per_day" ? "Concluir serviço" : "Registrar entrega" : "Enviar outro comprovante"} intro={s.unit === "per_day" ? "Envie a folha de diárias assinada ou outro comprovante." : "Envie a foto do canhoto ou do documento assinado."}><UploadForm id="proof" target={{ serviceId: id }} label="Comprovante" receiver button={s.status === "in_progress" ? "Concluir serviço" : "Enviar comprovante"} /></Card>}

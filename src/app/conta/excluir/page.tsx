@@ -12,7 +12,7 @@ export default async function Page() {
   if (account.roles.length) redirect("/admin");
   return (
     <>
-      <Link href="/conta" className="inline-flex min-h-11 items-center underline">Voltar ao cadastro</Link>
+      {!account.professionalId && <Link href="/conta" className="inline-flex min-h-11 items-center underline">Voltar ao cadastro</Link>}
       <h1 className="text-3xl">Excluir minha conta</h1>
       <Card title="Antes de excluir"><DeletionTerms /></Card>
       <Card title="Confirmar exclusão" intro={`Conta: ${account.email}`}>

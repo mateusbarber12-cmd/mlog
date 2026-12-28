@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { dateTime } from "@/lib/format";
 import { EmailAlerts } from "@/components/email-alerts";
@@ -14,7 +15,11 @@ export default async function Page() {
     <>
       <h1 className="text-3xl">Avisos</h1>
       {data.length === 0 && <p className="mt-4 bg-white p-8 text-center text-muted">Nenhum aviso ainda.</p>}
-      <ul className="mt-4 divide-y divide-line bg-white">{data.map((n) => <li key={n.id} className="p-5"><p className="font-semibold">{n.service_id ? <Link className="underline" href={`/conta/servicos/${n.service_id}`}>{n.title}</Link> : /^(Nova oferta|\d+ ofertas novas) para você$/.test(n.title) ? <Link className="underline" href="/conta/ofertas">{n.title}</Link> : n.title}{!n.read_at && <span className="ml-2 rounded bg-brand px-2 text-sm">Novo</span>}</p>{n.body && <p className="whitespace-pre-line break-words">{n.body}</p>}<p className="text-sm text-muted">{dateTime(n.created_at)}</p></li>)}</ul>
+      <ul className="mt-4 divide-y divide-line overflow-hidden bg-white">{data.map((n) => {
+        const href = n.service_id ? `/conta/servicos/${n.service_id}` : /^(Nova oferta|\d+ ofertas novas) para você$/.test(n.title) ? "/conta/ofertas" : null;
+        const body = <><span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2 font-semibold">{n.title}{!n.read_at && <span className="rounded-full bg-brand px-2.5 text-sm">Novo</span>}</span>{n.body && <span className="block whitespace-pre-line break-words">{n.body}</span>}<span className="block text-sm text-muted">{dateTime(n.created_at)}</span></span>{href && <ChevronRight aria-hidden className="size-5 shrink-0" />}</>;
+        return <li key={n.id}>{href ? <Link href={href} className="flex items-center gap-3 p-4 active:bg-[#f3f6f9]">{body}</Link> : <div className="flex p-4">{body}</div>}</li>;
+      })}</ul>
       <PushAlerts />
       <EmailAlerts>{account.professionalId ? "Você recebe os avisos dos seus serviços e das ofertas novas." : "Você recebe os avisos dos seus serviços e dos candidatos."}</EmailAlerts>
       {data.some((n) => !n.read_at) && <MarkRead />}

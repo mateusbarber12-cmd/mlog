@@ -21,9 +21,9 @@ export function Welcome() {
   useEffect(() => { try { localStorage.setItem(SEEN, "1"); } catch { /* sem armazenamento */ } }, []);
   const next = () => box.current!.scrollTo({ left: (at + 1) * box.current!.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   return (
-    <main className="app relative mx-auto flex h-dvh max-w-lg flex-col overflow-hidden bg-[#0c2a46] text-white">
+    <main className="app relative mx-auto flex h-[calc(100dvh-env(safe-area-inset-top))] max-w-lg flex-col overflow-hidden bg-[#0c2a46] text-white">
       <h1 className="sr-only">Conheça o MotoristaLog</h1>
-      <Link href="/login" className="absolute right-3 top-[max(.75rem,env(safe-area-inset-top))] z-10 flex min-h-11 items-center rounded-full bg-[#0c2a46]/70 px-5 font-medium">Pular</Link>
+      <Link href="/login" className="absolute right-3 top-3 z-10 flex min-h-11 items-center rounded-full bg-[#0c2a46]/70 px-5 font-medium">Pular</Link>
       <ul ref={box} aria-label="Apresentação" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} className="no-bar flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
         {slides.map((s, i) => (
           <li key={s.title} className="flex w-full shrink-0 snap-center snap-always flex-col">

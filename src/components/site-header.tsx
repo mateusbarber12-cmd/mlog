@@ -24,7 +24,7 @@ export function SiteHeader({ variant }: { variant?: "outsourcing" }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
-    <header className="pointer-events-none sticky top-0 z-20 pt-3 md:pt-4" onKeyDown={(e) => e.key === "Escape" && close()}>
+    <header className="pointer-events-none sticky top-[env(safe-area-inset-top)] z-20 pt-3 md:pt-4" onKeyDown={(e) => e.key === "Escape" && close()}>
       <div className="wrap px-3! sm:px-6!"><div className="pointer-events-auto relative flex min-h-19 items-center justify-between gap-6 rounded-3xl bg-white px-5 shadow-[0_10px_30px_-12px_rgb(12_42_70/0.22)] xl:px-7">
         <Link href={outsourcing ? "/terceirizacao" : "/"} onClick={close}><Logo className="h-12" /></Link>
         <button type="button" className="-mr-3 grid size-12 place-items-center xl:hidden" aria-expanded={open} aria-controls="menu"

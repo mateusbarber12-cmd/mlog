@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { APP_NAME } from "@/lib/brand";
 import { Barlow, Barlow_Semi_Condensed, Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -11,8 +12,12 @@ export const metadata: Metadata = {
   title: { default: "MLOG | Motoristas e ajudantes na Bahia", template: "%s | MLOG" },
   description: "Contrate motoristas e ajudantes com MEI ou CNPJ em toda a Bahia, por diária ou por viagem.",
   verification: { google: "BHrPX4d0U1XNpIMMY78VwacathWnBsQFcOnmO8ZwDEI" },
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
   openGraph: { siteName: "MLOG – Soluções que Conectam", locale: "pt_BR", type: "website" },
 };
+
+/** O conteúdo ocupa a tela toda. A faixa atrás do relógio e a área de baixo são tratadas no CSS. */
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

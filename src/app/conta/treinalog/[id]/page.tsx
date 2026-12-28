@@ -20,7 +20,6 @@ export default async function Page({ params }: Props) {
   const go = c.lessons.find((l) => !lessons.has(`${id}-${l.id}`)), other = courses.find((x) => x.exam && x.id !== id && !done.some((d) => d.course === x.id));
   return (
     <article>
-      <Link href="/conta/treinalog" className="inline-flex min-h-11 items-center underline underline-offset-4">Biblioteca de cursos</Link>
       <header className="relative isolate mt-2 flex min-h-80 flex-col justify-end overflow-hidden rounded-[1.75rem] bg-[#0c2a46] p-6 text-white sm:p-9">
         <Image src={`/treinalog/${id}-capa.jpg`} alt="" fill priority sizes="(min-width: 64rem) 62rem, 100vw" className="-z-10 object-cover object-[50%_20%]" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0c2a46] from-20% to-[#0c2a46]/20" />
         <h1>{c.title}</h1><p className="mt-2 text-lg text-[#dbe4ec]">{c.intro}</p><p className="mt-3 font-medium">{c.lessons.length} aulas, {courseMinutes(c)} minutos, prova final e certificado</p>

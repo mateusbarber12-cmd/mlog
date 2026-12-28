@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Card } from "@/components/fields";
 import { IncidentForm } from "@/components/incident-form";
 import { day } from "@/lib/format";
@@ -22,7 +21,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const now = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Bahia", dateStyle: "short", timeStyle: "short" }).format(new Date()).replace(" ", "T");
   return (
     <>
-      <Link href="/conta/ocorrencias" className="inline-flex min-h-11 items-center underline underline-offset-4">Ocorrências</Link>
       <h1>Registrar ocorrência</h1>
       {professionalId && <p className="mt-3 rounded-2xl bg-red-50 p-4 font-medium text-red-900">Alguém ferido? Ligue antes para o SAMU, <a href="tel:192" className="underline">192</a>.</p>}
       <Card title="O que aconteceu">{label.length ? <IncidentForm key={current} base="/conta/servicos" start={professionalId ? "other" : "claim"} current={current} now={professionalId ? now : undefined} services={label} /> : <p className="text-muted">{professionalId ? "Você ainda não tem serviço aceito. Quando tiver, dá para registrar aqui." : "Você ainda não tem serviço aceito por um profissional. Quando tiver, dá para registrar aqui."}</p>}</Card>

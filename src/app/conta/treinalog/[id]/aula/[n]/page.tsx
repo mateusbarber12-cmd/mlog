@@ -18,7 +18,6 @@ export default async function Page({ params }: Props) {
   const ok = (await loadLessons()).has(`${id}-${n}`), next = c.lessons[i + 1];
   return (
     <article>
-      <Link href={`/conta/treinalog/${id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{c.title}</Link>
       <p className="mb-2 mt-2 text-muted">Aula {i + 1} de {c.lessons.length}</p><ProgressBar value={i + 1} max={c.lessons.length} label="Aula atual" />
       <h1 className="mb-5 mt-5">{l.title}</h1>
       <div className="grid items-start gap-5 md:grid-cols-[19rem_1fr]">

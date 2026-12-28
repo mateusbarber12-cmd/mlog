@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { signOut } from "@/app/(auth)/actions";
 import { ActionForm } from "@/components/action-form";
 import { ReadToEnd } from "@/components/read-to-end";
 import { ContractText } from "@/components/contract-text";
@@ -26,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const canSign = !!v && !mine && (c.status === "approved" || (!companyId && c.status === "pending")), first = canSign && !companyId && !list.length;
   return (
     <>
-      <h1>{first ? "Antes de começar, leia o contrato" : "Contrato e privacidade"}</h1>
+      <h1 className={first ? "keep mb-4" : undefined}>{first ? "Antes de começar, leia o contrato" : "Contrato e privacidade"}</h1>
       <TermsTabs current="contrato" />
       {versions.length > 1 && <nav aria-label="Seus contratos" className="mt-4 flex flex-wrap gap-2">{versions.map((x) => <Link key={x.id} href={`?tipo=${x.audience}`} aria-current={x === v ? "page" : undefined} className="flex min-h-11 items-center rounded-full border border-line bg-white px-4 aria-[current=page]:border-brand aria-[current=page]:bg-peach aria-[current=page]:font-semibold">{contractNames[x.audience as keyof typeof contractNames]}{signed(x) ? "" : " (pendente)"}</Link>)}</nav>}
       {!v ? <p className="mt-4 bg-white p-8 text-muted">O contrato da Mlog ainda não foi publicado. Quando estiver pronto, você recebe um aviso para ler e aceitar aqui.</p> : <>
@@ -42,6 +43,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         {mine && !left && !companyId && <Link href="/conta/inicio" className="btn-main mt-5 max-sm:w-full">Ir para o início</Link>}
         {!mine && !canSign && <p className="mt-4 bg-white p-6">O aceite abre quando o seu cadastro for aprovado. <Link href="/conta" className="underline">Ver cadastro</Link></p>}
       </>}
+      {first && <form action={signOut} className="mt-2"><button className="min-h-11 w-full font-medium underline underline-offset-4">Sair da conta</button></form>}
       {list.length > 0 && <Card title="Aceites registrados"><ul className="divide-y divide-line">{list.map((a) => <li key={a.id} className="py-3"><p className="font-semibold">Versão {a.contract_versions.number}: {a.contract_versions.title}</p><p>{a.signer_name}{companyId && `, ${a.signer_role}`}, em {dateTime(a.accepted_at)}</p><p className="break-all text-sm text-muted">Código do texto: {a.body_hash}</p><a href={`/conta/contrato/pdf?aceite=${a.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Baixar esta versão</a></li>)}</ul></Card>}
     </>
   );

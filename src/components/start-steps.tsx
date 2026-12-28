@@ -10,7 +10,7 @@ export function StartSteps({ title, intro, steps }: { title: string; intro: stri
   if (!next) return null;
   const done = steps.filter((s) => s.done).length;
   return (
-    <section className="mt-8">
+    <section className="mb-7">
       <div className="flex items-baseline justify-between gap-3"><h2>{title}</h2><span className="shrink-0 text-muted tabular-nums">{done} de {steps.length}</span></div>
       <p className="mb-4 mt-1 text-muted">{intro}</p>
       <ProgressBar value={done} max={steps.length} label="Passos concluídos" />
