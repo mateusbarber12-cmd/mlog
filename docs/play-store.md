@@ -1,8 +1,8 @@
-# MotoristaLog na Play Store
+# Mlog Conecta na Play Store
 
 O aplicativo Android fica em `android/`. Ele abre `https://mlogsolucoes.com.br/conta/inicio` em tela cheia (Trusted Web Activity). Toda melhoria publicada no site aparece no aplicativo, sem nova versão na loja.
 
-- **Identificador:** `br.com.mlogsolucoes.motoristalog`. Não pode mudar depois da primeira publicação.
+- **Identificador:** `br.com.mlogsolucoes.conecta`. Não pode mudar depois da primeira publicação.
 - **Versão:** `versionCode` em `android/app/build.gradle`. Aumente a cada envio.
 
 ## Gerar o pacote
@@ -19,7 +19,7 @@ cd android && MLOG_KEYSTORE=/caminho/mlog-upload.jks MLOG_KEYSTORE_PASSWORD=... 
 
 ## Ficha da loja
 
-- **Nome:** MotoristaLog
+- **Nome:** Mlog Conecta
 - **Descrição curta:** Diárias, viagens e cargas para motoristas e ajudantes na Bahia.
 - **Categoria:** Negócios. **Gratuito**, sem anúncios nem compras.
 - **Política de privacidade:** https://mlogsolucoes.com.br/privacidade
@@ -27,7 +27,7 @@ cd android && MLOG_KEYSTORE=/caminho/mlog-upload.jks MLOG_KEYSTORE_PASSWORD=... 
 
 **Descrição completa:**
 
-> O MotoristaLog conecta motoristas e ajudantes autônomos a empresas que precisam de diárias, viagens e cargas na Bahia.
+> O Mlog Conecta conecta motoristas e ajudantes autônomos a empresas que precisam de diárias, viagens e cargas na Bahia.
 >
 > • Veja local, datas e valor antes de se candidatar
 > • Receba no celular as ofertas das cidades que você atende

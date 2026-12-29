@@ -1,7 +1,5 @@
-/** Nome do aplicativo dos motoristas. Troque aqui para mudar em todo o site. */
-export const APP_NAME = "MotoristaLog";
-/** Nome do serviço de ajudantes. Usa o mesmo aplicativo. */
-export const HELPER_NAME = "AjudanteLog";
+/** Nome do aplicativo. Troque aqui para mudar em todo o site. */
+export const APP_NAME = "Mlog Conecta";
 
 /** WhatsApp comercial, com DDD. Troque aqui para mudar em todo o site. */
 const WHATSAPP = "77999950981";

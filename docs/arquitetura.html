@@ -146,7 +146,7 @@ $('per').innerHTML=L(['Informação','MLOG','Empresa','Motorista'],[
 put('nav',[
 ['Painel MLOG',['Dashboard e gráficos','Operações: central, atrasos, ocorrências','Serviços: lista, novo, detalhe','Empresas: lista, cadastro, contratos, histórico','Motoristas: aprovação, cadastro, documentos, desempenho','Veículos','Financeiro: extratos, a receber, a pagar, conciliação, livro-razão','Relatórios','Configurações: taxas, modalidades, veículos, regiões, equipe','Auditoria']],
 ['Portal da empresa',['Início: operações do dia e pendências','Novo frete','Meus fretes: lista, candidatos, acompanhamento, comprovantes','Motoristas disponíveis','Financeiro: extrato, taxas, pagamentos','Relatórios','Minha empresa: dados, condições, usuários']],
-['Aplicativo MotoristaLog',['Barra inferior com quatro itens:','Oportunidades: lista, filtros, aceitar ou recusar','Meus serviços: em curso, próxima ação, comprovante, histórico','Ganhos: a receber, recebidos, extrato','Perfil: dados, documentos, veículos, conta, avaliação']]],
+['Aplicativo Mlog Conecta',['Barra inferior com quatro itens:','Oportunidades: lista, filtros, aceitar ou recusar','Meus serviços: em curso, próxima ação, comprovante, histórico','Ganhos: a receber, recebidos, extrato','Perfil: dados, documentos, veículos, conta, avaliação']]],
 n=>`<div><h3>${n[0]}</h3><ul>${n[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`);
 const lg=(a,b,c)=>`<svg viewBox="0 0 300 90" role="img" aria-label="MLOG, soluções que conectam"><path d="M16 68V22L44 48L72 22V68" fill="none" stroke="${a}" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="68" r="9" fill="${c}" stroke="${a}" stroke-width="5"/><circle cx="72" cy="68" r="9" fill="${c}" stroke="${a}" stroke-width="5"/><g fill="${b}" font-family="Barlow Semi Condensed,sans-serif"><text x="98" y="55" font-size="52" font-weight="700">MLOG</text><text x="99" y="76" font-size="17" font-weight="600">Soluções que Conectam</text></g></svg>`;
 put('logo',[['#fff','#f47a20','#24282c'],['#24282c','#f47a20','#fff'],['#f47a20','#1c1f22','#1c1f22']],c=>`<div style="background:${c[0]}">${lg(c[1],c[2],c[0])}</div>`);
@@ -155,7 +155,7 @@ $('ent').innerHTML=L(['Entrega','Fica pronto','Aprovação'],[
 ['<b>1. Regras e base financeira</b> (pronta)','Taxas, condições, mínimos, modalidades, simulador, crédito, reserva, bloqueio e estorno','O simulador mostra os seus valores'],
 ['<b>2. Cadastros</b> (pronta)','Empresas, profissionais, veículos, documentos e aprovação','Um cadastro completo é enviado, analisado e aprovado'],
 ['<b>3. Créditos e extrato</b> (pronta)','Depósito, devolução, saldo, bloqueio e extratos com filtros','O extrato fecha centavo a centavo'],
-['<b>4. Ofertas e MotoristaLog</b> (pronta)','Publicação, candidatura, aceite, coleta, entrega e comprovante','Um serviço vai da publicação à confirmação'],
+['<b>4. Ofertas e Mlog Conecta</b> (pronta)','Publicação, candidatura, aceite, coleta, entrega e comprovante','Um serviço vai da publicação à confirmação'],
 ['<b>5. Repasses e relatórios</b> (pronta)','Repasse, conciliação, relatórios, Excel e PDF','O período confere com o extrato bancário'],
 ['<b>6. Segurança e lançamento</b> (segurança pronta; falta colocar no ar)','Revisão de acesso, segundo fator, backup, domínio e piloto','Você autoriza a abertura']]);
 put('cfg',[

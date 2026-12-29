@@ -21,7 +21,7 @@ export function HelpList() {
               <div className="pb-6"><p>{h.a}</p>
                 {h.steps && <ol className="mt-4 grid gap-3">{h.steps.map((s, i) => <li key={s} className="flex gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-peach text-sm font-semibold text-brand-dark">{i + 1}</span><span className="pt-1">{s}</span></li>)}</ol>}
                 {h.note && <p className="mt-4 flex gap-3 rounded-2xl bg-[#f6f6f7] p-4"><Info aria-hidden className="size-5 shrink-0 text-brand-dark" />{h.note}</p>}
-                <div className="mt-5 flex flex-wrap items-center gap-3">{h.link && <Link href={h.link[0]} className="btn-dark">{h.link[1]}</Link>}<WhatsappLink text={`Olá! Li a ajuda "${h.q}" no MotoristaLog e ainda tenho dúvida.`}>Ainda tenho dúvida</WhatsappLink></div></div></details></li>))}</ul></section>))}
+                <div className="mt-5 flex flex-wrap items-center gap-3">{h.link && <Link href={h.link[0]} className="btn-dark">{h.link[1]}</Link>}<WhatsappLink text={`Olá! Li a ajuda "${h.q}" no Mlog Conecta e ainda tenho dúvida.`}>Ainda tenho dúvida</WhatsappLink></div></div></details></li>))}</ul></section>))}
     </>
   );
 }

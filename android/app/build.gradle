@@ -4,10 +4,10 @@ plugins { id "com.android.application" }
 def keyFile = System.getenv("MLOG_KEYSTORE")
 
 android {
-    namespace "br.com.mlogsolucoes.motoristalog"
+    namespace "br.com.mlogsolucoes.conecta"
     compileSdk 36
     defaultConfig {
-        applicationId "br.com.mlogsolucoes.motoristalog"
+        applicationId "br.com.mlogsolucoes.conecta"
         minSdk 24
         targetSdk 36
         versionCode 2

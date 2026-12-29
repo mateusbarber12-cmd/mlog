@@ -7,7 +7,7 @@ Siga na ordem. Marque cada item. Nenhuma senha ou chave entra no GitHub nem em c
 - [ ] Verificação em duas etapas ligada nas contas do GitHub, Supabase, Vercel e domínio
 - [ ] Parecer do advogado: contrato com empresas, contrato com motoristas, termos de uso, aviso de privacidade, guarda do dinheiro das empresas, vínculo trabalhista e CIOT
 - [ ] Parecer do contador: impostos sobre a taxa, nota fiscal e percentual cobrado
-- [ ] Consulta do nome MotoristaLog no INPI
+- [ ] Consulta do nome Mlog Conecta no INPI
 
 ## 2. Supabase (banco, login e documentos)
 Plano Pro: o gratuito pausa projetos parados e não oferece cópias de segurança para baixar.
@@ -56,7 +56,7 @@ Plano Pro: o gratuito não permite uso comercial.
 - [ ] Criar conta, confirmar e-mail e recuperar senha com e-mails de Gmail e Outlook
 - [ ] Um serviço completo com uma empresa e um motorista reais avisados do teste, de valor baixo: depósito, publicação, aceite, entrega, confirmação, liberação e repasse
 - [ ] Importar o extrato real do banco na conciliação
-- [ ] Instalar o MotoristaLog em um Android e em um iPhone
+- [ ] Instalar o Mlog Conecta em um Android e em um iPhone
 - [ ] Fazer uma cópia de segurança e restaurar em um projeto Supabase de teste
 
 ## 6. Cópias de segurança

@@ -8,7 +8,7 @@ Plataforma que conecta empresas com carga a motoristas e ajudantes. Next.js, Tai
 - Painel MLOG: dashboard, contatos do site e regras comerciais com simulador
 - Cadastros: criação de conta, empresas, profissionais, veículos, documentos privados, análise e conta de recebimento cifrada (`20261224000500_registrations.sql`)
 - Serviços: publicação, candidatura, convite, aceite, início, comprovante, confirmação com nota, cancelamento, ocorrências e liberação do valor (`20261224000700_services.sql`)
-- MotoristaLog: ofertas no celular, instalável pela tela inicial
+- Mlog Conecta: ofertas no celular, instalável pela tela inicial
 - Repasses por serviço, conciliação com OFX ou CSV, relatórios e exportação para Excel e PDF (`20261224000800_payouts_reports.sql`)
 - Segurança: duas etapas obrigatórias para a equipe (exigidas também no banco), equipe, auditoria, política de conteúdo e permissões mínimas (`20261224000900_hardening.sql`)
 - Lançamento, cópias de segurança e rotina: [docs/lancamento.md](docs/lancamento.md)

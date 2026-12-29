@@ -16,5 +16,5 @@ export type Screen = { title: string; back?: string; own?: boolean };
 export function screenOf(path: string): Screen {
   if (tabTitles[path]) return { title: tabTitles[path] };
   for (const [re, title, back, own] of inner) if (re.test(path)) return { title, back: path.replace(re, back), own };
-  return { title: "MotoristaLog", back: "/conta/inicio", own: true };
+  return { title: "Mlog Conecta", back: "/conta/inicio", own: true };
 }
