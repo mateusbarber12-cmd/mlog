@@ -51,10 +51,10 @@ export default function Page() {
         <div className="rounded-3xl border border-[#e6e6e6] p-7 md:p-9">
           <dl>
             <div className="flex justify-between gap-4 py-3"><dt className="text-muted">Valor do profissional</dt><dd className="tabular-nums">R$ 500,00</dd></div>
-            <div className="flex justify-between gap-4 py-3"><dt className="text-muted">Taxa MLOG</dt><dd className="tabular-nums">R$ 50,00</dd></div>
-            <div className="mt-2 flex justify-between gap-4 border-t border-[#e6e6e6] pt-5 text-2xl font-semibold"><dt>Total</dt><dd className="tabular-nums">R$ 550,00</dd></div>
+            <div className="flex justify-between gap-4 py-3"><dt className="text-muted">Taxa MLOG</dt><dd className="tabular-nums">R$ 75,00</dd></div>
+            <div className="mt-2 flex justify-between gap-4 border-t border-[#e6e6e6] pt-5 text-2xl font-semibold"><dt>Total</dt><dd className="tabular-nums">R$ 575,00</dd></div>
           </dl>
-          <p className="mt-4 text-sm text-muted">Exemplo ilustrativo de carga com veículo e motorista, com taxa de 10%.</p>
+          <p className="mt-4 text-sm text-muted">Exemplo ilustrativo de carga com veículo e motorista, com taxa de 15%.</p>
         </div>
       </section>
       <Faq title="Dúvidas de empresas" items={[
