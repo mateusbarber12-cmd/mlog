@@ -12,7 +12,7 @@ export function AuthForm({ action, fields, button, sentText, notice, children }:
   if (state.sent) return <><p role="status" className="mt-6 bg-soft p-5 text-lg">{sentText}</p>{state.email && <ResendForm email={state.email} />}</>;
   const error = state.error ?? notice;
   return (
-    <><form action={run} className="mt-6 grid gap-5">
+    <><form action={run} className="mt-5 grid gap-4">
       {fields.map((f) => (
         <div key={f.name}>
           <label htmlFor={f.name} className="label">{f.label}</label>
@@ -21,7 +21,7 @@ export function AuthForm({ action, fields, button, sentText, notice, children }:
       ))}
       {children}
       {error && <p role="alert" className="font-medium text-red-800">{error}</p>}
-      <button className="btn-main min-h-14 text-xl font-semibold disabled:opacity-60" disabled={pending}>{pending ? "Aguarde…" : button}</button>
+      <button className="btn-main text-xl font-semibold disabled:opacity-60" disabled={pending}>{pending ? "Aguarde…" : button}</button>
     </form>
     {state.unconfirmed && !pending && state.email && <ResendForm key={state.email} email={state.email} />}</>
   );

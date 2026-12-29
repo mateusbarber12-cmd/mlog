@@ -16,9 +16,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         { name: "email", label: "CPF ou e-mail", type: "text", autoComplete: "username" },
         { name: "password", label: "Senha", type: "password", autoComplete: "current-password" },
       ]} />
-      <Link href="/recuperar-senha" className="mt-3 flex min-h-14 items-center justify-center text-xl font-semibold text-brand-dark underline underline-offset-4">Esqueci minha senha</Link>
-      <div className="mt-5 border-t border-line pt-6 text-center"><p className="text-lg">Ainda não tem cadastro?</p><Link href="/criar-conta" className="btn-line mt-3 min-h-14 w-full text-xl font-semibold">Criar conta grátis</Link></div>
-      <Link href="/bem-vindo" className="mt-4 flex min-h-12 items-center justify-center text-lg underline underline-offset-4">Conhecer o aplicativo</Link>
+      <Link href="/recuperar-senha" className="mt-2 flex min-h-11 items-center justify-center text-xl font-semibold text-brand-dark underline underline-offset-4">Esqueci minha senha</Link>
+      <div className="mt-3 border-t border-line pt-4 text-center"><p className="text-lg">Ainda não tem cadastro?</p><Link href="/criar-conta" className="btn-line mt-3 w-full text-xl font-semibold">Criar conta grátis</Link></div>
+      <Link href="/bem-vindo" className="mt-2 flex min-h-11 items-center justify-center text-lg underline underline-offset-4">Conhecer o aplicativo</Link>
     </>
   );
 }

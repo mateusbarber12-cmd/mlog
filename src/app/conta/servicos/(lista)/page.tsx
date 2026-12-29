@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Lis
   );
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl">Meus serviços</h1><Link href="/conta/servicos/novo" className="btn-main">Publicar serviço</Link></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl">Meus serviços</h1><Link href="/conta/servicos/novo" className="btn-main max-lg:w-full">Publicar serviço</Link></div>
       {/^\d{1,2}$/.test(publicadas ?? "") && <p role="status" className="mt-4 rounded-2xl bg-green-100 p-4 font-medium text-green-950">{publicadas} cargas publicadas. Os motoristas da região já podem ver.</p>}
       <ServiceList base="/conta/servicos" query={query} hideProfessional />
     </>

@@ -1,3 +1,4 @@
+import { ChevronRight, FileSignature, KeyRound, LogOut, UserRound, UserX, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/fields";
@@ -6,6 +7,7 @@ import { Header, ProfessionalArea } from "@/components/professional-area";
 import { CarrierSteps, companyFacts, CompanyForm, Facts, ProfessionalSteps, Vehicles, type Company } from "@/components/registration";
 import { getAccount } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { signOut } from "../../(auth)/actions";
 import { loadStart } from "../start";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ perfil?: string }> }) {
@@ -13,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   if (!account) redirect("/login");
   if (!account.active) return <><h1 className="text-4xl">Acesso suspenso</h1><p className="mt-4 text-lg">Fale com a MLOG para saber mais.</p><DeleteLink /></>;
   if (account.roles.length) redirect("/admin");
-  if (account.companyId) return <><CompanyArea id={account.companyId} /><DeleteLink /></>;
+  if (account.companyId) return <><CompanyArea id={account.companyId} /><CompanyLinks /><div className="max-lg:hidden"><DeleteLink /></div></>;
   if (account.professionalId) {
     const start = await loadStart();
     if (start.mustRead) redirect("/conta/contrato");
@@ -37,6 +39,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
 }
 
 const DeleteLink = () => <p className="mt-8"><Link href="/conta/excluir" className="inline-flex min-h-11 items-center text-muted underline underline-offset-4">Excluir minha conta</Link></p>;
+
+const line = "flex min-h-13 w-full items-center gap-3.5 text-left";
+/** No celular, o que no computador fica no menu lateral e no topo. */
+const CompanyLinks = () => (
+  <nav aria-label="Conta" className="card mt-4 bg-white px-4 py-1 lg:hidden"><ul className="divide-y divide-[#edf0f3]">
+    {([["/conta/perfil", UserRound, "Meu perfil"], ["/conta/contrato", FileSignature, "Contrato e privacidade"], ["/recuperar-senha", KeyRound, "Trocar senha"], ["/conta/excluir", UserX, "Excluir minha conta"]] as [string, LucideIcon, string][]).map(([href, Icon, label]) => <li key={href}><Link href={href} className={line}><Icon aria-hidden className="size-5 text-muted" strokeWidth={1.8} /><span className="flex-1">{label}</span><ChevronRight aria-hidden className="size-4.5" /></Link></li>)}
+    <li><form action={signOut}><button className={`${line} text-red-800`}><LogOut aria-hidden className="size-5" strokeWidth={1.8} />Sair da conta</button></form></li>
+  </ul></nav>
+);
 
 async function CompanyArea({ id }: { id: string }) {
   const { data, error } = await (await createClient()).from("companies").select("*").eq("id", id).single();

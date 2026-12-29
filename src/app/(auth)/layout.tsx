@@ -6,15 +6,15 @@ import { Logo } from "@/components/logo";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="site auth grid min-h-dvh bg-[#0c2a46] max-md:grid-rows-[auto_1fr] md:grid-cols-2 md:bg-white">
-      <div className="relative isolate h-[21rem] overflow-hidden bg-[#0c2a46] md:h-auto">
-        <Image src={equipe} alt="" fill priority sizes="(min-width: 48rem) 50vw, 100vw" className="-z-10 object-cover object-[57%_30%]" />
+      <div className="relative isolate h-52 overflow-hidden bg-[#0c2a46] md:h-auto">
+        <Image src={equipe} alt="" fill priority sizes="(min-width: 48rem) 50vw, 100vw" className="-z-10 object-cover object-[57%_44%] md:object-[57%_30%]" />
         <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0c2a46] from-10% via-[#0c2a46]/35 to-transparent" />
-        <Link href="/" className="absolute inset-x-0 bottom-14 flex justify-center px-6 md:bottom-16"><Logo dark className="h-20 md:h-28" /></Link>
+        <Link href="/" className="absolute inset-x-0 bottom-12 flex justify-center px-6 md:bottom-16"><Logo dark className="h-14 md:h-28" /></Link>
       </div>
-      <div className="relative -mt-8 flex flex-col rounded-t-[2.25rem] bg-white px-5 pb-10 pt-9 sm:px-12 md:mt-0 md:justify-center md:rounded-none md:py-10">
+      <div className="relative -mt-7 flex flex-col rounded-t-[1.75rem] bg-white px-5 pb-8 pt-7 sm:px-12 md:mt-0 md:justify-center md:rounded-none md:py-10">
         <div className="mx-auto w-full max-w-sm">
           {children}
-          <Link href="/" className="mt-3 flex min-h-12 items-center justify-center text-lg text-muted underline underline-offset-4">Voltar ao site</Link>
+          <Link href="/" className="web-only mt-1 flex min-h-11 items-center justify-center text-lg text-muted underline underline-offset-4">Voltar ao site</Link>
         </div>
       </div>
     </main>

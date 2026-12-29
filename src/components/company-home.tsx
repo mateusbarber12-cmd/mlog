@@ -1,4 +1,4 @@
-import { AlertTriangle, Building2, Calculator, CalendarDays, ChartColumn, Check, CheckCircle2, ChevronRight, Clock, ClipboardList, FileSignature, Plus, Star, Truck, UserRound, UsersRound } from "lucide-react";
+import { AlertTriangle, Building2, Calculator, CalendarDays, ChartColumn, Check, CheckCircle2, ChevronRight, CircleDollarSign, Clock, ClipboardList, FileSignature, Plus, Star, Truck, UserRound, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { PushAlerts } from "./push-alerts";
 import { dateTime, money } from "@/lib/format";
@@ -21,14 +21,22 @@ export async function CompanyHome({ companyId, name, email, contact }: { company
   const days = Map.groupBy(h.next, (s) => weekday(s.starts_at));
   return (
     <>
+      <section className="-mx-4 -mt-5 bg-[#0c2a46] px-4 pb-10 pt-1 text-white sm:-mt-8 lg:hidden">
+        <div className="flex items-center justify-between gap-3"><h2 className="text-sm! font-normal! tracking-normal! text-[#dbe4ec]">Minhas finanças</h2><Link href="/conta/extrato" className="flex min-h-11 items-center gap-1 text-sm">Ver extrato<ChevronRight aria-hidden className="size-4" /></Link></div>
+        <p className="text-[1.6rem] font-semibold leading-tight tabular-nums">{money(free)}</p>
+        <p className="mt-1 text-sm text-[#dbe4ec]">Saldo disponível. Reservado em serviços: <span className="tabular-nums">{money(held)}</span></p>
+        <ul aria-label="Atalhos" className="mt-4 grid grid-cols-4 gap-2 text-center text-xs">{([["/conta/servicos/novo", Plus, "Contratar"], ...(open.data ? [["/conta/extrato/saldo?adicionar=1", CircleDollarSign, "Adicionar saldo"]] : []), ["/conta/simulador", Calculator, "Simular custo"], ["/conta/veiculos", Truck, "Veículos"]] as [string, LucideIcon, string][]).map(([href, Icon, label], i) => <li key={href}><Link href={href} className="flex flex-col items-center gap-1.5 transition-transform active:scale-95 motion-reduce:transform-none"><span className={`grid size-12 place-items-center rounded-2xl ${i ? "bg-white/12" : "bg-brand text-ink"}`}><Icon aria-hidden className="size-5.5" strokeWidth={1.8} /></span>{label}</Link></li>)}</ul>
+        {!open.data && <p className="mt-4 rounded-2xl bg-white/12 p-3 text-sm">Os depósitos ainda não abriram. Não envie dinheiro por enquanto.</p>}
+      </section>
+      <div className="max-lg:relative max-lg:-mx-4 max-lg:-mt-5 max-lg:rounded-t-[1.75rem] max-lg:bg-sheet max-lg:px-4 max-lg:pt-5">
       {!contact.contact_confirmed_at && <ContactPrompt contact={contact} email={email} />}
       <PushAlerts compact />
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h1>Olá, {contact.full_name.split(" ")[0] || name}</h1><p className="mt-1 text-muted">{name}</p></div><Link href="/conta/servicos/novo" className="btn-main"><Plus aria-hidden className="size-5" />Contratar profissional</Link></div>
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[1fr_21rem]">
-      <aside aria-label="Minhas finanças" className="grid gap-4 md:grid-cols-2 xl:order-2 xl:grid-cols-1">
+      <div className="flex flex-wrap items-center justify-between gap-3"><div className="max-lg:sr-only"><h1>Olá, {contact.full_name.split(" ")[0] || name}</h1><p className="mt-1 text-muted">{name}</p></div><Link href="/conta/servicos/novo" className="btn-main max-lg:hidden!"><Plus aria-hidden className="size-5" />Contratar profissional</Link></div>
+      <div className="grid items-start gap-6 lg:mt-6 xl:grid-cols-[1fr_21rem]">
+      <aside aria-label="Minhas finanças" className="hidden gap-4 lg:grid md:grid-cols-2 xl:order-2 xl:grid-cols-1">
         <section className="bg-white p-5">
           <div className="flex items-center justify-between gap-3"><h2 className="text-lg!">Minhas finanças</h2><Link href="/conta/extrato" className="flex min-h-11 items-center font-medium text-brand-dark">Ver extrato</Link></div>
-          <p className="mt-1 text-sm text-muted">Saldo disponível</p><p className="text-3xl font-semibold tabular-nums">{money(free)}</p>
+          <p className="mt-1 text-sm text-muted">Saldo disponível</p><p className="text-2xl font-semibold tabular-nums">{money(free)}</p>
           <div aria-hidden className="mt-4 flex h-2 overflow-hidden rounded-full bg-[#e3e8ee]">{held + free > 0 && <><span className="bg-[#12806a]" style={{ width: `${(free / (free + held)) * 100}%` }} /><span className="flex-1 bg-brand" /></>}</div>
           <dl className="mt-4 grid gap-2 text-[0.95rem]">{([["Disponível", free, "bg-[#12806a]"], ["Reservado em serviços", held, "bg-brand"]] as const).map(([l, v, dot]) => <div key={l} className="flex items-center gap-2"><span aria-hidden className={`size-2.5 rounded-full ${dot}`} /><dt>{l}</dt><dd className="ml-auto font-semibold tabular-nums">{money(v)}</dd></div>)}</dl>
           {open.data ? <Link href="/conta/extrato/saldo?adicionar=1" className="btn-main mt-5 w-full">Adicionar saldo</Link> : <p className="mt-4 rounded-2xl bg-peach p-4 text-sm">Os depósitos ainda não abriram. Não envie dinheiro por enquanto.</p>}
@@ -38,7 +46,7 @@ export async function CompanyHome({ companyId, name, email, contact }: { company
       <div className="min-w-0 xl:order-1">
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {([[ClipboardList, "Serviços abertos", h.open, "/conta/servicos", "bg-[#ffe6d3] text-[#a84300]"], [Truck, "Em andamento", h.running, "/conta/servicos?situacao=in_progress", "bg-[#dfeaf5] text-[#17466f]"], [Clock, "Em atraso", h.late, "/conta/servicos?atraso=1", h.late ? "bg-red-100 text-red-900" : "bg-[#fcedc2] text-[#735000]"], [CheckCircle2, "Concluídos no mês", h.done_month, "/conta/servicos?grupo=encerrados", "bg-[#d9f0ea] text-[#0b6455]"]] as const).map(([Icon, label, n, href, tone]) => (
-            <div key={label} className="relative bg-white p-5"><span aria-hidden className={`grid size-10 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span><dd className="mt-3 text-2xl font-semibold">{n}</dd><dt className="text-sm text-muted"><Link href={href} className="after:absolute after:inset-0">{label}</Link></dt></div>
+            <div key={label} className="relative bg-white p-5 max-lg:grid max-lg:grid-cols-[auto_1fr] max-lg:items-center max-lg:gap-x-3 max-lg:p-3!"><span aria-hidden className={`row-span-2 grid size-10 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span><dd className="text-2xl font-semibold leading-tight lg:mt-3">{n}</dd><dt className="text-sm text-muted max-lg:text-xs"><Link href={href} className="after:absolute after:inset-0">{label}</Link></dt></div>
           ))}
       </dl>
       {(!open.data || !contract.data || unsigned) && <Opening signed={!!contract.data && !unsigned} contract={!!contract.data} open={!!open.data} />}
@@ -65,11 +73,12 @@ export async function CompanyHome({ companyId, name, email, contact }: { company
       </ol>
       </div>
       </div>
-      <nav aria-label="Mais opções" className="mt-9 grid gap-3 grid-cols-2 md:hidden">{([["/conta/veiculos", "Veículos", Truck], ["/conta/favoritos", "Favoritos", Star], ["/conta/ocorrencias", "Ocorrências", AlertTriangle], ["/conta/contrato", "Contrato", FileSignature], ["/conta/relatorios", "Relatórios", ChartColumn], ["/conta/perfil", "Meu perfil", UserRound]] as const).map(([h, l, Icon]) => <Link key={h} href={h} className="flex min-h-14 items-center gap-3 bg-white px-5 font-medium"><Icon aria-hidden className="size-5 text-brand-dark" />{l}</Link>)}</nav>
+      <nav aria-label="Mais opções" className="mt-7 grid grid-cols-3 gap-2.5 lg:hidden">{([["/conta/veiculos", "Veículos", Truck], ["/conta/favoritos", "Favoritos", Star], ["/conta/ocorrencias", "Ocorrências", AlertTriangle], ["/conta/contrato", "Contrato", FileSignature], ["/conta/relatorios", "Relatórios", ChartColumn], ["/conta/perfil", "Meu perfil", UserRound]] as const).map(([h, l, Icon]) => <Link key={h} href={h} className="flex min-h-20 flex-col items-center justify-center gap-1.5 bg-white px-1 text-center text-sm font-medium"><Icon aria-hidden className="size-5.5 text-brand-dark" />{l}</Link>)}</nav>
+      </div>
     </>
   );
 }
-const Todo = ({ href, title, text }: { href: string; title: string; text: string }) => <li><Link href={href} className="flex items-center justify-between gap-4 rounded-3xl border border-[#f3c9a6] bg-peach p-5"><span><span className="block font-semibold">{title}</span><span className="block text-muted">{text}</span></span><ChevronRight aria-hidden className="shrink-0" /></Link></li>;
+const Todo = ({ href, title, text }: { href: string; title: string; text: string }) => <li><Link href={href} className="flex items-center justify-between gap-4 rounded-3xl border border-[#f3c9a6] bg-peach p-5 max-lg:rounded-2xl max-lg:p-4"><span><span className="block font-semibold">{title}</span><span className="block text-muted">{text}</span></span><ChevronRight aria-hidden className="shrink-0" /></Link></li>;
 
 /** O caminho até a primeira contratação, com a situação real de cada passo. */
 function Opening({ contract, signed, open }: { contract: boolean; signed: boolean; open: boolean }) {

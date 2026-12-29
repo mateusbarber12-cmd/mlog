@@ -25,10 +25,10 @@ export function WalletHead({ w, action }: { w: Wallet; action?: React.ReactNode 
     <>
       <h1>Minha Carteira</h1>
       <FinanceTabs />
-      <section aria-label="Saldo" className="mt-5 rounded-3xl bg-[#0c2a46]! p-6 text-white sm:p-7">
+      <section aria-label="Saldo" className="mt-5 rounded-3xl bg-[#0c2a46]! p-6 max-lg:p-5 text-white sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <dl className="flex flex-wrap gap-x-12 gap-y-5"><div><dt>Saldo disponível</dt><dd className="mt-1 text-4xl font-semibold tabular-nums">{money(w.available)}</dd></div><div><dt>Reservado em serviços</dt><dd className="mt-1 text-2xl font-semibold tabular-nums sm:mt-2.5">{money(w.reserved)}</dd></div></dl>
-          <div className="flex flex-wrap gap-3">{action ?? <Link href="/conta/extrato/saldo?adicionar=1" className="btn-main">Adicionar saldo</Link>}<Link href="/conta/extrato/reembolsos" className="btn rounded-full border border-white/50 px-6 font-medium hover:bg-white/10">Solicitar reembolso</Link></div>
+          <div className="flex flex-wrap gap-3 max-sm:w-full max-sm:*:flex-1 max-sm:*:px-3! max-sm:*:text-sm max-sm:[&>button>svg]:hidden">{action ?? <Link href="/conta/extrato/saldo?adicionar=1" className="btn-main">Adicionar saldo</Link>}<Link href="/conta/extrato/reembolsos" className="btn rounded-full border border-white/50 px-6 font-medium hover:bg-white/10">Solicitar reembolso</Link></div>
         </div>
       </section>
       <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">{more.map(([k, v, note]) => <div key={k} className="rounded-2xl bg-white p-4"><dt className="text-sm">{k}</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{money(v)}</dd><dd className="mt-1 text-sm text-muted">{note}</dd></div>)}</dl>

@@ -53,7 +53,7 @@ export function CompanyNav() {
         ))}
       </nav>
       <nav aria-label="Menu" className="fixed inset-x-0 bottom-0 z-20 border-t border-[#e6e6e6] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <ul className="flex">{companyMain.map(([href, label, Icon]) => <li key={href} className="flex-1"><Link href={href} aria-current={isCurrent(path, href) ? "page" : undefined} className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark"><span className="rounded-full px-3 py-1 group-aria-[current=page]:bg-peach"><Icon aria-hidden className="size-5.5" strokeWidth={1.8} /></span>{label}</Link></li>)}</ul>
+        <ul className="flex">{companyMain.map(([href, label, Icon]) => <li key={href} className="flex-1"><Link href={href} aria-current={isCurrent(path, href) ? "page" : undefined} className="group flex min-h-15 flex-col items-center justify-center gap-0.5 text-[0.68rem] text-muted transition-transform active:scale-90 motion-reduce:transform-none aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark"><span className="rounded-full px-3 py-1 group-aria-[current=page]:bg-peach"><Icon aria-hidden className="size-5.5" strokeWidth={1.8} /></span>{label}</Link></li>)}</ul>
       </nav>
     </>
   );
@@ -64,10 +64,10 @@ let memory = false;
 const read = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return memory; } };
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 /** Esconde os valores na tela, para mostrar o painel a outra pessoa. A escolha fica só neste aparelho. */
-export function HideValues() {
+export function HideValues({ dark }: { dark?: boolean }) {
   const hidden = useSyncExternalStore(subscribe, read, () => false);
   const toggle = () => { memory = !hidden; try { localStorage.setItem(KEY, hidden ? "0" : "1"); } catch { /* vale só nesta visita */ } listeners.forEach((f) => f()); };
-  return <><button type="button" onClick={toggle} aria-pressed={hidden} aria-label="Esconder valores" className="grid size-12 place-items-center rounded-full text-brand-dark hover:bg-[#f3f3f3]">{hidden ? <EyeOff aria-hidden strokeWidth={1.8} /> : <Eye aria-hidden strokeWidth={1.8} />}</button>{hidden && <style>{".app .tabular-nums{filter:blur(.45em);user-select:none}"}</style>}</>;
+  return <><button type="button" onClick={toggle} aria-pressed={hidden} aria-label="Esconder valores" className={`grid size-11 shrink-0 place-items-center rounded-full ${dark ? "active:bg-white/15" : "text-brand-dark hover:bg-[#f3f3f3]"}`}>{hidden ? <EyeOff aria-hidden strokeWidth={1.8} /> : <Eye aria-hidden strokeWidth={1.8} />}</button>{hidden && <style>{".app .tabular-nums{filter:blur(.45em);user-select:none}"}</style>}</>;
 }
 
 export function NoticeBell({ unread }: { unread: number }) {

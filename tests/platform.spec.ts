@@ -81,6 +81,13 @@ async function step(page: Page, title: string, fields: Record<string, string> = 
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 async function switchTo(page: Page, email: string) { await page.context().clearCookies(); await login(page, email); await expect(page).toHaveURL(/\/(admin|conta|conta\/inicio)$/); }
 
+/** Abre um item do painel da Mlog. No celular, os menos usados ficam em "Mais". */
+async function panelLink(page: Page, name: string | RegExp) {
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  if (page.viewportSize()!.width < 1024) await page.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: /Mais/ }).click();
+  await page.getByRole("link", { name }).click();
+}
+
 /** Marca as cidades das entregas na lista de múltipla escolha. */
 async function pickCities(box: Page | Locator, ...cities: string[]) {
   await box.getByRole("button", { name: /Escolher uma ou mais cidades|\/BA$|cidades escolhidas/ }).click();
@@ -121,7 +128,7 @@ test("cotação de terceirização chega ao painel", async ({ page }) => {
   await page.getByRole("button", { name: "Pedir cotação" }).click();
   await expect(page.getByText("Recebemos seu pedido de cotação")).toBeVisible();
   await login(page, await user("operations"));
-  await page.getByRole("link", { name: /Contatos/ }).click();
+  await panelLink(page, /Contatos/);
   await page.getByRole("link", { name: "Cotações", exact: true }).click();
   const card = page.getByRole("listitem").filter({ hasText: company });
   await expect(card).toContainText("Escala 12x36");
@@ -145,7 +152,7 @@ test("candidato entra no banco de talentos", async ({ page }) => {
   await page.getByRole("button", { name: "Enviar contato" }).click();
   await expect(page.getByText("Você está no banco de talentos")).toBeVisible();
   await login(page, await user("operations"));
-  await page.getByRole("link", { name: /Contatos/ }).click();
+  await panelLink(page, /Contatos/);
   await page.getByRole("link", { name: "Banco de talentos" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: name })).toContainText("Conferente, 3 anos");
 });
@@ -162,7 +169,7 @@ test("contato do site chega ao painel e muda de situação", async ({ page }) =>
   await page.getByRole("button", { name: "Enviar contato" }).click();
   await expect(page.getByText("Recebemos seu contato")).toBeVisible();
   await login(page, await user("operations"));
-  await page.getByRole("link", { name: /Contatos/ }).click();
+  await panelLink(page, /Contatos/);
   const card = page.getByRole("listitem").filter({ hasText: company });
   await expect(card).toContainText("(71) 99999-0000");
   await card.getByRole("button", { name: "Iniciar atendimento" }).click();
@@ -210,7 +217,7 @@ test("recuperação de senha pelo e-mail", async ({ page, request }) => {
 
 test("administrador configura regras e simula o valor", async ({ page }) => {
   await login(page, await user("admin"));
-  await page.getByRole("link", { name: "Regras" }).click();
+  await panelLink(page, "Regras");
   const sim = page.locator("section").filter({ has: page.getByRole("heading", { name: "Simular um serviço" }) });
   await sim.getByLabel(/Valor por diária/).fill("500,00");
   await sim.getByRole("button", { name: "Simular" }).click();
@@ -292,7 +299,7 @@ test("empresa se cadastra, corrige após recusa e é aprovada", async ({ page, r
   const ops = await user("operations");
   const open = async (who: string) => {
     await switchTo(page, who);
-    await page.getByRole("link", { name: /Empresas/ }).click();
+    await panelLink(page, /Empresas/);
     await page.getByLabel("Buscar por nome ou CNPJ").fill(name);
     await page.getByRole("button", { name: "Buscar" }).click();
     await page.getByRole("link", { name: new RegExp(name) }).click();
@@ -725,7 +732,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await expect(row).toHaveCount(0);
 
   await switchTo(page, companyEmail);
-  await expect(page.getByLabel("Avisos, 1 não lido")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Avisos, 1 não lido" })).toBeVisible();
   await page.goto(url);
   await expect(page.getByText("(71) 98888-7777")).toHaveCount(0);
   await page.getByRole("listitem").filter({ hasText: driver }).getByRole("button", { name: "Escolher" }).click();
@@ -850,6 +857,7 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await page.getByRole("link", { name: "Serviços", exact: true }).click();
   await page.getByRole("link", { name: "Encerrados" }).click();
   await expect(page.getByRole("link", { name: "Encerrados" })).toHaveAttribute("aria-current", "page");
+  if (page.viewportSize()!.width < 1024) await page.getByRole("button", { name: /Filtros/ }).click();
   await page.getByLabel("Empresa, profissional ou número").fill(driver);
   await page.getByRole("button", { name: "Filtrar" }).click();
   await page.getByRole("link", { name: new RegExp(driver) }).click();
@@ -1669,4 +1677,41 @@ test("empresa usa o painel em grupos e simula o custo", async ({ page }, info) =
   await noOverflow(page);
   await page.getByLabel(/^Valor por dia/).fill("abc"); await page.getByRole("button", { name: "Calcular" }).click();
   await expect(page.getByText("Confira o tipo, o valor e a quantidade.")).toBeVisible();
+});
+
+test("painéis da empresa e da Mlog funcionam como aplicativo no celular", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, await user("operations"));
+  const menu = page.getByRole("navigation", { name: "Menu" });
+  await expect(menu.getByRole("link", { name: /Serviços/ })).toBeVisible();
+  await expect(menu.getByRole("link", { name: /Financeiro/ })).toHaveCount(0);
+  await menu.getByRole("link", { name: /Serviços/ }).click();
+  await expect(page.getByLabel("Só em atraso")).toBeHidden();
+  await page.getByRole("button", { name: "Filtros" }).click();
+  await page.getByLabel("Só em atraso").check();
+  await page.getByRole("button", { name: "Filtrar" }).click();
+  await expect(page.getByRole("button", { name: "Filtros 1 ativo" })).toBeVisible();
+  await menu.getByRole("button", { name: /Mais/ }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /Empresas/ }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/admin\/empresas/);
+  await page.getByRole("link", { name: "Cadastrar empresa" }).click();
+  await page.getByRole("link", { name: "Voltar" }).click();
+  await expect(page).toHaveURL(/admin\/empresas$/);
+  // Campos com menos de 16px fazem o iPhone aproximar a tela.
+  expect(await page.getByRole("textbox").first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16);
+  await menu.getByRole("button", { name: /Mais/ }).click();
+  await page.getByRole("button", { name: "Sair" }).click();
+  await expect(page).toHaveURL(/login/);
+});
+
+test("página de instalar mostra os passos de cada celular", async ({ page }) => {
+  await page.goto("/instalar");
+  await page.getByRole("button", { name: "iPhone" }).click();
+  await expect(page.getByText("Escolha Adicionar à Tela de Início")).toBeVisible();
+  await page.getByRole("button", { name: "Android" }).click();
+  await expect(page.getByText("Toque em Instalar app")).toBeVisible();
+  await expect(page.getByText("Escolha Adicionar à Tela de Início")).toHaveCount(0);
+  await page.getByRole("link", { name: "Usar no navegador" }).click();
+  await expect(page).toHaveURL(/login/);
 });

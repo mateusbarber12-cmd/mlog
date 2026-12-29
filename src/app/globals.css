@@ -85,6 +85,34 @@
 }
 html:has(.pro) { background: #0c2a46; overscroll-behavior-y: none; }
 
+/* No celular, todas as áreas usam letra de aplicativo. Os campos ficam em 16px, senão o iPhone aproxima a tela ao digitar. */
+html { -webkit-text-size-adjust: 100%; }
+@media (width < 64rem) {
+  html:has(.shell) { background: #0c2a46; overscroll-behavior-y: none; }
+  .app, .site.auth {
+    --text-xs: 0.7rem; --text-sm: 0.8rem; --text-base: 0.9rem; --text-lg: 1rem; --text-xl: 1.05rem; --text-2xl: 1.2rem; --text-3xl: 1.35rem; --text-4xl: 1.45rem;
+    font-size: 0.9rem;
+    -webkit-tap-highlight-color: transparent;
+    h1, main h1 { font-size: 1.3rem; }
+    h2, main h2 { font-size: 1.05rem; }
+    h3 { font-size: 0.95rem; }
+    .btn { min-height: 2.9rem; }
+    .btn-main, .btn-dark, .btn-line { min-height: 2.9rem; padding-inline: 1.25rem; }
+    .field { min-height: 2.9rem; font-size: 1rem; }
+    .label { margin-bottom: 0.3rem; font-size: 0.85rem; }
+    nav, button { -webkit-touch-callout: none; user-select: none; }
+  }
+  .shell {
+    main { font-size: 0.9rem; }
+    &:has(header[data-titled]) main h1 { @apply sr-only; + * { margin-top: 0; } }
+    main .bg-white:where(section, ul, form, p, div, a, li):not(.field) { border: 1px solid #e3e8ee; }
+    main .bg-white .bg-white { border: 0; }
+    main .p-5:where(.bg-white) { padding: 1rem; }
+  }
+}
+/* Aberto pelo ícone, o aplicativo não oferece voltar ao site. */
+@media (display-mode: standalone) { .web-only { display: none; } }
+
 /* Painel da Mlog: muita tabela e lista, então letra e títulos um pouco menores. */
 .admin {
   main { font-size: 0.95rem; }

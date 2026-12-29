@@ -18,3 +18,20 @@ export function screenOf(path: string): Screen {
   for (const [re, title, back, own] of inner) if (re.test(path)) return { title, back: path.replace(re, back), own };
   return { title: "Mlog Conecta", back: "/conta/inicio", own: true };
 }
+
+/** Painel da empresa e da Mlog no celular: título da barra, seta de voltar e se o título da página continua visível. */
+const companyScreens: [RegExp, Screen][] = [
+  [/^\/conta\/servicos\/novo$/, { title: "Contratar" }], [/^\/conta\/servicos$/, { title: "Meus serviços" }], [/^\/conta\/servicos\/[^/]+$/, { title: "Serviço", back: "/conta/servicos", own: true }],
+  [/^\/conta\/extrato/, { title: "Minha Carteira" }], [/^\/conta$/, { title: "Empresa", own: true }],
+  [/^\/conta\/ocorrencias\/nova$/, { title: "Registrar ocorrência", back: "/conta/ocorrencias" }],
+  ...([["ocorrencias", "Ocorrências"], ["veiculos", "Veículos com motorista"], ["favoritos", "Favoritos"], ["relatorios", "Relatórios"], ["simulador", "Simular custo"], ["avisos", "Avisos"], ["ajuda", "Central de ajuda"]].map(([p, title]) => [new RegExp(`^/conta/${p}$`), { title, back: "/conta/inicio" }]) as [RegExp, Screen][]),
+  ...([["contrato", "Contrato e privacidade"], ["privacidade", "Contrato e privacidade"], ["perfil", "Meu perfil"], ["excluir", "Excluir minha conta"]].map(([p, title]) => [new RegExp(`^/conta/${p}$`), { title, back: "/conta" }]) as [RegExp, Screen][]),
+];
+export const companyScreen = (path: string): Screen => companyScreens.find(([re]) => re.test(path))?.[1] ?? { title: "Mlog", back: "/conta/inicio", own: true };
+
+const adminTitles: Record<string, string> = { "/admin": "Dashboard", "/admin/servicos": "Serviços", "/admin/ocorrencias": "Ocorrências", "/admin/empresas": "Empresas", "/admin/profissionais": "Profissionais", "/admin/risco": "Gerenciadora de risco", "/admin/financeiro": "Financeiro", "/admin/contatos": "Contatos do site", "/admin/configuracoes": "Regras comerciais", "/admin/equipe": "Equipe", "/admin/auditoria": "Auditoria" };
+export function adminScreen(path: string): Screen {
+  if (adminTitles[path]) return { title: adminTitles[path] };
+  const up = path.split("/").slice(0, 3).join("/");
+  return up === "/admin/configuracoes" ? { title: adminTitles[up] } : { title: adminTitles[up] ?? "Painel", back: adminTitles[up] ? up : "/admin", own: true };
+}
