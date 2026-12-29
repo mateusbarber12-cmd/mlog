@@ -1,7 +1,7 @@
 import { courseTitle } from "@/lib/courses";
 import { workText, type Work } from "@/lib/work";
 import { Avatar } from "@/components/avatar";
-import { Navigation, Phone, TriangleAlert } from "lucide-react";
+import { Phone, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -17,6 +17,7 @@ import { levelOf } from "@/lib/levels";
 import { Card, Input, Select } from "./fields";
 import { InvoiceCard, type Invoice } from "./invoice";
 import { Facts } from "./registration";
+import { RouteButton } from "./route-button";
 import { priceText, Progress, route, StatusBadge, stopsText, type ServiceCard } from "./service-parts";
 import { LoadTags, TermList } from "./load-terms";
 import { IncidentFiles, IncidentForm } from "./incident-form";
@@ -36,7 +37,16 @@ type Proposal = { id: string; name: string; reason: string; unit_price_cents: nu
 type Candidate = { favorite: boolean; recent_days: number; id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; onboarded: boolean; courses: string[]; photo: number | null; points: number; rating: number | null } & Work;
 export type Role = "company" | "professional" | "operations" | "finance" | "admin";
 const severities: Record<string, string> = { low: "Baixa", medium: "Média", high: "Alta" };
-const mapLink = (s: Detail) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.status === "in_progress" && s.destination ? `${s.stops ? s.areas!.split(",")[0] : s.destination}, ${s.destination_city}, BA` : `${s.origin}, ${s.origin_city}, BA`)}`;
+/** Para onde ir agora: a coleta antes de começar, e depois cada bairro ou cidade das entregas. */
+function places(s: Detail) {
+  const at = (where: string, city: string | null) => ({ name: `${where}, ${city}`, address: `${where}, ${city}, BA` });
+  if (s.status !== "in_progress" || (!s.destination && !s.stops)) return [at(s.origin, s.origin_city)];
+  if (!s.stops) return [at(s.destination!, s.destination_city)];
+  return (s.cities ?? [{ city: s.destination_city ?? s.origin_city, areas: s.areas }]).flatMap((c) => {
+    const areas = [...new Set((c.areas ?? "").split(/[,;]/).map((a) => a.trim()).filter(Boolean))];
+    return areas.length ? areas.map((a) => at(a, c.city)) : [{ name: c.city, address: `${c.city}, BA` }];
+  });
+}
 const tel = (p: string | null | undefined) => p && <a className="underline" href={`tel:+55${p}`}>{phone(p)}</a>;
 export const score = (c: { points: number; rating: number | null } & Work) => `${levelOf(c.points).name}, ${c.points} pontos, ` + (c.rating ? `nota ${Number(c.rating).toLocaleString("pt-BR")}, ` : "sem avaliação, ") + `${workText(c)}`;
 
@@ -64,7 +74,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
       <Progress status={s.status} unit={s.unit} />
       {professional && active && (
         <div className="mt-5 flex gap-2.5">
-          {s.status !== "delivered" && <a className={quick} target="_blank" rel="noopener noreferrer" href={mapLink(s)}><Navigation aria-hidden className="size-6 text-brand-dark" strokeWidth={1.8} />{s.status === "in_progress" && s.destination ? s.stops ? "Rota até o primeiro bairro" : "Rota até a entrega" : "Rota até o local"}</a>}
+          {s.status !== "delivered" && <RouteButton className={quick} places={places(s)} label={s.status !== "in_progress" ? s.destination || s.stops ? "Rota até a coleta" : "Rota até o local" : s.stops ? "Rota das entregas" : s.destination ? "Rota até a entrega" : "Rota até o local"} />}
           {s.company_contact?.phone && <a className={quick} href={`tel:+55${s.company_contact.phone}`}><Phone aria-hidden className="size-6 text-brand-dark" strokeWidth={1.8} />Ligar para a empresa</a>}
           <Link className={quick} href={`/conta/ocorrencias/nova?servico=${id}`}><TriangleAlert aria-hidden className="size-6 text-brand-dark" strokeWidth={1.8} />Registrar ocorrência</Link>
         </div>)}
@@ -97,7 +107,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
 
       <Card title="Detalhes">
         <Facts items={[
-          ...(company ? [] : [["Empresa", s.company]] as [string, React.ReactNode][]), [s.unit === "per_day" && !s.stops ? "Local de trabalho" : "Coleta", `${s.origin}, ${s.origin_city}`], ...(s.stops ? [["Entregas", `${stopsText(s)}${s.destination_city ? ` em ${s.destination_city}` : ""}`], ["Bairros", s.areas]] as [string, React.ReactNode][] : s.destination ? [["Entrega", `${s.destination}, ${s.destination_city}`]] as [string, React.ReactNode][] : []),
+          ...(company ? [] : [["Empresa", s.company]] as [string, React.ReactNode][]), [s.unit === "per_day" && !s.stops ? "Local de trabalho" : "Coleta", `${s.origin}, ${s.origin_city}`], ...(s.stops ? [["Entregas", `${stopsText(s)}${s.destination_city ? ` em ${s.destination_city}` : ""}`], [s.cities ? "Cidades e bairros" : "Bairros", s.areas]] as [string, React.ReactNode][] : s.destination ? [["Entrega", `${s.destination}, ${s.destination_city}`]] as [string, React.ReactNode][] : []),
           ["Início", dateTime(s.starts_at)], ["Término previsto", dateTime(s.due_at)], ...(s.vehicle_type ? [["Veículo", [s.vehicle_type, s.plate].filter(Boolean).join(", ")], ["CNH mínima", s.cnh]] as [string, React.ReactNode][] : []),
           ...(s.weight_kg ? [["Peso", `${Number(s.weight_kg).toLocaleString("pt-BR")} kg`]] as [string, React.ReactNode][] : []), ...(s.volume_m3 ? [["Volume", `${Number(s.volume_m3).toLocaleString("pt-BR")} m³`]] as [string, React.ReactNode][] : []),
           ...(s.professional ? [["Profissional", <span key="pro" className="flex items-center gap-3">{!professional && <Avatar id={s.professional_id!} version={s.professional.photo} name={s.professional.name} className="size-12" />}{s.professional.name}</span>], ...(s.professional.phone ? [["Telefone do profissional", tel(s.professional.phone)]] : [])] as [string, React.ReactNode][] : []),

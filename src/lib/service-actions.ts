@@ -56,21 +56,38 @@ export async function publishService(_: FormState, form: FormData): Promise<Form
   }
   const freight = modality?.kind === "freight" ? freightTerms(form) : { data: {} };
   if ("error" in freight) return freight;
+  let places: Record<string, unknown> = {};
+  if (modality?.kind === "freight") {
+    let raw: unknown;
+    try { raw = JSON.parse(text(form, "cities")); } catch { raw = []; }
+    const list = citiesField.safeParse(raw), r = deliveryPlaces(list.success ? list.data : []);
+    if ("error" in r) return { error: upper(r.error) };
+    places = r.data;
+  }
   const starts_at = bahiaTime(text(form, "starts_at")), due_at = bahiaTime(text(form, "due_at"));
   if (!starts_at || !due_at) return { error: "Informe o início e o término." };
   const { data, error } = await db.rpc("publish_service", { d: { ...freight.data,
     company_id: p.data.company_id, modality_id: p.data.modality_id, origin: text(form, "origin"), origin_region_id: text(form, "origin_region_id"), destination: text(form, "destination"), destination_region_id: text(form, "destination_region_id"),
     starts_at, due_at, vehicle_type_id: text(form, "vehicle_type_id") || null, vehicle_id: vehicle, weight_kg: p.data.weight, volume_m3: p.data.volume, unit_price_cents: p.data.price, units, notes: text(form, "notes"),
-    stops: text(form, "stops"), areas: text(form, "areas"), distance_km: text(form, "distance_km"), dedicated: form.get("dedicated") === "true", appointment: text(form, "appointment"),
-    dress: form.getAll("dress"), dress_note: text(form, "dress_note"),
+    stops: text(form, "stops"), distance_km: text(form, "distance_km"), dedicated: form.get("dedicated") === "true", appointment: text(form, "appointment"),
+    dress: form.getAll("dress"), dress_note: text(form, "dress_note"), ...places,
   } });
   if (error) return dbError(error);
   revalidatePath("/conta", "layout"); revalidatePath("/admin", "layout");
   redirect(`${account.roles.length ? "/admin" : "/conta"}/servicos/${data}`);
 }
 
+const citiesField = z.array(z.object({ id: z.string().regex(/^\d{1,9}$/), areas: z.string().max(500) })).max(20);
+/** Uma cidade segue nos campos de sempre. Mais de uma vai como lista. */
+function deliveryPlaces(cities: z.infer<typeof citiesField>): { error: string } | { data: Record<string, unknown> } {
+  if (!cities.length) return { error: "escolha as cidades das entregas." };
+  if (cities.length === 1) return cities[0].areas.trim().length < 3 ? { error: "informe os bairros." } : { data: { destination_region_id: cities[0].id, areas: cities[0].areas } };
+  return { data: { delivery_cities: cities.map((c) => ({ region_id: c.id, areas: c.areas.slice(0, 200) })) } };
+}
+const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
+
 const decimalText = (v: string) => v.trim().replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
-const loadsField = z.array(z.object({ city: z.string(), stops: z.string(), areas: z.string().max(500), weight: z.string().max(20), price: z.string().max(20), km: z.string().max(20), dedicated: z.boolean(), scheduled: z.boolean(), appointment: z.string().max(500) })).min(1).max(30);
+const loadsField = z.array(z.object({ cities: citiesField, stops: z.string(), weight: z.string().max(20), price: z.string().max(20), km: z.string().max(20), dedicated: z.boolean(), scheduled: z.boolean(), appointment: z.string().max(500) })).min(1).max(30);
 /** Publica várias cargas com a mesma coleta. O banco publica todas ou nenhuma. */
 export async function publishLoads(_: FormState, form: FormData): Promise<FormState> {
   if (!(await getAccount())) redirect("/login");
@@ -86,13 +103,13 @@ export async function publishLoads(_: FormState, form: FormData): Promise<FormSt
     stops.push(/^\d{1,3}$/.test(l.stops) ? +l.stops : 0);
     kms.push(l.km);
     if (preview) continue;
-    if (!/^\d{1,9}$/.test(l.city)) return { error: `${at}escolha a cidade das entregas.` };
+    const places = deliveryPlaces(l.cities);
+    if ("error" in places) return { error: at ? at + places.error : upper(places.error) };
     if (!/^\d{1,3}$/.test(l.stops) || +l.stops < 1 || +l.stops > 200) return { error: `${at}informe de 1 a 200 paradas.` };
-    if (l.areas.trim().length < 3) return { error: `${at}informe os bairros.` };
     if (!/^(\d{1,8}(\.\d{1,2})?)?$/.test(weight)) return { error: `${at}peso inválido.` };
     if (!/^\d{1,5}$/.test(l.km) || +l.km < 1 || +l.km > 10000) return { error: `${at}informe o KM estimado.` };
     if (l.scheduled && l.appointment.trim().length < 3) return { error: `${at}informe o horário de cada parada.` };
-    rows.push({ destination_region_id: l.city, stops: l.stops, areas: l.areas, weight_kg: weight, unit_price_cents: price.data, distance_km: l.km, dedicated: l.dedicated, appointment: l.scheduled ? l.appointment : "" });
+    rows.push({ ...places.data, stops: l.stops, weight_kg: weight, unit_price_cents: price.data, distance_km: l.km, dedicated: l.dedicated, appointment: l.scheduled ? l.appointment : "" });
   }
   const db = await createClient(), company_id = text(form, "company_id"), modality_id = text(form, "modality_id"), units = Number(text(form, "units") || "1"), vehicle_type_id = text(form, "vehicle_type_id") || null;
   if (!z.uuid().safeParse(company_id).success || !/^\d+$/.test(modality_id) || !Number.isInteger(units) || units < 1 || units > 60) return { error: "Confira os campos." };

@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { createECDH, createHmac, randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -80,6 +80,13 @@ async function step(page: Page, title: string, fields: Record<string, string> = 
 }
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 async function switchTo(page: Page, email: string) { await page.context().clearCookies(); await login(page, email); await expect(page).toHaveURL(/\/(admin|conta|conta\/inicio)$/); }
+
+/** Marca as cidades das entregas na lista de múltipla escolha. */
+async function pickCities(box: Page | Locator, ...cities: string[]) {
+  await box.getByRole("button", { name: /Escolher uma ou mais cidades|\/BA$|cidades escolhidas/ }).click();
+  for (const c of cities) { await box.getByLabel("Buscar cidade").fill(c.split("/")[0]); await box.getByRole("checkbox", { name: c, exact: true }).check(); }
+  await box.getByRole("button", { name: "Pronto" }).click();
+}
 
 test("páginas públicas abrem sem erro, sem rolagem lateral e sem link quebrado", async ({ page, request }) => {
   const errors: string[] = [];
@@ -576,7 +583,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await page.getByLabel("Tipo de veículo").selectOption({ label: "Bongo ou HR" });
   const load = (n: number) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: `Carga ${n}`, exact: true }) });
   await freightTerms(page, "Lotação");
-  await load(1).getByLabel("Cidade das entregas").selectOption({ label: "Salvador/BA" });
+  await pickCities(load(1), "Salvador/BA");
   await load(1).getByLabel("Paradas").fill("8");
   await load(1).getByLabel("Bairros das entregas").fill(`Cabula ${tag}`);
   await load(1).getByLabel("Valor da carga (R$)").fill("300,00");
@@ -589,6 +596,8 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await expect(load(2).getByLabel("Valor da carga (R$)")).toHaveValue("300,00");
   await load(2).getByLabel("Paradas").fill("5");
   await load(2).getByLabel("Bairros das entregas").fill(`Brotas ${tag}`);
+  await pickCities(load(2), "Camaçari/BA");
+  await expect(load(2).getByLabel("Bairros em Salvador (opcional)")).toHaveValue(`Brotas ${tag}`);
   await load(2).getByLabel("Valor da carga (R$)").fill("200,00");
   await page.getByRole("button", { name: "Ver valor total" }).click();
   await expect(page.getByText("R$ 550,00")).toBeVisible();
@@ -613,6 +622,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await page.getByRole("button", { name: "Publicar 2 cargas" }).click();
   await expect(page.getByText("2 cargas publicadas")).toBeVisible();
   await expect(page.getByText(`8 paradas: Cabula ${tag}`)).toBeVisible();
+  await expect(page.getByText(`5 paradas: Salvador: Brotas ${tag}; Camaçari`)).toBeVisible();
 
   // A lista mostra 60 veículos: tira os que sobraram de execuções antigas no banco local
   sql(`update vehicles set active = false where active and owner_professional_id in (select id from professionals where (full_name ~ '^(Zeca|Nina)[0-9a-f]{8} Teste$' or full_name like 'Transportador %') and created_at < now() - interval '10 minutes')`);
@@ -625,7 +635,7 @@ test("empresa publica várias cargas e chama um veículo com motorista", async (
   await page.getByLabel("Início").fill(local(30));
   await page.getByLabel("Término previsto").fill(local(34));
   await freightTerms(page);
-  await load(1).getByLabel("Cidade das entregas").selectOption({ label: "Salvador/BA" });
+  await pickCities(load(1), "Salvador/BA");
   await load(1).getByLabel("Paradas").fill("2");
   await load(1).getByLabel("Bairros das entregas").fill("Barra");
   await load(1).getByLabel("KM estimado").fill("30");
@@ -726,7 +736,10 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await page.getByRole("link", { name: /Avisos/ }).click();
   await page.getByRole("link", { name: /Você foi escolhido/ }).click();
   await page.getByRole("button", { name: "Aceitar serviço" }).click();
-  await expect(page.getByRole("link", { name: "Rota até o local" })).toHaveAttribute("href", /google\.com\/maps.*Salvador/);
+  await page.getByRole("button", { name: "Rota até o local" }).click();
+  await expect(page.getByRole("link", { name: /abrir no Waze/ })).toHaveAttribute("href", /waze\.com\/ul\?q=.*Salvador.*navigate=yes/);
+  await expect(page.getByRole("link", { name: /abrir no Google Maps/ })).toHaveAttribute("href", /google\.com\/maps.*Salvador/);
+  await page.getByRole("button", { name: "Fechar" }).click();
   await page.getByRole("button", { name: "Registrar início" }).click();
   await expect(page.getByRole("heading", { name: "Concluir serviço" })).toBeVisible();
   await expect(page.getByText("Taxa MLOG")).toHaveCount(0);

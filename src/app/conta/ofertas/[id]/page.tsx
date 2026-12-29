@@ -33,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <dl className="card mt-3 divide-y divide-[#edf0f3] px-5 py-2">
         <Line icon={CalendarDays} label="Período">{dateTime(s.starts_at)} até {dateTime(s.due_at)}</Line>
         <Line icon={MapPin} label={s.destination ? "Coleta e entrega" : "Local"}>{s.destination ? <>Coleta: {s.origin}<br />{s.stops ? `Entregas: ${stopsText(s)} em ${s.destination_city}` : `Entrega: ${s.destination}`}</> : s.origin}</Line>
-        {s.areas && <Line icon={Route} label="Bairros">{!s.destination && `${stopsText(s)}: `}{s.areas}</Line>}
+        {s.areas && <Line icon={Route} label={s.cities ? "Cidades e bairros" : "Bairros"}>{!s.destination && `${stopsText(s)}: `}{s.areas}</Line>}
         {s.vehicle_type && <Line icon={Truck} label="Veículo">{s.vehicle_type}</Line>}
         {s.weight_kg && <Line icon={Weight} label="Peso">{Number(s.weight_kg).toLocaleString("pt-BR")} kg</Line>}
         <Line icon={Building2} label="Empresa">{s.company}</Line>
