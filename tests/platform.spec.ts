@@ -1706,7 +1706,9 @@ test("painéis da empresa e da Mlog funcionam como aplicativo no celular", async
 });
 
 test("página de instalar mostra os passos de cada celular", async ({ page }) => {
-  await page.goto("/instalar");
+  await page.goto("/app");
+  await expect(page).toHaveURL(/instalar/);
+  expect((await page.request.get(new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!).pathname)).headers()["content-type"]).toBe("image/jpeg");
   await page.getByRole("button", { name: "iPhone" }).click();
   await expect(page.getByText("Escolha Adicionar à Tela de Início")).toBeVisible();
   await page.getByRole("button", { name: "Android" }).click();

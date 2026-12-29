@@ -14,9 +14,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
-  // Funções que passaram para a terceirização. Os endereços antigos podem estar no Google.
+  // /app é o endereço curto de instalar. O resto são funções que passaram para a terceirização. Os endereços antigos podem estar no Google.
   async redirects() {
-    return ["auxiliar-de-logistica", "auxiliar-de-servicos-gerais", "carga-e-descarga"].map((s) => ({ source: `/servicos/${s}`, destination: "/terceirizacao", permanent: true }));
+    return [{ source: "/app", destination: "/instalar", permanent: false }, ...["auxiliar-de-logistica", "auxiliar-de-servicos-gerais", "carga-e-descarga"].map((s) => ({ source: `/servicos/${s}`, destination: "/terceirizacao", permanent: true }))];
   },
   async headers() {
     return [
