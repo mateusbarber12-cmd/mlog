@@ -9,7 +9,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const { perfil } = await searchParams, chosen = perfil === "empresa" || perfil === "transportador" ? perfil : "profissional";
   return (
     <>
-      <h1 className="text-4xl">Criar conta</h1>
+      <h1>Criar conta</h1>
       <AuthForm action={signUp} button="Criar conta" sentText="Enviamos um link para o seu e-mail. Abra o link para continuar o cadastro. Se não achar, olhe o spam. Se você já tem conta, entre com sua senha." fields={[
         { name: "name", label: "Seu nome", type: "text", autoComplete: "name" },
         { name: "email", label: "E-mail", type: "email", autoComplete: "username" },

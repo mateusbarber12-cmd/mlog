@@ -1,3 +1,5 @@
+import { Fold } from "./fold";
+
 export function Input({ name, label, hint, ...props }: { name: string; label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
@@ -18,6 +20,9 @@ export function Select({ name, label, empty, options, id = name, defaultValue, r
     </div>
   );
 }
-export function Card({ title, intro, children, id }: { id?: string; title: string; intro?: string; children: React.ReactNode }) {
+/** `fold` transforma o cartão em seção que abre e fecha: "open" começa aberta. */
+export type FoldMode = "open" | "closed";
+export function Card({ title, intro, children, id, fold }: { id?: string; title: string; intro?: string; children: React.ReactNode; fold?: FoldMode }) {
+  if (fold) return <Fold id={id} title={title} intro={intro} open={fold === "open"}>{children}</Fold>;
   return <section id={id} className="mt-4 bg-white p-5 sm:p-6"><h2 className="text-2xl">{title}</h2>{intro && <p className="mt-1 max-w-3xl text-muted">{intro}</p>}<div className="mt-4">{children}</div></section>;
 }

@@ -19,8 +19,8 @@ export async function IncidentList({ query, base, services, companyId, professio
   const tab = "flex min-h-11 items-center rounded-full border border-line bg-white px-4 aria-[current=page]:border-brand aria-[current=page]:bg-peach aria-[current=page]:font-semibold";
   return (
     <>
-      <nav aria-label="Tipo" className="mt-5 flex flex-wrap gap-2">{[["", "Tudo"], ["claim", "Sinistros"], ["fine", "Infrações"], ["other", "Na rota e outras"]].map(([v, l]) => <Link key={v} href={link(v, all ? "todas" : "")} aria-current={v === type ? "page" : undefined} className={tab}>{l}</Link>)}</nav>
-      <nav aria-label="Situação" className="mt-2 flex flex-wrap gap-2">{[["", "Em aberto"], ["todas", "Todas"]].map(([v, l]) => <Link key={v} href={link(type, v)} aria-current={(v === "todas") === all ? "page" : undefined} className={tab}>{l}</Link>)}</nav>
+      <nav aria-label="Tipo" className="mt-5 chips">{[["", "Tudo"], ["claim", "Sinistros"], ["fine", "Infrações"], ["other", "Na rota e outras"]].map(([v, l]) => <Link key={v} href={link(v, all ? "todas" : "")} aria-current={v === type ? "page" : undefined} className={tab}>{l}</Link>)}</nav>
+      <nav aria-label="Situação" className="mt-2 chips">{[["", "Em aberto"], ["todas", "Todas"]].map(([v, l]) => <Link key={v} href={link(type, v)} aria-current={(v === "todas") === all ? "page" : undefined} className={tab}>{l}</Link>)}</nav>
       {rows.length === 0 && <p className="mt-4 bg-white p-10 text-center text-muted">{all ? "Nada registrado." : "Nenhuma ocorrência em aberto."}</p>}
       <ul className="mt-4 grid gap-3">{rows.map((o) => (
         <li key={o.id} className="bg-white p-5 sm:p-6"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl">{incidentTitle(o)}</h2><span className={`rounded-full px-3 py-1 text-sm font-semibold ${o.resolved_at ? "bg-green-100 text-green-950" : "bg-amber-100 text-amber-950"}`}>{o.resolved_at ? "Resolvida" : "Em análise"}</span></div>

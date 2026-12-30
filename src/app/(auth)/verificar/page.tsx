@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
   const volta = (await searchParams).volta === "senha" ? "senha" : "";
   return (
     <>
-      <h1 className="text-4xl">Confirmação em duas etapas</h1>
+      <h1>Confirmação em duas etapas</h1>
       {data.totp.length ? <><p className="mt-3">Abra o aplicativo autenticador e informe o código da MLOG.</p><CodeForm volta={volta} /><p className="mt-4">Trocou de celular? Peça a um administrador para refazer sua configuração.</p></> : <Setup volta={volta} />}
       <form action={signOut}><button className="mt-2 min-h-11 underline">Entrar com outra conta</button></form>
     </>

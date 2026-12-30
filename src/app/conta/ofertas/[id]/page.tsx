@@ -41,10 +41,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <div className="card mt-3 px-5 pb-5 pt-1 empty:hidden"><TermList service={s} />{s.notes && <div className="mt-4"><h2 className="text-base!">Observações</h2><p className="mt-1 whitespace-pre-line break-words">{s.notes}</p></div>}</div>
       {s.proposal && <p role="status" className="mt-3 rounded-2xl bg-peach p-4 text-center">{s.proposal.status === "pending" ? `Você propôs ${money(s.proposal.unit_price_cents)}. Aguarde a resposta da empresa.` : s.proposal.status === "refused" ? "A empresa não aceitou sua proposta. A carga continua aberta pelo valor publicado." : "Sua proposta para esta carga foi encerrada."}</p>}
       {s.kind === "freight" && !s.proposal && !passed && <details className="card mt-3 px-5 py-2"><summary className="flex min-h-11 cursor-pointer items-center font-medium">Propor outro valor</summary><div className="pb-4 [&_button]:w-full"><ActionForm action={proposePrice} button="Enviar proposta" className="grid gap-3">{hid}<Input name="price" label={s.unit === "per_day" ? "Quanto você pede por diária (R$)" : s.unit === "per_stop" ? "Quanto você pede por entrega (R$)" : "Quanto você pede pela carga (R$)"} inputMode="decimal" required maxLength={20} /><Input name="reason" label="Motivo (a empresa vai ver)" required minLength={5} maxLength={300} /><p className="text-sm text-muted">Vale uma proposta por carga. Se a empresa aceitar, você ainda confirma antes de fechar.</p></ActionForm></div></details>}
-      <div className="dock [&_button]:w-full [&_form>div]:mt-0">
+      <div className="dock [&_button]:w-full [&_button]:whitespace-nowrap [&_button]:px-1 [&_form>div]:mt-0">
         {passed && <p role="status" className="mb-3 text-center text-sm">{s.application === "withdrawn" ? "Você retirou a candidatura." : "Você recusou."} A oferta continua aberta se mudar de ideia.</p>}
+        <div className={passed || applied ? "" : "grid grid-cols-2 items-start [&_button]:max-[24.5rem]:text-[0.82rem] gap-2.5"}>
         {applied ? <p role="status" className="mb-3 text-center font-medium text-green-950">Você se candidatou. Aguarde a empresa escolher.</p> : <ActionForm action={answerOffer} button="Tenho interesse" tone="btn-main" className="hidden">{hid}<input type="hidden" name="yes" value="true" /></ActionForm>}
-        {!passed && <div className={applied ? "" : "mt-2"}><ActionForm action={answerOffer} button={applied ? "Retirar candidatura" : "Não tenho interesse"} tone="btn-line" className="hidden">{hid}<input type="hidden" name="yes" value="false" /></ActionForm></div>}
+        {!passed && <div className={applied ? "" : "-order-1"}><ActionForm action={answerOffer} button={applied ? "Retirar candidatura" : "Não tenho interesse"} tone="btn-line" className="hidden">{hid}<input type="hidden" name="yes" value="false" /></ActionForm></div>}
+        </div>
       </div>
     </article>
   );

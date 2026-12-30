@@ -5,7 +5,7 @@ import { bodies } from "@/lib/available-vehicle";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "./action-form";
 import { CityPicker } from "./city-picker";
-import { Card, Input, Select } from "./fields";
+import { Card, Input, Select, type FoldMode } from "./fields";
 import { StepForm } from "./step-form";
 import { UploadForm } from "./upload-form";
 
@@ -145,7 +145,7 @@ const documentHints: Record<string, string> = {
   "Carteira de Trabalho Digital": "Baixe o PDF no aplicativo Carteira de Trabalho Digital, do governo. Serve só para conferir sua experiência: na Mlog você trabalha como autônomo.",
 };
 
-export async function Documents({ professional: p, Review }: { professional: Professional; Review?: Review }) {
+export async function Documents({ professional: p, Review, fold }: { professional: Professional; Review?: Review; fold?: FoldMode }) {
   const db = await createClient();
   const [types, docs] = await Promise.all([
     db.from("document_types").select("*").eq("active", true).overlaps("kinds", p.kinds).order("id"),
@@ -153,7 +153,7 @@ export async function Documents({ professional: p, Review }: { professional: Pro
   ]);
   for (const x of [types, docs]) if (x.error) throw x.error;
   return (
-    <Card id="documentos" title="Documentos" intro="Vale o arquivo mais recente de cada tipo.">
+    <Card fold={fold} id="documentos" title="Documentos" intro="Vale o arquivo mais recente de cada tipo.">
       <ul className="divide-y divide-line">
         {types.data!.map((t) => {
           const [last, ...old] = docs.data!.filter((d) => d.document_type_id === t.id);
@@ -173,7 +173,7 @@ export async function Documents({ professional: p, Review }: { professional: Pro
   );
 }
 
-export async function Vehicles({ professionalId, companyId, Review }: { professionalId?: string; companyId?: string; Review?: Review }) {
+export async function Vehicles({ professionalId, companyId, Review, fold }: { professionalId?: string; companyId?: string; Review?: Review; fold?: FoldMode }) {
   const db = await createClient();
   const [list, types] = await Promise.all([
     db.from("vehicles").select("*, vehicle_types(name), vehicle_documents(id, status, review_note, created_at)").eq(companyId ? "owner_company_id" : "owner_professional_id", (companyId ?? professionalId)!)
@@ -185,7 +185,7 @@ export async function Vehicles({ professionalId, companyId, Review }: { professi
   const missing = (v: { active: boolean; vehicle_documents: { status: string }[] }) => [!v.vehicle_documents.some((d) => d.status === "approved") && (v.vehicle_documents[0]?.status === "pending" ? "a MLOG aprovar o CRLV" : "enviar o CRLV"), !owner?.data?.rntrc && "informar o RNTRC", !v.active && "ativar o veículo"].filter(Boolean);
   const ready = (v: Parameters<typeof missing>[0]) => missing(v).length === 0;
   return (
-    <Card id="veiculos" title={companyId ? "Veículos" : list.data!.length ? "Meu veículo (TAC)" : "Agregue seu veículo"} intro={companyId ? "Frota que os motoristas vão conduzir." : "Tem moto, bongo, van ou caminhão? Cadastre e receba cargas como transportador autônomo (TAC). Sem exclusividade: você escolhe as cargas."}>
+    <Card fold={fold} id="veiculos" title={companyId ? "Veículos" : list.data!.length ? "Meu veículo (TAC)" : "Agregue seu veículo"} intro={companyId ? "Frota que os motoristas vão conduzir." : "Tem moto, bongo, van ou caminhão? Cadastre e receba cargas como transportador autônomo (TAC). Sem exclusividade: você escolhe as cargas."}>
       <ul className="divide-y divide-line">
         {list.data!.map((v) => (
           <li key={v.id} className="py-4">
@@ -210,13 +210,13 @@ export async function Vehicles({ professionalId, companyId, Review }: { professi
   );
 }
 
-export async function Regions({ professionalId }: { professionalId: string }) {
+export async function Regions({ professionalId, fold }: { professionalId: string; fold?: FoldMode }) {
   const db = await createClient();
   const [all, mine] = await Promise.all([db.from("regions").select("id, city, state").eq("active", true).order("city"), db.from("professional_regions").select("region_id").eq("professional_id", professionalId)]);
   for (const x of [all, mine]) if (x.error) throw x.error;
   const chosen = new Set(mine.data!.map((r) => r.region_id));
   return (
-    <Card id="cidades" title="Cidades de atendimento" intro="As ofertas destas cidades aparecem para o profissional.">
+    <Card fold={fold} id="cidades" title="Cidades de atendimento" intro="As ofertas destas cidades aparecem para o profissional.">
       <ActionForm action={saveRegions} button="Salvar cidades" className="">
         <input type="hidden" name="id" value={professionalId} />
         <CityPicker cities={all.data!.map((r) => ({ id: r.id, name: `${r.city}/${r.state}` }))} initial={[...chosen]} />

@@ -429,6 +429,12 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   await page.getByRole("link", { name: /Meu perfil/ }).click();
   await page.getByRole("link", { name: "Dados, documentos e veículos" }).click();
   await expect(page.getByText("Seu cadastro está aprovado.")).toBeVisible();
+  // Aprovado, as seções começam fechadas; o atalho do início abre a certa.
+  await expect(page.getByRole("button", { name: "Salvar cidades" })).toBeHidden();
+  await page.goto("/conta/inicio");
+  await page.getByRole("navigation", { name: "Atalhos" }).getByRole("link", { name: "Cidades" }).click();
+  await expect(page.getByRole("button", { name: "Salvar cidades" })).toBeVisible();
+  await noOverflow(page);
 });
 
 /** Abre a oferta pela lista, como no aplicativo, e devolve a tela dela. */
@@ -1429,17 +1435,18 @@ test("aplicativo abre com a apresentação e troca de aba ao deslizar", async ({
     for (let i = 1; i <= 8; i++) { await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from + ((to - from) * i) / 8, y }] }); await page.waitForTimeout(15); }
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
-  // Nos cartões do topo, o gesto rola os cartões e não troca de aba.
-  const cards = page.getByRole("list", { name: "Seu resumo" }), box = (await cards.boundingBox())!;
-  await swipe(320, 60, box.y + 60);
-  await expect.poll(() => cards.evaluate((e) => e.scrollLeft)).toBeGreaterThan(50);
-  await expect(page).toHaveURL(/inicio$/);
-  const y = (await page.getByRole("heading", { name: "Fique por dentro" }).boundingBox())!.y;
+  const y = (await page.getByRole("navigation", { name: "Atalhos" }).boundingBox())!.y + 30;
   await swipe(320, 60, y);
   await expect(page).toHaveURL(/ofertas$/);
   await expect(page.getByRole("heading", { name: "Ofertas para você" })).toBeVisible();
   await swipe(60, 330, 500);
   await expect(page).toHaveURL(/inicio$/);
+  // Dentro de um carrossel, o gesto rola os cartões e não troca de aba.
+  await page.goto("/conta/treinalog");
+  const course = page.locator("[data-swipe] li").first(), box = (await course.boundingBox())!;
+  await swipe(320, 60, box.y + 60);
+  await expect.poll(async () => (await course.boundingBox())!.x).toBeLessThan(box.x - 50);
+  await expect(page).toHaveURL(/treinalog$/);
 });
 
 test("profissional conclui curso do TreinaLog e o certificado é conferido", async ({ page, browser }) => {
@@ -1501,6 +1508,9 @@ test("profissional entra com o CPF", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Esqueci minha senha" })).toBeVisible();
   await noOverflow(page);
   const enter = async (secret: string) => { await page.getByLabel("CPF ou e-mail").fill(cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4")); await page.getByLabel("Senha", { exact: true }).fill(secret); await page.getByRole("button", { name: "Entrar", exact: true }).click(); };
+  await page.getByLabel("Senha", { exact: true }).fill("abc");
+  await page.getByRole("button", { name: "Mostrar o que foi digitado" }).click();
+  await expect(page.getByLabel("Senha", { exact: true })).toHaveAttribute("type", "text");
   await enter("senha-errada-1");
   await expect(page.getByText("CPF ou senha incorretos.")).toBeVisible();
   await enter(password);

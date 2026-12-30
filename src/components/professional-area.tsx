@@ -21,16 +21,18 @@ export async function ProfessionalArea({ id }: { id: string }) {
   const [pro, account, pending] = await Promise.all([db.from("professionals").select("*").eq("id", id).single(), db.from("payment_accounts").select("holder_name, masked").eq("professional_id", id).eq("active", true).maybeSingle(), pendingItems(id)]);
   for (const x of [pro, account]) if (x.error) throw x.error;
   const p = pro.data as Professional, editable = p.status === "pending" || p.status === "rejected";
+  // Aprovado, a pessoa só vem aqui mudar algo: as seções começam fechadas.
+  const fold = p.status === "approved" ? "closed" as const : "open" as const;
   return (
     <>
       <Header name={p.full_name} status={p.status} note={p.review_note} texts={{
         pending: pending.length ? "Resolva os itens abaixo para concluir a análise." : "Está tudo enviado e conferido. Falta a aprovação final da MLOG.", approved: "Seu cadastro está aprovado. Veja as ofertas da sua região.",
         rejected: "Corrija os dados e salve para uma nova análise.", suspended: "Fale com a MLOG para regularizar." }} />
-      {pending.length > 0 && <Card title="O que falta"><ul className="list-disc space-y-1 pl-5">{pending.map((x) => <li key={x}>{x}</li>)}</ul></Card>}
-      <Card id="dados" title="Seus dados" intro={editable ? undefined : "Para alterar, fale com a MLOG."}>{editable ? <ProfessionalForm key={p.status} professional={p} button={p.status === "rejected" ? "Salvar e reenviar" : "Salvar dados"} /> : <Facts items={professionalFacts(p)} />}</Card>
-      <Documents professional={p} />
-      <Regions professionalId={id} />
-      <Card id="conta" title="Conta para recebimento" intro="Os dados ficam cifrados. Só o financeiro da MLOG pode abrir.">
+      {pending.length > 0 && <Card fold={fold} title={fold === "closed" ? `O que falta (${pending.length})` : "O que falta"}><ul className="list-disc space-y-1 pl-5">{pending.map((x) => <li key={x}>{x}</li>)}</ul></Card>}
+      <Card fold={fold} id="dados" title="Seus dados" intro={editable ? undefined : "Para alterar, fale com a MLOG."}>{editable ? <ProfessionalForm key={p.status} professional={p} button={p.status === "rejected" ? "Salvar e reenviar" : "Salvar dados"} /> : <Facts items={professionalFacts(p)} />}</Card>
+      <Documents professional={p} fold={fold} />
+      <Regions professionalId={id} fold={fold} />
+      <Card fold={fold} id="conta" title="Conta para recebimento" intro="Os dados ficam cifrados. Só o financeiro da MLOG pode abrir.">
         {account.data && <p className="mb-4">Conta atual: <strong>{account.data.holder_name}</strong>, Pix {account.data.masked}</p>}
         <details open={!account.data}><summary className="flex min-h-11 cursor-pointer items-center underline">{account.data ? "Trocar conta" : "Informar conta"}</summary>
           <div className="mt-2"><ActionForm action={savePaymentAccount} button="Salvar conta" resetOnOk>
@@ -42,8 +44,8 @@ export async function ProfessionalArea({ id }: { id: string }) {
           </ActionForm></div>
         </details>
       </Card>
-      {drives(p.kinds) && <Vehicles professionalId={id} />}
-      <Card title={`${APP_NAME} na tela do celular`} intro="Abra o aplicativo com um toque, sem digitar o endereço.">
+      {drives(p.kinds) && <Vehicles professionalId={id} fold={fold} />}
+      <Card fold="closed" title={`${APP_NAME} na tela do celular`} intro="Abra o aplicativo com um toque, sem digitar o endereço.">
         <dl className="grid gap-4 sm:grid-cols-2"><div><dt className="font-semibold">Android, no Chrome</dt><dd>Toque nos três pontos e em Adicionar à tela inicial.</dd></div><div><dt className="font-semibold">iPhone, no Safari</dt><dd>Toque em Compartilhar e em Adicionar à Tela de Início.</dd></div></dl>
       </Card>
     </>

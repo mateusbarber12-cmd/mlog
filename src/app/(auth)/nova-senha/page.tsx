@@ -14,7 +14,7 @@ export default async function Page() {
   if (account.roles.length && !account.verified && (await (await createClient()).auth.mfa.listFactors()).data?.totp.length) redirect("/verificar?volta=senha");
   return (
     <>
-      <h1 className="text-4xl">Criar nova senha</h1>
+      <h1>Criar nova senha</h1>
       <p className="mt-3">Conta: {account.email}. Use pelo menos 10 caracteres, com letras e números.</p>
       <AuthForm action={setPassword} button="Salvar senha" fields={[
         { name: "password", label: "Nova senha", type: "password", autoComplete: "new-password" },

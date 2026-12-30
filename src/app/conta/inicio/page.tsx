@@ -1,4 +1,4 @@
-import { ShieldCheck, CalendarCheck, Camera, ChevronRight, CircleAlert, CircleHelp, CirclePlay, FileSignature, FileText, GraduationCap, IdCard, MapPin, Star, TriangleAlert, Truck, Wallet, type LucideIcon } from "lucide-react";
+import { ShieldCheck, Camera, ChevronRight, CircleHelp, CirclePlay, FileSignature, FileText, GraduationCap, IdCard, MapPin, TriangleAlert, Truck, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CompanyHome } from "@/components/company-home";
@@ -47,7 +47,7 @@ export default async function Page() {
   const [offers, services, balance, cars, score, waiting] = await Promise.all([
     db.rpc("my_offers"), db.rpc("list_services", { p_group: "open" }), loadBalances("professional", professionalId!), db.from("vehicles").select("id", { count: "exact", head: true }).eq("owner_professional_id", professionalId!), db.rpc("professional_score", { p_id: professionalId! }), pendingItems(professionalId!)]);
   for (const x of [offers, services, cars, score]) if (x.error) throw x.error;
-  const open = (services.data as ServiceCard[]).sort((a, b) => a.starts_at.localeCompare(b.starts_at)), invites = open.filter((s) => s.status === "professional_selected"), mine = open.filter((s) => s.status !== "professional_selected");
+  const open = (services.data as ServiceCard[]).sort((a, b) => a.starts_at.localeCompare(b.starts_at)), invites = open.filter((s) => s.status === "professional_selected"), mine = open.filter((s) => s.status !== "professional_selected").sort((a, b) => Number(a.status === "delivered") - Number(b.status === "delivered")); // o que já foi entregue fica por último
   const list = (offers.data as ServiceCard[]).filter((o) => !o.application);
   const receive = (balance.professional_payable ?? 0) + (balance.professional_held ?? 0), todo = steps.filter((x) => !x.done), days = score.data.days as number, trips = score.data.trips as number;
   const running = mine.some((s) => ["awaiting_pickup", "in_progress", "delivered"].includes(s.status));
@@ -58,40 +58,33 @@ export default async function Page() {
     : ["Aguardando serviço", "Você recebe um aviso quando surgir algo nas suas cidades."];
   return (
     <>
-      <Hero title={title} cards={<>
-        {todo.map((x) => <Mini key={x.title} href={x.href} icon={x.icon} title={x.title} text={x.short} alert />)}
-        <Mini href="/conta/avaliacoes" icon={CalendarCheck} title={`${days} ${days === 1 ? "diária" : "diárias"}`} text={`Feitas, e ${trips} ${trips === 1 ? "viagem" : "viagens"}`} />
-        <Mini href="/conta/avaliacoes" icon={Star} title={`${score.data.points} pontos`} text={levelOf(score.data.points).name} />
-        <Mini href="/conta/extrato" icon={Wallet} title={money(receive)} text="A receber" />
-      </>}>{text}</Hero>
+      <Hero title={title} stats={[["/conta/avaliacoes", `${days} ${days === 1 ? "diária" : "diárias"}`, trips ? `e ${trips} ${trips === 1 ? "viagem" : "viagens"}` : "Feitas"], ["/conta/avaliacoes", `${score.data.points} pontos`, levelOf(score.data.points).name], ["/conta/extrato", money(receive), "A receber"]]}>{text}</Hero>
       <Sheet>
         <PushAlerts compact />
         {invites.map((s) => <Link key={s.id} href={`/conta/servicos/${s.id}`} transitionTypes={["nav-forward"]} className="mb-4 block rounded-3xl bg-brand p-5"><span className="block text-lg font-semibold">Você foi escolhido</span><span className="mt-1 block">{s.modality}: {route(s)}, {when(s)}</span><span className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-white px-5 font-semibold">Responder convite</span></Link>)}
-        {mine.length > 0 && <><Heading href="/conta/servicos" link="Ver todos">{mine.length > 1 ? "Seus serviços" : "Seu próximo serviço"}</Heading><ul className="mb-7 grid gap-3 md:grid-cols-2">{mine.slice(0, 2).map((s) => <li key={s.id}><JobCard service={s} href={`/conta/servicos/${s.id}`} status /></li>)}</ul></>}
-        {running && <Link href="/conta/ocorrencias/nova" transitionTypes={["nav-forward"]} className="mb-7 flex items-center gap-4 rounded-3xl bg-[#0c2a46] p-4 text-white"><TriangleAlert aria-hidden className="size-8 shrink-0 text-brand" strokeWidth={1.7} /><span className="min-w-0 flex-1"><span className="block font-semibold">Problema na rota?</span><span className="block text-sm text-[#dbe4ec]">Registre com foto. A empresa é avisada.</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link>}
-        {list.length > 0 && <><Heading href="/conta/ofertas" link={`Ver todas (${list.length})`}>Para você</Heading><ul className="mb-7 grid gap-3 md:grid-cols-2">{list.slice(0, 4).map((s) => <li key={s.id}><JobCard service={s} href={`/conta/ofertas/${s.id}`} /></li>)}</ul></>}
-        <Heading>Fique por dentro</Heading>
-        <Links items={[
-          ...(start.kinds.includes("driver") && !cars.count ? [["/conta/cadastro#veiculos", Truck, "Agregue seu veículo", "Tem carro, bongo ou caminhão? Receba cargas."] as LinkItem] : []),
-          ["/conta/treinalog", CirclePlay, "TreinaLog", "Aulas curtas com certificado."], ["/conta/cadastro#cidades", MapPin, "Atender mais cidades", "Mais cidades, mais ofertas."], ["/conta/ajuda", CircleHelp, "Ficou com dúvida?", "Veja as respostas ou fale com a Mlog."]]} />
+        <nav aria-label="Atalhos" className="mb-6"><ul className="grid grid-cols-4 gap-2">
+          <Shortcut href="/conta/cadastro" icon={IdCard}>Meus dados</Shortcut><Shortcut href="/conta/cadastro#cidades" icon={MapPin}>Cidades</Shortcut>
+          {start.kinds.includes("driver") || start.kinds.includes("carrier") ? <Shortcut href="/conta/cadastro#veiculos" icon={Truck}>{cars.count ? "Veículo" : "Agregar"}</Shortcut> : <Shortcut href="/conta/contrato" icon={FileSignature}>Contrato</Shortcut>}
+          <Shortcut href={running ? "/conta/ocorrencias/nova" : "/conta/ocorrencias"} icon={TriangleAlert}>Ocorrência</Shortcut>
+        </ul></nav>
+        {todo.length > 0 && <section aria-label="Pendências" className="card mb-6 px-4"><ul className="divide-y divide-[#edf0f3]">{todo.map(({ title: t, short, href, icon: Icon }) => <li key={t}><Link href={href} transitionTypes={["nav-forward"]} className="flex min-h-14 items-center gap-3"><Icon aria-hidden className="size-5 shrink-0 text-brand-dark" strokeWidth={1.8} /><span className="min-w-0 flex-1 font-medium">{t}</span><span className="rounded-full bg-peach px-2.5 py-1 text-xs font-medium text-brand-dark">{short}</span><ChevronRight aria-hidden className="size-4.5 shrink-0" /></Link></li>)}</ul></section>}
+        {mine.length > 0 && <><Heading href="/conta/servicos" link={mine.length > 1 ? `Ver todos (${mine.length})` : "Ver todos"}>Próximo serviço</Heading><div className="mb-6"><JobCard service={mine[0]} href={`/conta/servicos/${mine[0].id}`} status /></div></>}
+        {list.length > 0 && <><Heading href="/conta/ofertas" link={`Ver todas (${list.length})`}>Para você</Heading><ul className="grid gap-3 md:grid-cols-2">{list.slice(0, 3).map((s) => <li key={s.id}><JobCard service={s} href={`/conta/ofertas/${s.id}`} /></li>)}</ul></>}
+        {!mine.length && !list.length && <Links items={[["/conta/cadastro#cidades", MapPin, "Atender mais cidades", "Mais cidades, mais ofertas."], ["/conta/treinalog", CirclePlay, "TreinaLog", "Aulas curtas com certificado."]]} />}
       </Sheet>
     </>
   );
 }
 
-/** Parte azul do início, colada na barra do topo. */
-const Hero = ({ title, cards, children }: { title: string; cards?: React.ReactNode; children: React.ReactNode }) => (
-  <section className="-mx-4 -mt-5 bg-[#0c2a46] px-4 pb-11 pt-3 text-white md:-mt-8 md:rounded-b-[1.75rem] md:pt-6">
-    <h2 className="text-[1.35rem]!">{title}</h2><p className="mt-1 text-[#dbe4ec]">{children}</p>
-    {cards && <ul aria-label="Seu resumo" data-swipe className="no-bar relative -mx-4 mt-5 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto overscroll-x-contain px-4">{cards}</ul>}
+/** Parte azul do início, colada na barra do topo, com o resumo em três números. */
+const Hero = ({ title, stats, children }: { title: string; stats?: [string, string, string][]; children: React.ReactNode }) => (
+  <section className="-mx-4 -mt-5 bg-[#0c2a46] px-4 pb-11 pt-2 text-white md:-mt-8 md:rounded-b-[1.75rem] md:pt-6">
+    <h2>{title}</h2><p className="mt-1 text-sm text-[#dbe4ec]">{children}</p>
+    {stats && <ul aria-label="Seu resumo" className="mt-4 grid grid-cols-3 divide-x divide-white/15 rounded-2xl bg-white/10 py-1">{stats.map(([href, value, text]) => <li key={text} className="min-w-0"><Link href={href} transitionTypes={["nav-forward"]} className="flex min-h-14 flex-col items-center justify-center px-1 text-center active:opacity-70"><span className="block max-w-full truncate text-[0.9rem] font-semibold tabular-nums">{value}</span><span className="block max-w-full truncate text-xs text-[#dbe4ec]">{text}</span></Link></li>)}</ul>}
   </section>
 );
 const Sheet = ({ children }: { children: React.ReactNode }) => <div className="relative -mx-4 -mt-6 rounded-t-[1.75rem] bg-sheet px-4 pt-6 md:mt-0 md:rounded-none">{children}</div>;
-const Mini = ({ href, icon: Icon, title, text, alert }: { href: string; icon: LucideIcon; title: string; text: string; alert?: boolean }) => (
-  <li className="w-34 shrink-0 snap-start"><Link href={href} transitionTypes={["nav-forward"]} className="flex h-full min-h-32 flex-col rounded-2xl bg-white p-3 text-ink transition-transform active:scale-95 motion-reduce:transform-none">
-    <span className="flex items-start justify-between"><span className="grid size-9 place-items-center rounded-xl bg-peach text-brand-dark"><Icon aria-hidden className="size-5" strokeWidth={1.8} /></span>{alert && <CircleAlert aria-label="Pendente" className="size-5 fill-[#c62828] text-white" />}</span>
-    <span className="mt-auto block pt-3 text-[0.94rem] font-semibold leading-tight tabular-nums">{title}</span><span className="mt-0.5 block text-xs leading-snug text-muted">{text}</span></Link></li>
-);
+const Shortcut = ({ href, icon: Icon, children }: { href: string; icon: LucideIcon; children: string }) => <li><Link href={href} transitionTypes={["nav-forward"]} className="flex flex-col items-center gap-1.5 text-center text-xs transition-transform active:scale-95 motion-reduce:transform-none"><span className="card grid size-14 place-items-center text-brand-dark"><Icon aria-hidden className="size-6" strokeWidth={1.7} /></span>{children}</Link></li>;
 const Heading = ({ href, link, children }: { href?: string; link?: string; children: React.ReactNode }) => <div className="mb-2 flex min-h-11 items-center justify-between gap-3"><h2>{children}</h2>{href && <Link href={href} className="flex min-h-11 items-center font-medium text-brand-dark">{link}</Link>}</div>;
 type LinkItem = [string, LucideIcon, string, string];
 const Links = ({ items }: { items: LinkItem[] }) => <ul className="card mt-2 divide-y divide-[#edf0f3] px-4">{items.map(([href, Icon, title, text]) => <li key={title}><Link href={href} transitionTypes={["nav-forward"]} className="flex min-h-18 items-center gap-3.5 py-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-peach text-brand-dark"><Icon aria-hidden className="size-5" strokeWidth={1.8} /></span><span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="block text-sm text-muted">{text}</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link></li>)}</ul>;
