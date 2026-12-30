@@ -1511,11 +1511,18 @@ test("profissional entra com o CPF", async ({ page }) => {
   await page.getByLabel("Senha", { exact: true }).fill("abc");
   await page.getByRole("button", { name: "Mostrar o que foi digitado" }).click();
   await expect(page.getByLabel("Senha", { exact: true })).toHaveAttribute("type", "text");
+  await page.getByRole("switch", { name: "Lembrar acesso" }).check();
   await enter("senha-errada-1");
   await expect(page.getByText("CPF ou senha incorretos.")).toBeVisible();
+  // O aparelho guarda só o CPF, e só enquanto a chave estiver ligada.
+  await page.reload();
+  await expect(page.getByLabel("CPF ou e-mail")).toHaveValue(/\d{3}\.\d{3}\.\d{3}-\d{2}/);
+  await expect(page.getByLabel("Senha", { exact: true })).toHaveValue("");
+  await page.getByRole("switch", { name: "Lembrar acesso" }).uncheck();
   await enter(password);
   await expect(page).toHaveURL(/\/conta/);
   await expect(page.getByRole("heading", { name: /Olá, Entra/ })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("mlog-acesso"))).toBeNull();
 });
 
 test("administrador cadastra o piso da ANTT e os eixos", async ({ page }) => {

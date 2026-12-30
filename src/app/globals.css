@@ -152,6 +152,38 @@ html { -webkit-text-size-adjust: 100%; }
 }
 @keyframes step-in { from { translate: var(--from); opacity: 0; } }
 
+/* Chave de ligar e desligar. */
+.switch { @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-[#8a8f94] transition-colors checked:bg-brand; }
+.switch::before { content: ""; @apply absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform; }
+.switch:checked::before { @apply translate-x-4; }
+
+/* Entrada no celular: a foto ocupa a tela e o formulário sobe por cima dela. */
+@media (width < 48rem) {
+  .auth:has(.over) {
+    @apply relative isolate grid-rows-1;
+    .auth-photo { @apply absolute inset-x-0 top-0 -z-10 h-[70dvh] max-h-none; }
+    .auth-shade { background: linear-gradient(to top, #0c2a46 4%, rgb(12 42 70 / 0.78) 30%, rgb(12 42 70 / 0.08) 58%, rgb(12 42 70 / 0.6)); }
+    .auth-photo img { object-position: 51% 0; }
+    .auth-logo { @apply bottom-auto top-5; }
+    .auth-logo svg { @apply h-11; }
+    .auth-sheet { @apply mt-0 rounded-none bg-transparent pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white; }
+    .auth-sheet > div { @apply justify-end; }
+    .web-only { @apply text-white/80; }
+  }
+  .over {
+    animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    .field { @apply border-transparent text-ink; }
+    .auth-link { @apply text-white; }
+    .btn-main { @apply rounded-full; }
+    .btn-line { @apply rounded-full border border-white bg-transparent text-white hover:bg-white/10 hover:text-white; }
+    [role="alert"], [role="status"]:not(:empty) { @apply rounded-xl bg-white p-3 text-sm; }
+    [role="status"] { @apply text-ink; }
+  }
+  html[data-splash] .over { animation-delay: 2.2s; }
+}
+@keyframes rise { from { transform: translateY(3rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .over { animation: none; } }
+
 /* Tela de abertura do aplicativo instalado. */
 .splash { display: none; }
 html[data-splash] .splash {
