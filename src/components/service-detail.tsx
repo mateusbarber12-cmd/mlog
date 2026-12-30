@@ -23,7 +23,7 @@ import { LoadTags, TermList } from "./load-terms";
 import { IncidentFiles, IncidentForm } from "./incident-form";
 import { incidentRows, incidentTitle, type Incident } from "@/lib/incidents";
 import { StarInput } from "./stars";
-import { UploadForm } from "./upload-form";
+import { ProofForm } from "./proof-form";
 import { OperationTag, Reveal, Simulator, Tag } from "./wallet";
 import { openDispute, resolveDispute, retryOperation } from "@/lib/wallet-actions";
 import { moneyStages, type ServiceMoney } from "@/lib/wallet";
@@ -31,7 +31,7 @@ import { moneyStages, type ServiceMoney } from "@/lib/wallet";
 type Detail = Omit<ServiceCard, "professional"> & {
   toll_voucher: string | null; insurer: string | null; policy: string | null; offer_price_cents: number | null; favorite: boolean | null; company_id: string; professional_id: string | null; invoice: string | null; fee_cents: number | null; total_cents: number | null; free_cancel_hours: number; late_cancel_bp: number | null; release_days: number; requires_invoice: boolean;
   payment: string | null; released: boolean; company_contact: { name: string | null; phone: string | null } | null; professional: { name: string; phone: string | null; cnh: string | null; photo: number | null } | null; plate: string | null; rating: number | null; rating_comment: string | null;
-  history: { to: string; reason: string | null; at: string }[]; proofs: { id: string; receiver: string; at: string }[]; occurrences: (Incident & { id: string; description: string; resolution: string | null; at: string; files: string[] })[];
+  history: { to: string; reason: string | null; at: string }[]; stubs: number | null; stub_note: string | null; proofs: { id: string; receiver: string | null; at: string }[]; occurrences: (Incident & { id: string; description: string; resolution: string | null; at: string; files: string[] })[];
 };
 type Proposal = { id: string; name: string; reason: string; unit_price_cents: number; points: number; rating: number | null; quote: { contracted_cents: number; fee_cents: number; total_cents: number } } & Work;
 type Candidate = { favorite: boolean; recent_days: number; id: string; name: string; city: string | null; cnh: string | null; vehicle: string | null; applied: boolean; onboarded: boolean; courses: string[]; photo: number | null; points: number; rating: number | null } & Work;
@@ -66,7 +66,7 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
   const open = s.status === "available" || s.status === "negotiating", active = ["awaiting_pickup", "in_progress", "delivered"].includes(s.status), settled = s.status === "awaiting_payment" || s.status === "paid";
   const canCancel = (company && (open || s.status === "professional_selected" || s.status === "awaiting_pickup")) || (ops && (open || s.status === "professional_selected" || active));
   const noToll = !!s.load_kind && s.toll === "company" && !s.toll_voucher, noPolicy = !!s.load_kind && !s.policy, waiting = [noToll && "a empresa registrar o vale-pedágio", noPolicy && (s.insurance_by === "driver" ? "o motorista informar o seguro" : "a empresa informar o seguro")].filter(Boolean) as string[];
-  const asksToll = (company || ops) && s.toll === "company", asksPolicy = ops || (s.insurance_by === "driver" ? professional : company);
+  const hasStubs = s.kind !== "helper_daily", asksToll = (company || ops) && s.toll === "company", asksPolicy = ops || (s.insurance_by === "driver" ? professional : company);
   return (
     <>
       <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl">Serviço nº {s.code}</h1><StatusBadge status={s.status} unit={s.unit} late={s.late} /><LoadTags service={s as unknown as ServiceCard} /></div>
@@ -94,11 +94,11 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
           {!waiting.length && <ActionForm action={startService} button="Registrar início" tone="btn-main" className="hidden">{hid}</ActionForm>}
           <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center underline">Desistir do serviço</summary><ActionForm action={leaveService} button="Confirmar desistência" className="grid max-w-md gap-3">{hid}<Input id="leave" name="reason" label="Motivo (a empresa vai ver)" required minLength={5} maxLength={500} /></ActionForm></details>
         </Card>)}
-      {professional && (s.status === "in_progress" || s.status === "delivered") && <Card title={s.status === "in_progress" ? s.unit === "per_day" ? "Concluir serviço" : "Registrar entrega" : "Enviar outro comprovante"} intro={s.unit === "per_day" ? "Envie a folha de diárias assinada ou outro comprovante." : "Envie a foto do canhoto ou do documento assinado."}><UploadForm id="proof" target={{ serviceId: id }} label="Comprovante" receiver button={s.status === "in_progress" ? "Concluir serviço" : "Enviar comprovante"} /></Card>}
+      {professional && (s.status === "in_progress" || s.status === "delivered") && <Card title={s.status === "delivered" ? "Enviar mais fotos" : "Concluir serviço"} intro={s.status === "delivered" ? "Faltou alguma foto? Envie aqui." : hasStubs ? "Envie a foto de todos os canhotos assinados. Sem eles, o serviço não é concluído." : "Envie a folha de diárias assinada."}><ProofForm serviceId={id} stubs={hasStubs} stops={s.stops ?? null} done={s.status === "delivered"} /></Card>}
       {disputed && <Card title="Serviço em contestação" intro={`Aberta em ${dateTime(m.dispute!.at)}. O pagamento espera a decisão da Mlog.`}><p className="break-words">{m.dispute!.reason}</p>
         {ops && <ActionForm action={resolveDispute} button="Resolver contestação" className="mt-4 grid max-w-md gap-4">{hid}<Select name="outcome" label="Decisão" empty="Escolha" required options={[{ value: "paid", label: "Confirmar o serviço e pagar o profissional" }, { value: "cancelled", label: "Cancelar e devolver o valor à empresa" }]} /><Input id="dispute-note" name="note" label="Explicação para as partes" required minLength={5} maxLength={500} /></ActionForm>}</Card>}
       {(company || (ops && !disputed)) && s.status === "delivered" && (
-        <Card title={company ? "Confirmar e avaliar" : "Confirmar serviço"} intro={company ? `Confira o comprovante antes. A confirmação não pode ser desfeita.${m.confirm_by && !disputed ? ` Sem confirmação nem contestação, o serviço será confirmado em ${dateTime(m.confirm_by)}.` : ""}` : "Use quando a empresa não responder. O motivo fica no histórico."}>
+        <Card title={company ? "Confirmar e avaliar" : "Confirmar serviço"} intro={company ? `Confira ${hasStubs ? "os canhotos" : "o comprovante"} antes. A confirmação não pode ser desfeita.${m.confirm_by && !disputed ? ` Sem confirmação nem contestação, o serviço será confirmado em ${dateTime(m.confirm_by)}.` : ""}` : "Use quando a empresa não responder. O motivo fica no histórico."}>
           <ActionForm action={confirmDelivery} button="Confirmar serviço" className="grid max-w-md gap-4">{hid}{company && <StarInput />}<Input name="comment" label={company ? "Comentário (opcional)" : "Motivo da confirmação pela MLOG"} required={!company} maxLength={500} /></ActionForm>
           {company && !disputed && <Reveal label="Algo deu errado? Contestar"><ActionForm action={openDispute} button="Abrir contestação" tone="btn-line" className="grid max-w-md gap-3">{hid}<Input id="dispute" name="reason" label="O que aconteceu (o profissional vai ver)" required minLength={5} maxLength={500} /></ActionForm></Reveal>}</Card>)}
       {company && settled && !s.rating && s.professional && <Card title="Avaliar profissional" intro={`Como foi o serviço de ${s.professional.name}? A nota conta pontos para a pessoa e não pode ser trocada.`}><ActionForm action={reviewService} button="Enviar avaliação" className="grid max-w-md gap-4">{hid}<StarInput /><Input name="comment" label="Comentário (opcional)" maxLength={500} /></ActionForm></Card>}
@@ -128,7 +128,10 @@ export async function ServiceDetail({ id, roles }: { id: string; roles: Role[] }
         {m.operation?.finance && <div className="mt-4"><p className="flex flex-wrap items-center gap-2">Pagamento ao profissional <OperationTag status={m.operation.status} /></p>{m.operation.error && <p className="mt-1">{m.operation.error}</p>}{m.operation.status === "failed" && <ActionForm action={retryOperation} button="Tentar pagar de novo" className="hidden"><input type="hidden" name="id" value={m.operation.id} /></ActionForm>}<Simulator staff op={{ ...m.operation, environment: m.operation.environment as "simulation", kind: "payout" }} /></div>}
         {s.rating && <p className="mt-3">Avaliação da empresa: {s.rating} de 5{s.rating_comment && `. ${s.rating_comment}`}</p>}
       </Card>
-      {s.proofs.length > 0 && <Card title="Comprovantes"><ul className="divide-y divide-line">{s.proofs.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-x-4 py-1"><a href={`/documentos/${p.id}`} target="_blank" className="inline-flex min-h-11 items-center underline">Abrir comprovante</a><span>{p.receiver}, {dateTime(p.at)}</span></li>)}</ul></Card>}
+      {s.proofs.length > 0 && <Card title={hasStubs ? "Canhotos" : "Comprovantes"}>
+        {s.stubs !== null && <p className="font-semibold">{s.stubs} {s.stubs === 1 ? "canhoto informado" : "canhotos informados"}{s.stops ? `, para ${s.stops} ${s.stops === 1 ? "entrega" : "entregas"}` : ""}</p>}
+        {s.stub_note && <p className="mt-2 rounded-2xl bg-amber-50 p-3 break-words text-amber-950"><span className="font-semibold">Canhotos que faltam:</span> {s.stub_note}</p>}
+        <ul className="divide-y divide-line">{s.proofs.map((p, i) => <li key={p.id} className="flex flex-wrap items-center gap-x-4 py-1"><a href={`/documentos/${p.id}`} target="_blank" className="inline-flex min-h-11 items-center underline">{hasStubs ? `Abrir foto ${i + 1}` : `Abrir comprovante${s.proofs.length > 1 ? ` ${i + 1}` : ""}`}</a><span>{p.receiver && `${p.receiver}, `}{dateTime(p.at)}</span></li>)}</ul></Card>}
       {s.occurrences.length > 0 || ((company || professional || ops) && (active || settled)) ? (
         <Card id="ocorrencias" title="Ocorrências">
           {s.occurrences.length === 0 && <p className="text-muted">Nenhuma ocorrência registrada.</p>}

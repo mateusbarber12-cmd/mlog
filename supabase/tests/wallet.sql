@@ -41,7 +41,7 @@ create function pg_temp.hire(i int) returns void language plpgsql as $$ begin
 create function pg_temp.deliver(i int) returns void language plpgsql as $$ begin
   perform pg_temp.login(6); perform public.answer_choice(pg_temp.s(i), true); perform public.start_service(pg_temp.s(i));
   insert into storage.objects (bucket_id, name) values ('documents', 'service/' || pg_temp.s(i) || '/x.pdf');
-  perform public.deliver_service(pg_temp.s(i), 'service/' || pg_temp.s(i) || '/x.pdf', 'Fulano'); end $$;
+  perform public.deliver_service(pg_temp.s(i), array['service/' || pg_temp.s(i) || '/x.pdf'], null, 1); end $$;
 set local role authenticated;
 
 -- Sem parceiro, conta real não movimenta dinheiro

@@ -756,10 +756,16 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await page.getByRole("button", { name: "Registrar início" }).click();
   await expect(page.getByRole("heading", { name: "Concluir serviço" })).toBeVisible();
   await expect(page.getByText("Taxa MLOG")).toHaveCount(0);
-  await page.getByLabel(/Comprovante \(PDF/).setInputFiles({ name: "p.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 comprovante") });
-  await page.getByLabel("Quem recebeu ou acompanhou").fill("Fulano de Teste");
+  const stub = (name: string) => ({ name, mimeType: "application/pdf", buffer: Buffer.from(`%PDF-1.4 ${name}`) });
+  await page.getByLabel("Fotografar os canhotos").setInputFiles([stub("a.pdf"), stub("b.pdf")]);
+  await page.getByLabel("Adicionar mais fotos").setInputFiles(stub("c.pdf"));
+  await expect(page.getByRole("list", { name: "Fotos escolhidas" }).getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("button", { name: "Tirar foto 3" }).click();
+  await page.getByLabel("Quantos canhotos assinados você tem?").fill("0");
+  await page.getByLabel(/O que aconteceu com os que faltam/).fill("Cliente ficou com a via assinada");
   await page.getByRole("button", { name: "Concluir serviço" }).click();
-  await expect(page.getByRole("link", { name: "Abrir comprovante" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Abrir foto/ })).toHaveCount(2);
+  await expect(page.getByText("Cliente ficou com a via assinada")).toBeVisible();
   await expect(page.getByText("68.236.548/0001-79")).toBeVisible();
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copiar CNPJ do cliente" }).click();
@@ -783,8 +789,8 @@ test("serviço vai da publicação à liberação do valor", async ({ page }) =>
   await expect(page.getByText("(71) 98888-7777")).toBeVisible();
   expect((await page.request.get(bill)).status()).toBe(404); // a nota é da Mlog, não da empresa
   await expect(page.getByRole("heading", { name: "Nota fiscal" })).toHaveCount(0);
-  const proof = (await page.getByRole("link", { name: "Abrir comprovante" }).getAttribute("href"))!;
-  expect(await (await page.request.get(proof)).text()).toContain("comprovante");
+  const proof = (await page.getByRole("link", { name: "Abrir foto 1" }).getAttribute("href"))!;
+  expect(await (await page.request.get(proof)).text()).toContain(".pdf");
   await page.getByRole("button", { name: "Confirmar serviço" }).click();
   await expect(page.getByText("Informe a nota, de 1 a 5.")).toBeVisible();
   await page.getByRole("radio", { name: "5 de 5, Muito bom" }).check({ force: true });

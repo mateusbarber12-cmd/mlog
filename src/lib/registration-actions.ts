@@ -132,12 +132,17 @@ export async function startUpload(target: UploadTarget, type: string, size: numb
   return { path: data.path, token: data.token };
 }
 
-export async function finishUpload(target: UploadTarget, path: string, typeId: number, expires: string, receiver = ""): Promise<FormState> {
+export async function finishUpload(target: UploadTarget, path: string, typeId: number, expires: string): Promise<FormState> {
   const { db } = await session();
-  const { error } = target.serviceId
-    ? await db.rpc("deliver_service", { p_service: target.serviceId, p_path: path, p_receiver: receiver })
-    : target.vehicleId
+  const { error } = target.vehicleId
     ? await db.rpc("add_vehicle_document", { p_vehicle: target.vehicleId, p_path: path })
     : await db.rpc("add_document", { p_professional: target.professionalId, p_type: typeId, p_path: path, p_expires: expires || null });
   return error ? dbError(error) : done("Documento enviado.");
+}
+
+/** Conclui o serviço, ou acrescenta fotos depois, com os arquivos que já estão no armazenamento. */
+export async function sendProofs(serviceId: string, paths: string[], form: { receiver: string; stubs: string; note: string }): Promise<FormState> {
+  const { db } = await session();
+  const { error } = await db.rpc("deliver_service", { p_service: serviceId, p_paths: paths, p_receiver: form.receiver || null, p_stubs: /^\d{1,3}$/.test(form.stubs) ? Number(form.stubs) : null, p_note: form.note || null });
+  return error ? dbError(error) : done("Enviado.");
 }
