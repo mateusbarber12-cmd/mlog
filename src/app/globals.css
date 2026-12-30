@@ -175,7 +175,7 @@ html { -webkit-text-size-adjust: 100%; }
     .web-only { @apply text-white/80; }
   }
   .over:has(.headline) h1 { @apply sr-only; }
-  .headline { @apply mb-5 max-w-80 text-[2rem] font-semibold leading-[1.1] tracking-tight; text-shadow: 0 2px 14px rgb(12 42 70 / 0.7); }
+  .headline { @apply mb-5 max-w-64 text-[2.5rem] font-semibold leading-[1.1] tracking-tight; text-shadow: 0 2px 14px rgb(12 42 70 / 0.7); }
   .over {
     animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
     .field { @apply border-transparent text-ink; }
