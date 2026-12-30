@@ -3,12 +3,15 @@ import { Bell, CircleCheck, Download, EllipsisVertical, LogIn, Share, SquarePlus
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import motorista from "@/assets/motorista.jpg";
+import { Logo } from "@/components/logo";
 import { WhatsappLink } from "@/components/whatsapp";
+import { SLOGAN } from "@/lib/brand";
 
 type Phone = "iphone" | "android";
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 type Step = [LucideIcon, string, string];
-const last: Step[] = [[LogIn, "Abra pelo ícone e entre", "Quem ainda não tem conta toca em Criar conta grátis."], [Bell, "Ative as notificações", "É por elas que as ofertas chegam no seu celular."]];
+const last: Step[] = [[LogIn, "Abra pelo ícone e entre", "Quem ainda não tem conta toca em Criar minha conta."], [Bell, "Ative as notificações", "É por elas que as ofertas chegam no seu celular."]];
 const steps: Record<Phone, Step[]> = {
   iphone: [[Share, "Toque em Compartilhar", "É o quadrado com a seta para cima, no Safari. Em alguns iPhones, ele fica dentro dos três pontinhos."], [SquarePlus, "Escolha Adicionar à Tela de Início", "Role a lista para baixo se não aparecer. Depois, toque em Adicionar."], ...last],
   android: [[EllipsisVertical, "Toque nos três pontinhos", "Ficam no alto do Chrome, à direita."], [Download, "Toque em Instalar app", "Em alguns celulares o nome é Adicionar à tela inicial. Depois, confirme."], ...last],
@@ -32,10 +35,13 @@ export function Install() {
   return (
     <main className="app min-h-dvh bg-[#0c2a46] text-white">
       <div className="mx-auto max-w-lg">
-        <div className="flex flex-col items-center px-5 pb-12 pt-8 text-center">
-          <Image src="/app-192.png" alt="" width={84} height={84} className="rounded-[1.3rem] shadow-xl ring-1 ring-white/20" />
-          <h1 className="mt-4 text-2xl!">Instale o Mlog Conecta</h1><p className="mt-1.5 text-[#dbe4ec]">Cargas e diárias na Bahia, direto no seu celular.</p></div>
-        <div className="min-h-[60dvh] rounded-t-[1.75rem] bg-sheet px-4 pb-10 pt-5 text-ink">
+        <div className="relative h-[23rem] overflow-hidden">
+          <Image src={motorista} alt="Motorista com a polo da Mlog ao lado de um caminhão branco" fill priority placeholder="blur" sizes="32rem" className="object-cover object-[50%_18%]" />
+          <span aria-hidden className="absolute inset-0 bg-linear-to-b from-[#0c2a46]/75 via-[#0c2a46]/10 to-[#0c2a46]" />
+          <Logo dark className="absolute left-1/2 top-6 h-12 -translate-x-1/2" />
+          <p className="absolute inset-x-5 bottom-12 text-[min(2rem,8.6vw)] font-semibold leading-[1.1] tracking-tight">{SLOGAN[0]} <span className="block whitespace-nowrap text-brand">{SLOGAN[1]}</span></p></div>
+        <div className="relative -mt-6 min-h-[60dvh] rounded-t-[1.75rem] bg-sheet px-4 pb-10 pt-6 text-ink">
+          <div className="mb-5 flex items-center gap-3.5"><Image src="/app-192.png" alt="" width={56} height={56} className="rounded-2xl" /><div><h1 className="text-xl!">Instale o Mlog Conecta</h1><p className="text-sm text-muted">Grátis, no Android e no iPhone.</p></div></div>
           {trapped && <p role="note" className="mb-4 rounded-2xl border border-[#f3c9a6] bg-peach p-4">Você está no navegador do Instagram ou do Facebook. Toque nos três pontinhos e em <strong>Abrir no navegador</strong> para conseguir instalar.</p>}
           {done ? <p role="status" className="card mb-4 flex items-center gap-3 p-4 font-medium"><CircleCheck aria-hidden className="size-6 shrink-0 text-[#0b6455]" />Pronto! Procure o ícone do Mlog Conecta no seu celular.</p>
             : offer && phone === "android" && <button type="button" onClick={install} className="btn-main mb-4 w-full"><Download aria-hidden className="size-5" />Instalar agora</button>}
