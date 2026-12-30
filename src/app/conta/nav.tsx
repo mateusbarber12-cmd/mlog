@@ -1,5 +1,5 @@
 "use client";
-import { Bell, Briefcase, Building2, ChartColumn, ChevronDown, CircleDollarSign, ClipboardList, Eye, EyeOff, GraduationCap, House, MessageCircle, Search, UserPlus, Wallet, type LucideIcon } from "lucide-react";
+import { Bell, Briefcase, Building2, ChartColumn, ChevronDown, CircleDollarSign, ClipboardList, Eye, EyeOff, GraduationCap, House, Search, UserPlus, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
@@ -20,8 +20,6 @@ const isCurrent = (path: string, href: string) => (href === "/conta" || href ===
 export function AccountNav() {
   const path = usePathname(), at = professionalItems.findIndex(([href]) => isCurrent(path, href) || (href === "/conta/treinalog" && path.startsWith("/conta/integracao"))), root = professionalItems.some(([href]) => href === path);
   return (
-    <>
-    {root && path !== "/conta/inicio" && path !== "/conta/extrato" && <Link href="/conta/ajuda" transitionTypes={["nav-forward"]} aria-label="Tirar dúvida" className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-20 grid size-13 place-items-center rounded-full bg-[#0c2a46] text-white shadow-lg transition-transform active:scale-90 motion-reduce:transform-none md:hidden"><MessageCircle aria-hidden className="size-6" strokeWidth={1.8} /></Link>}
     <nav aria-label="Minha conta" style={{ viewTransitionName: "app-nav" }} className={`fixed inset-x-0 bottom-0 z-20 border-t border-[#e3e8ee] bg-white pb-[env(safe-area-inset-bottom)] md:static md:border-b md:border-t-0 md:py-2 ${root ? "" : "max-md:hidden"}`}>
       <ul className="mx-auto flex max-w-5xl md:gap-1 md:px-4">
         {professionalItems.map(([href, label, Icon], i) => (
@@ -34,7 +32,6 @@ export function AccountNav() {
         ))}
       </ul>
     </nav>
-    </>
   );
 }
 

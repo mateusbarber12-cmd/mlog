@@ -1654,7 +1654,7 @@ test("aplicativo instalado mostra a abertura uma vez, e o site não", async ({ p
 });
 
 test("operação registra a consulta da gerenciadora de risco", async ({ page }) => {
-  const tag = crypto.randomUUID().slice(0, 8), name = `Risco ${tag}`, pid = crypto.randomUUID();
+  const tag = crypto.randomUUID().slice(0, 8), name = `Aaa Risco ${tag}`, pid = crypto.randomUUID();
   // Regra continua desligada: ligar aqui bloquearia os testes que rodam ao mesmo tempo.
   sql(`update risk_settings set provider = 'Gerenciadora Teste'; insert into professionals (id, kinds, full_name, cpf, status) values ('${pid}', '{driver}', '${name}', '${newCpf()}', 'approved')`);
   await switchTo(page, await user("operations"));
