@@ -64,5 +64,5 @@ O pacote pede a permissão de notificações do Android e entrega os avisos do s
 
 1. Confirmação de cadastro por e-mail funcionando.
 2. Conta de demonstração aprovada, para o Google revisar as telas internas.
-3. Teste do APK em um aparelho real.
+3. Teste em um aparelho real. O manifesto precisa declarar `ManageDataLauncherActivity`: sem ela, o aplicativo fecha ao abrir.
 4. Conta pessoal nova: teste fechado com pelo menos 12 pessoas por 14 dias seguidos.
