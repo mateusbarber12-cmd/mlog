@@ -80,6 +80,10 @@
   header:not([data-own-title]) ~ main h1:not(.keep) { @apply sr-only; }
   .card, main .bg-white:where(section, ul, form, p, div, a) { border: 1px solid #e3e8ee; }
   form .btn-main, form .btn-dark { @apply max-md:w-full; }
+  .btn-dark { @apply bg-brand text-ink hover:bg-[#ff9140]; }
+  /* Envio de arquivo: área tracejada com botão claro. */
+  input[type="file"].field { @apply cursor-pointer border-2 border-dashed border-[#b9c4ce] bg-[#f8fafc] p-2.5 text-sm text-muted; }
+  input[type="file"].field::file-selector-button { @apply mr-3 cursor-pointer rounded-full border-0 bg-peach px-4 py-2.5 font-semibold text-brand-dark; }
   .card { background: #fff; border-radius: 1.25rem; }
   header:not([data-own-title]) ~ main h1:not(.keep) + * { margin-top: 0; }
   .chips > * { font-size: 0.85rem; }

@@ -19,7 +19,7 @@ export function Progress({ status, unit }: { status: string; unit: string }) {
 }
 export function StatusBadge({ status, unit, late }: { status: string; unit?: string; late?: boolean }) {
   const tone = status === "cancelled" ? "bg-red-100 text-red-950" : ["awaiting_payment", "paid"].includes(status) ? "bg-green-100 text-green-950" : "bg-amber-100 text-amber-950";
-  return <span className="inline-flex flex-wrap gap-2"><span className={`rounded px-2 py-0.5 text-sm font-semibold ${tone}`}>{statusLabel(status, unit)}</span>{late && <span className="rounded bg-red-800 px-2 py-0.5 text-sm font-semibold text-white">Em atraso</span>}</span>;
+  return <span className="inline-flex flex-wrap gap-2"><span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{statusLabel(status, unit)}</span>{late && <span className="rounded-full bg-red-800 px-2.5 py-0.5 text-xs font-semibold text-white">Em atraso</span>}</span>;
 }
 export type ListQuery = { grupo?: string; situacao?: string; busca?: string; cidade?: string; de?: string; ate?: string; atraso?: string; pagina?: string };
 const date = (v?: string) => (v && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) && new Date(v).toISOString().startsWith(v) ? v : null);

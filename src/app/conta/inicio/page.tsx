@@ -1,6 +1,8 @@
 import { ShieldCheck, Camera, ChevronRight, CircleHelp, CirclePlay, FileSignature, FileText, GraduationCap, IdCard, MapPin, TriangleAlert, Truck, Wallet, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import driver from "@/assets/motorista-recorte.png";
 import { CompanyHome } from "@/components/company-home";
 import { JobCard, when } from "@/components/job-card";
 import { PushAlerts } from "@/components/push-alerts";
@@ -49,7 +51,7 @@ export default async function Page() {
   for (const x of [offers, services, cars, score]) if (x.error) throw x.error;
   const open = (services.data as ServiceCard[]).sort((a, b) => a.starts_at.localeCompare(b.starts_at)), invites = open.filter((s) => s.status === "professional_selected"), mine = open.filter((s) => s.status !== "professional_selected").sort((a, b) => Number(a.status === "delivered") - Number(b.status === "delivered")); // o que já foi entregue fica por último
   const list = (offers.data as ServiceCard[]).filter((o) => !o.application);
-  const receive = (balance.professional_payable ?? 0) + (balance.professional_held ?? 0), todo = steps.filter((x) => !x.done), days = score.data.days as number, trips = score.data.trips as number;
+  const receive = (balance.professional_payable ?? 0) + (balance.professional_held ?? 0), lessonsLeft = start.lessons.length - finished, todo = steps.filter((x) => !x.done && x.title !== "Integração"), days = score.data.days as number, trips = score.data.trips as number;
   const running = mine.some((s) => ["awaiting_pickup", "in_progress", "delivered"].includes(s.status));
   const [title, text] = invites.length ? ["Você foi escolhido!", "Leia o contrato do serviço e responda à empresa."]
     : mine.length ? [mine.length === 1 ? "Você tem um serviço" : `Você tem ${mine.length} serviços`, `Próximo: ${route(mine[0])}, ${when(mine[0])}.`]
@@ -62,14 +64,17 @@ export default async function Page() {
       <Sheet>
         <PushAlerts compact />
         {invites.map((s) => <Link key={s.id} href={`/conta/servicos/${s.id}`} transitionTypes={["nav-forward"]} className="mb-4 block rounded-3xl bg-brand p-5"><span className="block text-lg font-semibold">Você foi escolhido</span><span className="mt-1 block">{s.modality}: {route(s)}, {when(s)}</span><span className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-white px-5 font-semibold">Responder convite</span></Link>)}
-        <nav aria-label="Atalhos" className="mb-6"><ul className="grid grid-cols-4 gap-2">
+        <nav aria-label="Atalhos" className="card mb-4 px-2 py-4"><ul className="grid grid-cols-4 gap-1">
           <Shortcut href="/conta/cadastro" icon={IdCard}>Meus dados</Shortcut><Shortcut href="/conta/cadastro#cidades" icon={MapPin}>Cidades</Shortcut>
           {start.kinds.includes("driver") || start.kinds.includes("carrier") ? <Shortcut href="/conta/cadastro#veiculos" icon={Truck}>{cars.count ? "Veículo" : "Agregar"}</Shortcut> : <Shortcut href="/conta/contrato" icon={FileSignature}>Contrato</Shortcut>}
           <Shortcut href={running ? "/conta/ocorrencias/nova" : "/conta/ocorrencias"} icon={TriangleAlert}>Ocorrência</Shortcut>
         </ul></nav>
         {todo.length > 0 && <section aria-label="Pendências" className="card mb-6 px-4"><ul className="divide-y divide-[#edf0f3]">{todo.map(({ title: t, short, href, icon: Icon }) => <li key={t}><Link href={href} transitionTypes={["nav-forward"]} className="flex min-h-14 items-center gap-3"><Icon aria-hidden className="size-5 shrink-0 text-brand-dark" strokeWidth={1.8} /><span className="min-w-0 flex-1 font-medium">{t}</span><span className="rounded-full bg-peach px-2.5 py-1 text-xs font-medium text-brand-dark">{short}</span><ChevronRight aria-hidden className="size-4.5 shrink-0" /></Link></li>)}</ul></section>}
-        {mine.length > 0 && <><Heading href="/conta/servicos" link={mine.length > 1 ? `Ver todos (${mine.length})` : "Ver todos"}>Próximo serviço</Heading><div className="mb-6"><JobCard service={mine[0]} href={`/conta/servicos/${mine[0].id}`} status /></div></>}
-        {list.length > 0 && <><Heading href="/conta/ofertas" link={`Ver todas (${list.length})`}>Para você</Heading><ul className="grid gap-3 md:grid-cols-2">{list.slice(0, 3).map((s) => <li key={s.id}><JobCard service={s} href={`/conta/ofertas/${s.id}`} /></li>)}</ul></>}
+        {mine.length > 0 && <><Heading href="/conta/servicos" link={mine.length > 1 ? `Ver todos (${mine.length})` : "Ver todos"}>Próximo serviço</Heading><div className="mb-6"><JobCard service={mine[0]} href={`/conta/servicos/${mine[0].id}`} status action={mine[0].status === "in_progress" ? "Enviar comprovante" : "Abrir serviço"} /></div></>}
+        {list.length > 0 && <><Heading href="/conta/ofertas" link={`Ver todas (${list.length})`}>Para você</Heading><ul className="mb-6 grid gap-3 md:grid-cols-2">{list.slice(0, 3).map((s) => <li key={s.id}><JobCard service={s} href={`/conta/ofertas/${s.id}`} /></li>)}</ul></>}
+        {lessonsLeft ? <Banner href="/conta/integracao" title={finished ? "Termine sua integração" : "Comece pela integração"} button={finished ? "Continuar" : "Começar"}>{lessonsLeft === 1 ? "Falta 1 aula curta." : `São ${lessonsLeft} aulas curtas.`} As empresas veem quem concluiu.</Banner>
+          : start.kinds.includes("driver") && !cars.count ? <Banner href="/conta/cadastro#veiculos" title="Tem carro, bongo ou caminhão?" button="Agregar veículo">Cadastre e receba cargas também.</Banner>
+          : <Banner href="/conta/treinalog" title="TreinaLog" button="Ver cursos">Aulas curtas, com prova e certificado.</Banner>}
         {!mine.length && !list.length && <Links items={[["/conta/cadastro#cidades", MapPin, "Atender mais cidades", "Mais cidades, mais ofertas."], ["/conta/treinalog", CirclePlay, "TreinaLog", "Aulas curtas com certificado."]]} />}
       </Sheet>
     </>
@@ -78,13 +83,20 @@ export default async function Page() {
 
 /** Parte azul do início, colada na barra do topo, com o resumo em três números. */
 const Hero = ({ title, stats, children }: { title: string; stats?: [string, string, string][]; children: React.ReactNode }) => (
-  <section className="-mx-4 -mt-5 bg-[#0c2a46] px-4 pb-11 pt-2 text-white md:-mt-8 md:rounded-b-[1.75rem] md:pt-6">
+  <section className="-mx-4 -mt-5 bg-linear-to-b from-[#0c2a46] to-[#174a78] px-4 pb-11 pt-2 text-white md:-mt-8 md:rounded-b-[1.75rem] md:pt-6">
     <h2>{title}</h2><p className="mt-1 text-sm text-[#dbe4ec]">{children}</p>
     {stats && <ul aria-label="Seu resumo" className="mt-4 grid grid-cols-3 divide-x divide-white/15 rounded-2xl bg-white/10 py-1">{stats.map(([href, value, text]) => <li key={text} className="min-w-0"><Link href={href} transitionTypes={["nav-forward"]} className="flex min-h-14 flex-col items-center justify-center px-1 text-center active:opacity-70"><span className="block max-w-full truncate text-[0.9rem] font-semibold tabular-nums">{value}</span><span className="block max-w-full truncate text-xs text-[#dbe4ec]">{text}</span></Link></li>)}</ul>}
   </section>
 );
 const Sheet = ({ children }: { children: React.ReactNode }) => <div className="relative -mx-4 -mt-6 rounded-t-[1.75rem] bg-sheet px-4 pt-6 md:mt-0 md:rounded-none">{children}</div>;
-const Shortcut = ({ href, icon: Icon, children }: { href: string; icon: LucideIcon; children: string }) => <li><Link href={href} transitionTypes={["nav-forward"]} className="flex flex-col items-center gap-1.5 text-center text-xs transition-transform active:scale-95 motion-reduce:transform-none"><span className="card grid size-14 place-items-center text-brand-dark"><Icon aria-hidden className="size-6" strokeWidth={1.7} /></span>{children}</Link></li>;
+const Shortcut = ({ href, icon: Icon, children }: { href: string; icon: LucideIcon; children: string }) => <li><Link href={href} transitionTypes={["nav-forward"]} className="flex flex-col items-center gap-1.5 text-center text-xs transition-transform active:scale-95 motion-reduce:transform-none"><span className="grid size-12 place-items-center rounded-2xl bg-peach text-brand-dark"><Icon aria-hidden className="size-6" strokeWidth={1.7} /></span>{children}</Link></li>;
+/** Chamada com foto, uma por vez, conforme o que ainda falta para a pessoa. */
+const Banner = ({ href, title, button, children }: { href: string; title: string; button: string; children: React.ReactNode }) => (
+  <Link href={href} transitionTypes={["nav-forward"]} className="relative isolate mb-6 block overflow-hidden rounded-3xl bg-[#0c2a46] p-5 text-white transition-transform active:scale-[.98] motion-reduce:transform-none">
+    <Image src={driver} alt="" sizes="12rem" className="absolute inset-y-0 right-0 -z-10 h-full w-[46%] object-cover object-[50%_10%]" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-[#0c2a46] from-54% to-transparent to-82%" />
+    <span className="block max-w-[60%] text-[1.05rem] font-semibold leading-tight">{title}</span><span className="mt-1.5 block max-w-[58%] text-sm text-[#dbe4ec]">{children}</span><span className="mt-4 inline-flex min-h-10 items-center gap-1 rounded-full bg-brand px-4 text-sm font-semibold text-ink">{button}<ChevronRight aria-hidden className="size-4" /></span>
+  </Link>
+);
 const Heading = ({ href, link, children }: { href?: string; link?: string; children: React.ReactNode }) => <div className="mb-2 flex min-h-11 items-center justify-between gap-3"><h2>{children}</h2>{href && <Link href={href} className="flex min-h-11 items-center font-medium text-brand-dark">{link}</Link>}</div>;
 type LinkItem = [string, LucideIcon, string, string];
 const Links = ({ items }: { items: LinkItem[] }) => <ul className="card mt-2 divide-y divide-[#edf0f3] px-4">{items.map(([href, Icon, title, text]) => <li key={title}><Link href={href} transitionTypes={["nav-forward"]} className="flex min-h-18 items-center gap-3.5 py-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-peach text-brand-dark"><Icon aria-hidden className="size-5" strokeWidth={1.8} /></span><span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="block text-sm text-muted">{text}</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></Link></li>)}</ul>;
