@@ -43,13 +43,16 @@ const company = { title: "Termos e condições de uso da plataforma Mlog: empres
 6.2. Mostrar a taxa separada do valor do Profissional antes da publicação.
 6.3. Manter o extrato e o histórico de cada serviço disponíveis para a Contratante.
 6.4. Atender a Contratante pelos canais informados na plataforma.
+6.5. Quando contratar uma gerenciadora de risco, a Mlog pode consultar o Profissional, o veículo e o proprietário e informar à Contratante se a consulta está válida. O resultado vale na data em que foi feito e não garante a conduta de ninguém.
+6.6. A consulta da Mlog não substitui a que a seguradora da Contratante exigir. A Contratante confirma com a seguradora dela qual consulta é aceita.
 
 7. CRÉDITOS, TAXA E PAGAMENTO
 7.1. A Contratante adiciona saldo por depósito na estrutura do parceiro financeiro [NOME DO PARCEIRO]. O saldo é liberado depois da confirmação do depósito e só pode ser usado para contratar serviços na plataforma.
 7.2. O preço de cada serviço é a soma do valor do Profissional e da taxa administrativa da Mlog, mostrados antes da publicação.
 7.3. Quando a Contratante escolhe o Profissional, o total fica reservado. Depois da confirmação do serviço, a Mlog solicita ao parceiro financeiro o pagamento do valor do Profissional e fica com a taxa.
 7.4. O saldo não usado e não reservado pode ser reembolsado a pedido da Contratante, em até [DIAS PARA REEMBOLSO] dias úteis, para conta do mesmo CNPJ.
-7.5. A Mlog emite nota fiscal da taxa administrativa. O Profissional emite a nota fiscal do serviço dele.
+7.5. A Mlog emite para a Contratante a nota fiscal da taxa administrativa. O Profissional emite para a Contratante a nota fiscal ou o documento do serviço dele.
+7.6. O valor do Profissional não é receita da Mlog. Ele é recebido por conta da Contratante, fica identificado em separado da taxa e é destinado ao Profissional depois da confirmação.
 
 8. CANCELAMENTO
 8.1. Antes de o Profissional aceitar, a Contratante pode cancelar sem custo.
@@ -93,7 +96,7 @@ const company = { title: "Termos e condições de uso da plataforma Mlog: empres
 14.3. A Contratante não pode oferecer nem combinar frete abaixo do piso mínimo da ANTT, quando ele se aplicar. A Mlog pode recusar ou retirar a publicação.
 14.4. A Mlog não gera, registra nem aprova CIOT. Quando a lei exigir, cabe à Contratante providenciá-lo antes da viagem. Os documentos fiscais da carga são emitidos por quem a lei indicar.
 14.5. O vale-pedágio, quando devido, é fornecido pela Contratante antes da viagem e não entra no valor do frete.
-14.6. Os seguros obrigatórios são contratados por quem a lei indicar. O valor deles e a taxa da Mlog não são descontados do frete do transportador.
+14.6. A Mlog não contrata nem oferece seguro da carga. Os seguros obrigatórios são contratados por quem a lei indicar, e o valor deles e a taxa da Mlog não são descontados do frete do transportador. Antes da coleta, a Contratante confirma que o seguro exigido está em vigor e aceita aquele transportador e aquele veículo. Sem isso, a viagem não começa.
 14.7. A espera para carregar ou descarregar além do limite legal gera o pagamento previsto em lei, quando aplicável.
 14.8. A Contratante não exige exclusividade nem disponibilidade permanente do transportador pela plataforma.
 
@@ -125,6 +128,8 @@ const professional = { title: "Termos e condições de uso da plataforma Mlog: m
 4.2. O motorista precisa de CNH válida, na categoria do veículo e com autorização para atividade remunerada. Exames e cursos são exigidos conforme a lei e o serviço.
 4.3. A conta é pessoal. Cada parte guarda a própria senha, responde pelo que for feito com ela e avisa a Mlog se suspeitar de uso indevido. Em emergência, o Profissional pode indicar outra pessoa já aprovada na plataforma. A troca só vale se a Contratante concordar e escolher essa pessoa no serviço.
 4.4. Documento vencido ou falso impede novas candidaturas até a regularização.
+4.5. Quando contratar uma gerenciadora de risco, a Mlog pode consultar os dados do Profissional, informando antes a finalidade. A consulta é paga pela Mlog e não é cobrada nem descontada dele.
+4.6. O Profissional pode saber o motivo de uma pendência, corrigir dados e pedir que uma pessoa revise o resultado. Informação de cadastro de crédito, como SPC e Serasa, não é usada para recusar cadastro ou serviço.
 
 5. COMO O SERVIÇO É FECHADO
 5.1. A oferta mostra local, datas, função, veículo, valor do Profissional e observações. Leia tudo antes de se candidatar.
@@ -152,7 +157,7 @@ const professional = { title: "Termos e condições de uso da plataforma Mlog: m
 8.1. O valor do Profissional aparece na oferta. A taxa da Mlog é cobrada da Contratante, por fora, e não é descontada desse valor.
 8.2. O valor é liberado depois que a Contratante confirma o serviço, cumprido o prazo mostrado no serviço e entregue a nota fiscal, quando exigida.
 8.3. A Mlog faz o repasse em até [DIAS PARA REPASSE] dias úteis depois da liberação, por Pix, para a conta cadastrada e aceita pela plataforma.
-8.4. O Profissional emite a nota fiscal do serviço e paga os impostos do próprio CNPJ.
+8.4. O Profissional emite para a Contratante a nota fiscal do serviço, com os dados mostrados na plataforma, e paga os impostos do próprio CNPJ.
 8.5. O extrato mostra cada serviço, valor e situação. O Profissional pode pedir a revisão de qualquer lançamento.
 8.6. No serviço por viagem, há um adicional quando o término passar mais de 4 horas do previsto sem culpa do Profissional. O adicional é proporcional ao valor do serviço, por hora que passar desse limite. O Profissional registra a espera nas ocorrências, e a Contratante paga por um serviço complementar na plataforma.
 
@@ -216,6 +221,9 @@ const carrier = { title: "Termos e condições de uso da plataforma Mlog: transp
 4.3. Só dirige a pessoa aprovada na plataforma. Outro motorista precisa de cadastro e autorização antes da viagem.
 4.4. Documento vencido ou falso impede novas candidaturas até a regularização.
 4.5. A conta é pessoal. Cada parte guarda a própria senha, responde pelo que for feito com ela e avisa a Mlog se suspeitar de uso indevido.
+4.6. Quando contratar uma gerenciadora de risco, a Mlog pode consultar os dados do Transportador, do veículo e do proprietário, informando antes a finalidade. A consulta é paga pela Mlog e não é cobrada nem descontada dele.
+4.7. O Transportador pode saber o motivo de uma pendência, corrigir dados e pedir que uma pessoa revise o resultado. Informação de cadastro de crédito, como SPC e Serasa, não é usada para recusar cadastro ou serviço.
+4.8. Se o veículo estiver em nome de outra pessoa, o Transportador avisa essa pessoa sobre a consulta antes de enviar os dados dela.
 
 5. COMO A CARGA É FECHADA
 5.1. A oferta mostra origem, destino, paradas, distância estimada, carga, veículo, datas, exigências e valor. O Transportador lê tudo antes de se candidatar.
@@ -234,7 +242,7 @@ const carrier = { title: "Termos e condições de uso da plataforma Mlog: transp
 7. CIOT, DOCUMENTOS E SEGUROS
 7.1. A Mlog não gera, registra nem aprova CIOT. Quando a lei exigir, cabe à empresa que contrata o transporte providenciá-lo antes da viagem.
 7.2. Os documentos fiscais da carga são emitidos por quem a lei indicar e acompanham a viagem.
-7.3. Os seguros obrigatórios da carga e contra terceiros são contratados por quem a lei indicar para cada tipo de operação. A viagem não começa sem o seguro exigido.
+7.3. A Mlog não contrata nem oferece seguro da carga. Os seguros obrigatórios da carga e contra terceiros são contratados por quem a lei indicar para cada tipo de operação. A viagem não começa sem o seguro exigido.
 
 8. DURANTE A VIAGEM
 8.1. O Transportador confere a carga antes de sair e registra na plataforma avaria, falta ou diferença.
@@ -249,7 +257,7 @@ const carrier = { title: "Termos e condições de uso da plataforma Mlog: transp
 9. PAGAMENTO
 9.1. O valor é liberado depois que a Contratante confirma a entrega ou quando termina o prazo mostrado no serviço, sem contestação e com comprovante.
 9.2. O repasse é feito em até [DIAS PARA REPASSE] dias úteis depois da liberação, pelos meios de pagamento de frete aceitos em lei, para a conta escolhida pelo Transportador.
-9.3. O Transportador cumpre as obrigações fiscais que forem dele. Retenções de impostos só ocorrem quando a lei exigir e aparecem no extrato.
+9.3. O Transportador emite para a Contratante o documento fiscal que a lei exigir dele e cumpre as próprias obrigações fiscais. Retenções de impostos só ocorrem quando a lei exigir e aparecem no extrato.
 9.4. O extrato mostra cada carga, valor e situação. O Transportador pode pedir a revisão de qualquer lançamento.
 
 10. DESISTÊNCIA E CANCELAMENTO
