@@ -15,7 +15,7 @@ cd android && MLOG_KEYSTORE=/caminho/mlog-upload.jks MLOG_KEYSTORE_PASSWORD=... 
 
 ## Tela cheia
 
-`public/.well-known/assetlinks.json` liga o site ao aplicativo. Ele já tem a impressão digital da chave de envio. Depois do primeiro envio, copie do Play Console a impressão SHA-256 da **chave de assinatura do app** e acrescente à lista. Sem isso, o aplicativo da loja mostra a barra do navegador.
+`public/.well-known/assetlinks.json` liga o site ao aplicativo. Ele tem a impressão digital da chave de envio e as três impressões SHA-256 informadas pelo Play Console em Assinatura de apps. Se a chave mudar, acrescente a nova à lista. Sem isso, o aplicativo da loja mostra a barra do navegador.
 
 ## Ficha da loja
 
