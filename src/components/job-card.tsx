@@ -12,26 +12,20 @@ export const unitName = (s: Pick<ServiceCard, "unit" | "kind">) => (s.unit === "
 export const amount = (s: Pick<ServiceCard, "unit" | "units">) => (s.unit === "per_day" ? `${s.units} ${s.units === 1 ? "diária" : "diárias"}` : s.unit === "per_stop" ? `${s.units} ${s.units === 1 ? "entrega" : "entregas"}` : "");
 export const offerState = (s: ServiceCard) => (s.proposal?.status === "pending" ? "Proposta enviada" : s.application === "applied" ? "Candidatura enviada" : s.application === "declined" ? "Você recusou" : s.application === "withdrawn" ? "Candidatura retirada" : "");
 
-const Line = ({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) => <span className="flex items-center gap-2"><Icon aria-hidden className="size-4 shrink-0 text-brand-dark" strokeWidth={1.8} /><span className="min-w-0 truncate">{children}</span></span>;
+const Line = ({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) => <span className="flex items-start gap-2"><Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-dark" strokeWidth={1.8} /><span className="line-clamp-2 min-w-0 break-words">{children}</span></span>;
 
-/** Ícone e cor de cada tipo: veículo próprio, ajudante, viagem e diária de motorista. */
-const looks = (kind: string): [LucideIcon, string] => (kind === "freight" ? [Truck, "bg-brand text-ink"] : kind.startsWith("helper") ? [Package, "bg-[#dcefe9] text-[#0b6455]"] : kind === "driver_trip" ? [Route, "bg-[#dfeaf5] text-[#17466f]"] : [UserRound, "bg-[#0c2a46] text-white"]);
-
-/** Cartão compacto de oferta ou de serviço: rota e valor na primeira linha, data e lugar embaixo. Tocar abre a tela completa. */
+/** Cartão compacto de oferta ou de serviço: o valor primeiro, depois data, lugar e função. Tocar abre a tela completa. */
 export function JobCard({ service: s, href, status, action }: { service: ServiceCard; href: string; status?: boolean; /** Faixa laranja no fim do cartão, com o próximo passo. */ action?: string }) {
-  const units = amount(s), state = !status && offerState(s), [Kind, tone] = looks(s.kind);
+  const units = amount(s), state = !status && offerState(s);
   return (
     <Link href={href} transitionTypes={["nav-forward"]} className="card block h-full overflow-hidden p-4 transition-transform active:scale-[.98] motion-reduce:transform-none">
       {(status || state) && <span className="mb-2 flex flex-wrap items-center justify-between gap-2">{status ? <><StatusBadge status={s.status} unit={s.unit} late={s.late} /><span className="text-xs text-muted">Nº {s.code}</span></> : <span className="rounded-full bg-[#dfeaf5] px-2.5 py-0.5 text-xs font-medium text-[#17466f]">{state}</span>}</span>}
-      <span className="flex items-start justify-between gap-3">
-        <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-2xl ${tone}`}><Kind className="size-5.5" strokeWidth={1.8} /></span>
-        <span className="min-w-0 flex-1"><span className="block break-words font-semibold leading-snug">{route(s)}</span><span className="block text-sm text-muted">{s.modality}{s.vehicle_type && `, ${s.vehicle_type}`}</span></span>
-        <span className="shrink-0 text-right"><span className="block text-lg font-semibold leading-snug tabular-nums text-[#0b6455]">{money(s.unit_price_cents)}</span><span className="block text-xs text-muted">{unitName(s).replace("/", "por ")}</span></span>
-      </span>
-      <span className="mt-3 grid gap-1.5 border-t border-[#edf0f3] pt-3 text-sm">
+      <span className="flex items-baseline justify-between gap-3"><span className="text-xl font-semibold tabular-nums">{money(s.unit_price_cents)}<span className="text-sm font-normal text-muted">{unitName(s)}</span></span>{units && <span className="flex items-center gap-1 text-sm font-semibold tabular-nums text-[#0b6455]"><CircleDollarSign aria-hidden className="size-4" />Total {money(s.value_cents)}</span>}</span>
+      <span className="mt-2.5 grid grid-cols-1 gap-2 text-[0.85rem]">
         <Line icon={CalendarDays}>{when(s)}{units && s.unit === "per_day" && ` (${units})`}</Line>
-        <Line icon={MapPin}>{s.stops ? `${stopsText(s)}${s.distance_km ? `, ${s.distance_km.toLocaleString("pt-BR")} km` : ""}${s.areas ? `: ${s.areas}` : ""}` : s.origin}</Line>
-        {units && <Line icon={CircleDollarSign}><span className="font-medium tabular-nums">Total {money(s.value_cents)}</span></Line>}
+        <Line icon={MapPin}><span className="font-semibold">{route(s)}</span>{!s.stops && `, ${s.origin}`}</Line>
+        {s.stops ? <Line icon={Route}>{stopsText(s)}{s.distance_km ? `, ${s.distance_km.toLocaleString("pt-BR")} km` : ""}{s.areas ? `: ${s.areas}` : ""}</Line> : null}
+        <Line icon={s.kind === "freight" ? Truck : s.kind.startsWith("helper") ? Package : UserRound}><span className="font-semibold">{s.modality}</span>{s.vehicle_type && `, ${s.vehicle_type}`}</Line>
       </span>
       {(s.dedicated || s.appointment) && <span className="mt-3 flex flex-wrap gap-2"><LoadTags service={s} /></span>}
       {action && <span className="-mx-4 -mb-4 mt-4 flex min-h-12 items-center justify-center gap-1 bg-brand font-semibold">{action}<ChevronRight aria-hidden className="size-4.5" /></span>}

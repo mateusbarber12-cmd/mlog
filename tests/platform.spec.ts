@@ -432,7 +432,7 @@ test("motorista se cadastra, envia documentos e é aprovado", async ({ page, req
   // Aprovado, as seções começam fechadas; o atalho do início abre a certa.
   await expect(page.getByRole("button", { name: "Salvar cidades" })).toBeHidden();
   await page.goto("/conta/inicio");
-  await page.getByRole("navigation", { name: "Atalhos" }).getByRole("link", { name: "Cidades" }).click();
+  await page.getByRole("list", { name: "Seu resumo" }).getByRole("link", { name: "Cidades" }).click();
   await expect(page.getByRole("button", { name: "Salvar cidades" })).toBeVisible();
   await noOverflow(page);
 });
@@ -1435,7 +1435,7 @@ test("aplicativo abre com a apresentação e troca de aba ao deslizar", async ({
     for (let i = 1; i <= 8; i++) { await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from + ((to - from) * i) / 8, y }] }); await page.waitForTimeout(15); }
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
-  const y = (await page.getByRole("navigation", { name: "Atalhos" }).boundingBox())!.y + 30;
+  const y = (await page.getByRole("heading", { name: "Fique por dentro" }).boundingBox())!.y;
   await swipe(320, 60, y);
   await expect(page).toHaveURL(/ofertas$/);
   await expect(page.getByRole("heading", { name: "Ofertas para você" })).toBeVisible();
